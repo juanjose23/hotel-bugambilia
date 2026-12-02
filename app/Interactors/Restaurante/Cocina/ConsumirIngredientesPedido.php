@@ -17,10 +17,11 @@ final readonly class ConsumirIngredientesPedido
 {
     public function __construct(private ObtenerIngredientesPedidoQuery $ingredientesQuery, private CalcularCantidadIngredienteReceta $calcularCantidadIngrediente, private RestauranteRepositorioInterface $repositorio, private ExistenciasCocinaRepositorio $existencias, private ConsumirExistenciasCocina $consumir, private ObtenerItemPedidoQuery $items) {}
 
-    /** @return array<int, float> Cantidad consumida por existencia. */
-    public function ejecutar(PedidoItem $item, ?int $usuarioId = null): array
+    /** @param array<int, float>|null $seleccion
+     * @return array<int, float> Cantidad consumida por existencia. */
+    public function ejecutar(PedidoItem $item, ?int $usuarioId = null, ?array $seleccion = null, ?string $motivo = null): array
     {
-        return DB::transaction(function () use ($item, $usuarioId): array {
+        return DB::transaction(function () use ($item, $usuarioId, $seleccion, $motivo): array {
             $item = $this->items->bloquear($item->id) ?? throw new DomainException('Partida no encontrada.');
             if ($this->existencias->tieneConsumo($item->id)) {
                 return [];
@@ -33,7 +34,7 @@ final readonly class ConsumirIngredientesPedido
                 if ($this->existencias->cantidad($stocks) + 0.00001 < $cantidad) {
                     throw new DomainException('Stock insuficiente para '.$nombre);
                 }
-                $consumos = $this->consumir->ejecutar($stocks, $cantidad, ['creado_por_id' => $usuarioId, 'documento_tipo' => 'pedido_item', 'documento_id' => $item->id, 'referencia' => 'Consumo de '.$nombre.' para pedido #'.$item->pedido_id]);
+                $consumos = $this->consumir->ejecutar($stocks, $cantidad, ['notas' => $motivo, 'creado_por_id' => $usuarioId, 'documento_tipo' => 'pedido_item', 'documento_id' => $item->id, 'referencia' => 'Consumo de '.$nombre.' para pedido #'.$item->pedido_id], false, $seleccion);
                 foreach ($consumos as $consumo) {
                     $stockId = $consumo['stock_id'];
                     $retiros[$stockId] = ($retiros[$stockId] ?? 0.0) + $consumo['cantidad'];
@@ -59,7 +60,13 @@ final readonly class ConsumirIngredientesPedido
             $varianteConsumoId = $sustitucion !== null ? (int) $sustitucion->variante_sustituta_id : $varianteId;
             $cantidad = $sustitucion !== null ? (float) $sustitucion->cantidad_usada : $this->calcularCantidadIngrediente->ejecutar($ingrediente, $item);
             $variante = $this->repositorio->obtenerVarianteConProducto($varianteConsumoId);
-            $necesidades[] = [
+            $clave = $varianteConsumoId.':'.$consumo['ubicacion_id'];
+            if (isset($necesidades[$clave])) {
+                $necesidades[$clave]['cantidad'] += $cantidad;
+
+                continue;
+            }
+            $necesidades[$clave] = [
                 'variante_id' => $varianteConsumoId,
                 'ubicacion_id' => (int) $consumo['ubicacion_id'],
                 'cantidad' => $cantidad,
@@ -67,6 +74,6 @@ final readonly class ConsumirIngredientesPedido
             ];
         }
 
-        return $necesidades;
+        return array_values($necesidades);
     }
 }

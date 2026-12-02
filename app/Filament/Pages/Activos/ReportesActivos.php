@@ -18,6 +18,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
@@ -122,7 +123,7 @@ class ReportesActivos extends Page implements HasForms
 
             Select::make('entidad_id')
                 ->label('Seleccionar Habitación o Espacio')
-                ->options(fn (callable $get) => $get('tipo') === 'habitacion'
+                ->options(fn (Get $get) => $get('tipo') === 'habitacion'
                     ? $this->opcionesQuery->opcionesHabitaciones()
                     : $this->opcionesQuery->opcionesEspacios()
                 )

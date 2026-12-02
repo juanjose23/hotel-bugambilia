@@ -1,16 +1,49 @@
 import { CheckCircle2, Clock } from 'lucide-react';
-import type { PortalReservaDetalleCompleto } from '../../types';
+import type {
+    CuentaEstanciaDetalle,
+    PortalReservaDetalleCompleto,
+} from '../../types';
 
 interface EstadoCuentaCardProps {
     reserva: PortalReservaDetalleCompleto;
 }
 
 export const EstadoCuentaCard = ({ reserva }: EstadoCuentaCardProps) => {
-    const { cuenta } = reserva;
-    const simbolo = reserva.moneda?.simbolo || '$';
-    const totalNum = Number(reserva.total || 0);
-    const totalPagadoNum = Number(reserva.total_pagado || 0);
-    const saldoNum = Number(reserva.saldo || 0);
+    const cuentas = reserva.cuentas ?? (reserva.cuenta ? [reserva.cuenta] : []);
+
+    return (
+        <div className="space-y-6">
+            {cuentas.length ? (
+                cuentas.map((cuenta) => (
+                    <CuentaPortalCard
+                        key={cuenta.id}
+                        cuenta={cuenta}
+                        resumen={reserva}
+                    />
+                ))
+            ) : (
+                <CuentaPortalCard resumen={reserva} />
+            )}
+        </div>
+    );
+};
+
+export const CuentaPortalCard = ({
+    cuenta,
+    resumen,
+}: {
+    cuenta?: CuentaEstanciaDetalle | null;
+    resumen?: Pick<
+        PortalReservaDetalleCompleto,
+        'moneda' | 'total' | 'total_pagado' | 'saldo'
+    >;
+}) => {
+    const simbolo = cuenta?.moneda?.codigo ?? resumen?.moneda?.codigo ?? '$';
+    const totalNum = Number(cuenta?.total ?? resumen?.total ?? 0);
+    const totalPagadoNum = Number(
+        cuenta?.total_pagado ?? resumen?.total_pagado ?? 0,
+    );
+    const saldoNum = Number(cuenta?.saldo ?? resumen?.saldo ?? 0);
     const consumos = Array.isArray(cuenta?.consumos) ? cuenta.consumos : [];
 
     return (
@@ -43,11 +76,60 @@ export const EstadoCuentaCard = ({ reserva }: EstadoCuentaCardProps) => {
                 )}
             </div>
 
+            {cuenta?.pagos && cuenta.pagos.length > 0 && (
+                <div className="space-y-3">
+                    <h4 className="font-semibold">Pagos y devoluciones</h4>
+                    {cuenta.pagos.map((pago) => (
+                        <div
+                            key={pago.id}
+                            className="rounded-xl border p-3 text-sm"
+                        >
+                            <p>
+                                {pago.moneda_codigo} {pago.monto.toFixed(2)} ·{' '}
+                                {pago.estado_label} · {pago.forma_pago_label} ·{' '}
+                                {pago.fecha_pago}
+                            </p>
+                            {pago.url_recibo && (
+                                <a
+                                    className="text-primary underline"
+                                    href={pago.url_recibo}
+                                >
+                                    Descargar constancia
+                                </a>
+                            )}
+                            {pago.devoluciones?.map((d) => (
+                                <p key={d.id}>
+                                    Devolución: {pago.moneda_codigo}{' '}
+                                    {d.importe.toFixed(2)} · {d.estado}
+                                    {d.decision ? ` · ${d.decision}` : ''}
+                                </p>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            )}
+            {cuenta?.facturas?.map((factura) => (
+                <a
+                    key={factura.id}
+                    className="block text-sm text-primary underline"
+                    href={factura.url}
+                >
+                    Factura {factura.numero} · {factura.estado} · Descargar PDF
+                </a>
+            ))}
+            {cuenta?.puede_reportar_transferencia && (
+                <a
+                    className="block text-sm text-primary underline"
+                    href={`/portal/cuentas/${cuenta.id}/comprobantes`}
+                >
+                    Reportar transferencia o consultar comprobantes
+                </a>
+            )}
             {/* Desglose de Totales */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl border border-border/30 bg-secondary/40 p-4">
                     <span className="block text-xs text-muted-foreground">
-                        Total Hospedaje
+                        Total de la cuenta
                     </span>
                     <span className="mt-1 block text-xl font-black text-foreground">
                         {simbolo}

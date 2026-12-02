@@ -10,6 +10,26 @@ use App\Repository\Models\Personas\PersonaNatural;
 
 final class PersonaPersistencia
 {
+    public function actualizarIdentificacion(Persona $persona, ?string $numero, ?string $tipo): void
+    {
+        if (($numero !== null && trim($numero) !== '') && ($tipo === null || trim($tipo) === '')) {
+            throw new \DomainException('Indica el tipo de identificación.');
+        }
+        if ($numero === null || trim($numero) === '') {
+            $numero = null;
+            $tipo = null;
+        }
+        $relacion = $persona->tipo_persona === 'juridica' ? $persona->personaJuridica() : $persona->personaNatural();
+        $identidad = $relacion->first();
+        $datos = ['numero_identificacion' => $numero, 'tipo_identificacion' => $tipo];
+        if ($identidad !== null) {
+            $identidad->update($datos);
+        } else {
+            $relacion->create($datos + ($persona->tipo_persona === 'juridica' ? ['razon_social' => $persona->primer_nombre] : ['primer_apellido' => '']));
+        }
+        $persona->unsetRelation('personaNatural')->unsetRelation('personaJuridica');
+    }
+
     /**
      * @param  array<string, mixed>  $datos
      */

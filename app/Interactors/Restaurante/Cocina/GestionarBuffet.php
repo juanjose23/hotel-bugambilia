@@ -44,6 +44,9 @@ final readonly class GestionarBuffet
                 throw new DomainException('El buffet ya está cerrado.');
             }
             $stock = $this->buffets->stockOrigen($stockId);
+            if (! $this->buffets->origenAutorizado($buffet, (int) $stock->stockable_id)) {
+                throw new DomainException('Configure las bodegas autorizadas del buffet antes de enviar alimentos.');
+            }
             if ($stock->stockable_type !== Ubicacion::class || $cantidad <= 0 || ! is_finite($cantidad) || (float) $stock->cantidad_actual + 0.00001 < $cantidad) {
                 throw new DomainException('Existencia o cantidad no válida para abastecer el buffet.');
             }

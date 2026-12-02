@@ -37,7 +37,9 @@ final class PortalServiciosEstanciaController extends Controller
             abort(404, $exception->getMessage());
         }
 
-        $servicios = $this->obtenerCatalogo->ejecutar();
+        $moneda = $reserva['moneda'] ?? null;
+        $monedaId = is_array($moneda) && is_numeric($moneda['id'] ?? null) ? (int) $moneda['id'] : null;
+        $servicios = $this->obtenerCatalogo->ejecutar($monedaId);
 
         return Inertia::render('portal/SolicitarServicios', [
             'reserva' => $reserva,
@@ -64,13 +66,13 @@ final class PortalServiciosEstanciaController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $resultado,
-                'message' => 'Servicio añadido con éxito a la estancia.',
+                'message' => 'Solicitud recibida. El hotel confirmará la atención y el cargo se aplicará al completar el servicio.',
             ]);
         }
 
         $nombreServicio = is_string($resultado['servicio'] ?? null) ? $resultado['servicio'] : 'solicitado';
 
         return redirect()->route('portal.reservas.show', ['id' => $id])
-            ->with('success', "Servicio {$nombreServicio} cargado a tu estancia.");
+            ->with('success', "Solicitud de {$nombreServicio} recibida. Puedes consultar su estado en esta reserva.");
     }
 }

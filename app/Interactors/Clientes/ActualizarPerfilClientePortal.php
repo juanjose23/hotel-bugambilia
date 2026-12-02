@@ -24,9 +24,11 @@ final readonly class ActualizarPerfilClientePortal
     public function ejecutar(User $user, array $datos): array
     {
         return DB::transaction(function () use ($user, $datos): array {
+            $emailCambio = strcasecmp((string) $user->email, trim($datos['email'])) !== 0;
             $this->usuarioPersistencia->actualizarDatosBasicos($user, [
                 'name' => trim($datos['nombre']),
                 'email' => trim($datos['email']),
+                'email_verified_at' => $emailCambio ? null : $user->email_verified_at,
             ]);
 
             /** @var Persona|null $persona */
@@ -43,6 +45,10 @@ final readonly class ActualizarPerfilClientePortal
                     'primer_nombre' => $user->name,
                     'telefono' => $datos['telefono'] ?? $persona->telefono,
                 ]);
+            }
+
+            if (array_key_exists('identificacion', $datos) || array_key_exists('tipo_identificacion', $datos)) {
+                $this->personaPersistencia->actualizarIdentificacion($persona, $datos['identificacion'] ?? null, $datos['tipo_identificacion'] ?? null);
             }
 
             return [

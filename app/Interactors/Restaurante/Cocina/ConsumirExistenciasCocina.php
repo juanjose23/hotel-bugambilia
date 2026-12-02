@@ -18,16 +18,29 @@ final readonly class ConsumirExistenciasCocina
 
     /** @param Collection<int, Stock> $stocks
      * @param  array<string, mixed>  $contexto
+     * @param  array<int, float>|null  $seleccion
      * @return list<array{stock_id: int, lote_id: int|null, cantidad: float, costo_total: float, vencimiento: string|null}>
      */
-    public function ejecutar(Collection $stocks, float $cantidad, array $contexto = [], bool $permitirNoDisponibles = false): array
+    public function ejecutar(Collection $stocks, float $cantidad, array $contexto = [], bool $permitirNoDisponibles = false, ?array $seleccion = null): array
     {
         if ($cantidad < 0.0001 || ! is_finite($cantidad)) {
             throw new DomainException('La cantidad a consumir debe ser mayor que cero.');
         }
 
-        return DB::transaction(function () use ($stocks, $cantidad, $contexto, $permitirNoDisponibles): array {
+        return DB::transaction(function () use ($stocks, $cantidad, $contexto, $permitirNoDisponibles, $seleccion): array {
             $stocks = $this->existencias->bloquearSeleccion($stocks);
+            if ($seleccion !== null) {
+                $stocks = $stocks->filter(static fn (Stock $stock): bool => isset($seleccion[$stock->id]));
+                foreach ($stocks as $stock) {
+                    if (! is_finite($seleccion[$stock->id]) || $seleccion[$stock->id] <= 0) {
+                        throw new DomainException('La cantidad de cada lote debe ser positiva y finita.');
+                    }
+                }
+                $elegido = $stocks->sum(static fn (Stock $stock): float => $seleccion[$stock->id]);
+                if (abs($elegido - $cantidad) > 0.00001) {
+                    throw new DomainException('Las cantidades elegidas deben cubrir exactamente cada ingrediente.');
+                }
+            }
             if ($this->existencias->cantidad($stocks) + 0.00001 < $cantidad) {
                 throw new DomainException('Stock insuficiente para completar la operación de cocina.');
             }
@@ -44,7 +57,10 @@ final readonly class ConsumirExistenciasCocina
                 if ($lote !== null && ! $permitirNoDisponibles && ($lote->estado !== EstadoLote::Disponible || ($lote->fecha_vencimiento !== null && $lote->fecha_vencimiento->toDateString() < now()->toDateString()))) {
                     throw new DomainException('El lote está vencido o no está disponible.');
                 }
-                $consumido = min($restante, (float) $stock->cantidad_actual);
+                $consumido = $seleccion[$stock->id] ?? min($restante, (float) $stock->cantidad_actual);
+                if ($consumido > (float) $stock->cantidad_actual + 0.00001) {
+                    throw new DomainException('Otro retiro cambió el saldo. Actualice los lotes o solicite reposición.');
+                }
                 if ($lote !== null && (float) $lote->cantidad_disponible + 0.00001 < $consumido) {
                     throw new DomainException('El saldo del lote no coincide con sus existencias; concilie el inventario antes de continuar.');
                 }

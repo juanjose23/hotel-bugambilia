@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Interactors\Restaurante\Cocina;
 
 use App\BusinessLogic\Restaurante\Cocina\MedidasCocina;
+use App\BusinessLogic\Restaurante\Cocina\SeleccionLotes;
 use App\Enums\Catalogos\TipoProducto;
 use App\Enums\Inventario\EstadoLote;
 use App\Repository\Models\Catalogos\Producto;
 use App\Repository\Models\Catalogos\ProductoVariante;
 use App\Repository\Models\Catalogos\Ubicacion;
 use App\Repository\Models\Restaurante\TransformacionMateriaPrima;
+use App\Repository\Models\Shared\Stock;
 use App\Repository\Persistencia\Restaurante\ExistenciasCocinaRepositorio;
 use App\Repository\Persistencia\Restaurante\RestauranteRepositorioInterface;
 use DomainException;
@@ -22,7 +24,7 @@ final readonly class TransformarMateriaPrimaCocina
 {
     public function __construct(private RestauranteRepositorioInterface $repositorio, private ExistenciasCocinaRepositorio $existencias, private ConsumirExistenciasCocina $consumir, private MedidasCocina $medidas) {}
 
-    /** @return array{retiro: string, confirmacion: string} */
+    /** @return array{retiro: string, confirmacion: string, opciones: array<int, string>, lotes: list<array{stock_id: int, cantidad: float}>} */
     public function plan(int $varianteId, int $ubicacionId, float $cantidad): array
     {
         $lineas = [];
@@ -44,7 +46,7 @@ final readonly class TransformarMateriaPrimaCocina
             $lineas[] = "Faltan {$pendiente}";
         }
 
-        return ['retiro' => implode("\n", $lineas), 'confirmacion' => $this->confirmacion($varianteId, $ubicacionId, $retiros)];
+        return ['retiro' => implode("\n", $lineas), 'confirmacion' => $this->confirmacion($varianteId, $ubicacionId, $retiros), 'opciones' => $this->existencias->opcionesSeleccion($this->existencias->porVariante($varianteId, $ubicacionId)->map(static fn (Stock $stock): int => $stock->id)->values()->all()), 'lotes' => array_map(static fn (int $id, float $cantidad): array => ['stock_id' => $id, 'cantidad' => $cantidad], array_keys($retiros), array_values($retiros))];
     }
 
     /** @param array<int, float> $retiros */
@@ -110,11 +112,16 @@ final readonly class TransformarMateriaPrimaCocina
                 'cantidad_procesada' => $cantidad, 'costo_total' => 0, 'realizado_por' => $usuarioId,
                 'observaciones' => is_string($data['observaciones'] ?? null) ? $data['observaciones'] : null,
             ]);
+            $seleccion = ! empty($data['seleccion_manual']) ? SeleccionLotes::cantidades($data['lotes_elegidos'] ?? null) : null;
+            $motivo = is_string($data['motivo_lotes'] ?? null) ? $data['motivo_lotes'] : null;
             $consumos = $this->consumir->ejecutar($this->existencias->porVariante($varianteId, $ubicacionId, true), $cantidad, [
                 'tipo' => 'TRANSFORMACION_SALIDA', 'documento_tipo' => 'transformacion_materia_prima', 'documento_id' => $transformacion->id,
-                'referencia' => 'Salida por transformación '.$transformacion->codigo, 'creado_por_id' => $usuarioId,
-            ]);
-            if (is_string($data['confirmacion_lotes'] ?? null)
+                'referencia' => 'Salida por transformación '.$transformacion->codigo, 'creado_por_id' => $usuarioId, 'notas' => $motivo,
+            ], false, $seleccion);
+            if ($seleccion !== null) {
+                SeleccionLotes::comprobar($seleccion, array_column($consumos, 'cantidad', 'stock_id'), $motivo);
+            }
+            if ($seleccion === null && is_string($data['confirmacion_lotes'] ?? null)
                 && ! hash_equals($this->confirmacion($varianteId, $ubicacionId, array_column($consumos, 'cantidad', 'stock_id')), $data['confirmacion_lotes'])) {
                 throw new DomainException('Los lotes cambiaron. Revisa el insumo y la cantidad antes de confirmar de nuevo.');
             }

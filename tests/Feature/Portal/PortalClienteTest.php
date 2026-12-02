@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Enums\Cuentas\EstadoCuenta;
 use App\Enums\Reservas\EstadoReserva;
 use App\Enums\Reservas\TipoPagoReserva;
 use App\Enums\Reservas\TipoReserva;
@@ -11,6 +10,7 @@ use App\Enums\Shared\EstadoGeneral;
 use App\Repository\Models\Catalogos\Catalogo;
 use App\Repository\Models\Catalogos\CatalogoTipo;
 use App\Repository\Models\Clientes\Cliente;
+use App\Repository\Models\Clientes\SolicitudPortal;
 use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Personas\Persona;
@@ -274,12 +274,11 @@ test('un huesped puede solicitar un servicio adicional a su estancia', function 
 
     $response->assertRedirect(route('portal.reservas.show', ['id' => $reserva->id]));
 
-    $reserva->refresh();
-    $cuenta = $reserva->cuentas()->where('estado', EstadoCuenta::ABIERTA)->first();
-    expect($cuenta)->not->toBeNull()
-        ->and((float) $cuenta->saldo)->toBe(30.00)
-        ->and($cuenta->detalles)->toHaveCount(1)
-        ->and($cuenta->detalles[0]->concepto)->toContain('Desayuno Colonial');
+    $solicitud = SolicitudPortal::query()->where('reserva_id', $reserva->id)->sole();
+    expect($solicitud->estado)->toBe('pendiente')
+        ->and((float) $solicitud->datos['total'])->toBe(30.0)
+        ->and($reserva->cuentas()->count())->toBe(0);
+
 });
 
 test('un huesped puede actualizar sus datos de perfil desde el portal', function (): void {
@@ -293,6 +292,7 @@ test('un huesped puede actualizar sus datos de perfil desde el portal', function
         'email' => 'roberto.nuevo@example.com',
         'telefono' => '+505 8899 0011',
         'identificacion' => '001-123456-0001A',
+        'tipo_identificacion' => 'pasaporte',
     ]);
 
     $response->assertRedirect(route('portal.perfil'));
@@ -300,7 +300,9 @@ test('un huesped puede actualizar sus datos de perfil desde el portal', function
     $user->refresh();
     expect($user->name)->toBe('Roberto Actualizado')
         ->and($user->email)->toBe('roberto.nuevo@example.com')
-        ->and($user->persona?->telefono)->toBe('+505 8899 0011');
+        ->and($user->persona?->telefono)->toBe('+505 8899 0011')
+        ->and($user->persona?->personaNatural?->numero_identificacion)->toBe('001-123456-0001A')
+        ->and($user->email_verified_at)->toBeNull();
 });
 
 test('un usuario con pedidos de restaurante puede ver sus comandas en el dashboard y en /portal/pedidos', function (): void {

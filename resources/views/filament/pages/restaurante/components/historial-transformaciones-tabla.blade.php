@@ -96,6 +96,13 @@
                                     </li>
                                 @endforeach
                             </ul>
+                            <div class="mt-2 flex flex-wrap gap-2">
+                                @foreach($trans->entradasInventario as $entrada)
+                                    @if($entrada->lote_id !== null)
+                                        <a href="{{ route('admin.inventario.lotes.etiqueta', ['lote' => $entrada->lote_id]) }}" target="_blank" rel="noopener" class="font-medium text-primary-600 underline">Etiqueta {{ $entrada->lote?->codigo_lote }}</a>
+                                    @endif
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>

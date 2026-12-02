@@ -2,28 +2,26 @@ import { Plus, Minus, Check, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/modules/shared/components/ui/button';
 import { Textarea } from '@/modules/shared/components/ui/textarea';
+import { useSolicitarServicioForm } from '../../hooks/useSolicitarServicioForm';
 import type { CatalogoServicioItemData } from '../../types';
 
 interface CatalogoServicioItemProps {
     servicio: CatalogoServicioItemData;
-    onSolicitar: (servicioId: number, cantidad: number, notas?: string) => void;
-    isSubmitting?: boolean;
+    reservaId: number;
 }
 
 export const CatalogoServicioItem = ({
     servicio,
-    onSolicitar,
-    isSubmitting = false,
+    reservaId,
 }: CatalogoServicioItemProps) => {
-    const [cantidad, setCantidad] = useState(1);
-    const [notas, setNotas] = useState('');
+    const { form, setValue, watch, handleSubmit, isSubmitting, errors } =
+        useSolicitarServicioForm({ reservaId, servicioIdInicial: servicio.id });
+    const cantidad = watch('cantidad');
     const [mostrarNotas, setMostrarNotas] = useState(false);
-
-    const incrementar = () => setCantidad((c) => Math.min(50, c + 1));
-    const decrementar = () => setCantidad((c) => Math.max(1, c - 1));
-
+    const incrementar = () => setValue('cantidad', Math.min(50, cantidad + 1));
+    const decrementar = () => setValue('cantidad', Math.max(1, cantidad - 1));
     const handleSolicitar = () => {
-        onSolicitar(servicio.id, cantidad, notas);
+        void handleSubmit();
     };
 
     return (
@@ -59,8 +57,7 @@ export const CatalogoServicioItem = ({
                     <div className="space-y-1.5 pt-1">
                         <Textarea
                             placeholder="Instrucciones especiales o horario deseado..."
-                            value={notas}
-                            onChange={(e) => setNotas(e.target.value)}
+                            {...form.register('notas')}
                             className="min-h-[70px] resize-none rounded-xl text-xs"
                         />
                     </div>
@@ -77,6 +74,11 @@ export const CatalogoServicioItem = ({
                 )}
             </div>
 
+            {errors.root && (
+                <p role="alert" className="text-sm text-destructive">
+                    {errors.root.message}
+                </p>
+            )}
             {/* Selector de cantidad y botón */}
             <div className="mt-4 flex items-center justify-between gap-4 border-t border-border/40 pt-5">
                 <div className="flex items-center rounded-xl border border-border/70 bg-secondary/40 p-1">

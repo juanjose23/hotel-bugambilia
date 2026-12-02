@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Shared\Actions\Restaurante;
 
+use App\Interactors\Restaurante\Cocina\ConfirmarRetiroComanda;
 use App\Interactors\Restaurante\Cocina\CrearSolicitudAbastecimientoCocina;
 use App\Repository\Models\Catalogos\ProductoVariante;
 use App\Repository\Queries\Compras\Shared\ObtenerColaboradorDeSesion;
 use App\Repository\Queries\Restaurante\Cocina\ObtenerAbastecimientoInteligenteCocina;
+use App\Repository\Queries\Restaurante\Pedidos\ObtenerItemPedidoQuery;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -28,7 +30,23 @@ final class SolicitudAbastecimientoCocinaAction
             ->modalHeading('Solicitud de Abastecimiento para Cocina')
             ->modalDescription('Revise las sugerencias calculadas por stock de cocina y pedidos bloqueados antes de enviar a Bodega / Compras.')
             ->modalWidth('2xl')
-            ->fillForm(fn (): array => app(ObtenerAbastecimientoInteligenteCocina::class)->ejecutar())
+            ->fillForm(function (array $arguments): array {
+                if (! is_numeric($arguments['item'] ?? null)) {
+                    return app(ObtenerAbastecimientoInteligenteCocina::class)->ejecutar();
+                }
+                $item = app(ObtenerItemPedidoQuery::class)->bloquear((int) $arguments['item']);
+                $plan = $item !== null ? app(ConfirmarRetiroComanda::class)->plan($item) : null;
+
+                return [
+                    'motivo' => 'Reposición para comanda #'.($item->pedido_id ?? ''),
+                    'fecha_necesita' => today()->toDateString(),
+                    'items' => array_map(static fn (array $faltante): array => [
+                        'producto_variante_id' => $faltante['variante_id'],
+                        'cantidad' => $faltante['cantidad'],
+                        'justificacion' => 'Faltante durante preparación: '.$faltante['nombre'],
+                    ], $plan['faltantes'] ?? []),
+                ];
+            })
             ->schema([
                 Textarea::make('motivo')
                     ->label('Motivo / Justificación de la Solicitud')
@@ -56,7 +74,7 @@ final class SolicitudAbastecimientoCocinaAction
                             ->label('Cantidad')
                             ->numeric()
                             ->default(1)
-                            ->minValue(0.01)
+                            ->minValue(0.0001)
                             ->required()
                             ->columnSpan(3),
 

@@ -193,6 +193,14 @@
                                         <li>{{ $linea }}</li>
                                     @endforeach
                                 </ul>
+                                <x-filament::button size="sm" color="gray" wire:click="mountAction('seleccionarLotes', { item: {{ $item->id }} })">Elegir otros lotes</x-filament::button>
+                                @if(! $item->esProducto())
+                                    <x-filament::button size="sm" color="gray" wire:click="mountAction('sustituirRetiro', { item: {{ $item->id }} })">Sustituir ingrediente</x-filament::button>
+                                @endif
+                                @if(! $retiro['completo'])
+                                    <x-filament::button size="sm" color="warning" wire:click="mountAction('solicitarAbastecimientoCocina', { item: {{ $item->id }} })">Solicitar lo faltante</x-filament::button>
+                                    <p>Actualiza la comanda después de recibir los insumos o autorizar una sustitución.</p>
+                                @endif
                                 @if($retiro['completo'])
                                     <x-filament::button
                                         size="sm"

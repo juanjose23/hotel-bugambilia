@@ -100,15 +100,58 @@ export interface ConsumoCuentaItem {
     created_at?: string;
 }
 
+export interface SolicitudPortalItem {
+    id: number;
+    tipo: string;
+    estado: string;
+    datos: {
+        nombre?: string;
+        habitacion_nombre?: string;
+        total?: number;
+        notas?: string;
+        total_anterior?: number;
+        vence?: string;
+        propuesta?: { total: number };
+        solicitado?: {
+            fecha_check_in: string;
+            fecha_check_out: string;
+            habitacion_id: number;
+            adultos: number;
+            ninos: number;
+        };
+    };
+    respuesta?: string;
+    programada_para?: string;
+    historial: Array<{ estado: string; fecha: string }>;
+}
+
 export interface PagoCuentaItem {
     id: number;
     monto: number;
-    forma_pago: string;
+    forma_pago: number;
+    forma_pago_label?: string;
     estado: number;
     fecha_pago?: string;
+    estado_label?: string;
+    moneda_codigo?: string;
+    url_recibo?: string;
+    devoluciones?: Array<{
+        id: number;
+        importe: number;
+        estado: string;
+        decision?: string;
+    }>;
 }
 
 export interface CuentaEstanciaDetalle {
+    moneda?: { codigo: string; simbolo: string };
+    puede_reportar_transferencia?: boolean;
+    facturas?: Array<{
+        id: number;
+        numero: string;
+        estado: string;
+        url: string;
+    }>;
     id: number;
     numero_cuenta: string;
     estado: number;
@@ -159,6 +202,14 @@ export interface PortalReservaDetalleCompleto {
     acompanantes: AcompananteItem[];
     alojamientos?: Array<{ id: number; nombre: string }>;
     cuenta?: CuentaEstanciaDetalle | null;
+    cuentas?: CuentaEstanciaDetalle[];
+    solicitudes?: SolicitudPortalItem[];
+    habitaciones_opciones?: Array<{ id: number; nombre: string }>;
+    devolucion_cancelacion?: {
+        importe: number;
+        penalizacion: number;
+        estado: string;
+    } | null;
     puede_cancelar: boolean;
     puede_solicitar_servicios: boolean;
     url_voucher: string;

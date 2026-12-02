@@ -8,6 +8,7 @@ use App\Enums\Cuentas\MetodoPago;
 use App\Enums\Cuentas\TipoCuenta;
 use App\Enums\Facturacion\EstadoConciliacionPago;
 use App\Enums\Reservas\EstadoReserva;
+use App\Enums\Reservas\TipoPagoReserva;
 use App\Enums\Reservas\TipoReserva;
 use App\Events\Cuentas\PagoCuentaRegistrado;
 use App\Events\Reservas\ReservaConfirmada;
@@ -213,6 +214,26 @@ test('reserva cancelada o pagada por otra vía impide aprobación y preserva com
     $this->reserva->update(['estado' => EstadoReserva::CANCELADA]);
     expect(fn () => app(GestionarComprobantes::class)->revisar($this->supervisor->id, $v->id, 'aprobado', 'Reserva cancelada necesita revisión manual', Str::uuid()->toString(), $e->id))->toThrow(DomainException::class);
     expect($v->refresh()->estado)->toBe('pendiente')->and(PagoCuenta::count())->toBe(0);
+});
+
+test('solo los comprobantes aprobados cuentan para confirmar una reserva con abono', function () {
+    $this->reserva->update(['tipo_pago' => TipoPagoReserva::ABONO_50]);
+    $gestionar = app(GestionarComprobantes::class);
+    $primero = ($this->presentar)();
+    expect($this->reserva->refresh()->estado)->toBe(EstadoReserva::PENDIENTE);
+    $gestionar->revisar($this->supervisor->id, $primero->id, 'aprobado', 'Primer abono verificado en el banco', Str::uuid()->toString(), ($this->extracto)()->id);
+    expect($this->reserva->refresh()->estado)->toBe(EstadoReserva::PENDIENTE)
+        ->and((float) $this->reserva->total_pagado)->toBe(40.0);
+
+    $segundo = ($this->presentar)('SEGUNDO-ABONO');
+    $extracto = ($this->extracto)(40.0, 'SEGUNDO-ABONO');
+    $clave = Str::uuid()->toString();
+    foreach ([1, 2] as $_) {
+        $gestionar->revisar($this->supervisor->id, $segundo->id, 'aprobado', 'Segundo abono verificado en el banco', $clave, $extracto->id);
+    }
+    expect($this->reserva->refresh()->estado)->toBe(EstadoReserva::CONFIRMADA)
+        ->and((float) $this->reserva->total_pagado)->toBe(80.0)
+        ->and(PagoCuenta::count())->toBe(2);
 });
 
 test('captura de pasarela queda pendiente hasta liquidar neto y comisión contra extracto', function () {

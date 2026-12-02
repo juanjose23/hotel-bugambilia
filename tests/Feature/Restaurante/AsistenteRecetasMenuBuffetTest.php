@@ -84,6 +84,7 @@ test('la reposición acepta solo el producto terminado del menú y no descuenta 
     $b = app(OrganizarServicioBuffet::class)->crear(datosServicioGuiado(), 'autoservicio', menuServicioGuiado($f, $item->plato_id));
     expect(fn () => app(GestionarBuffet::class)->abastecer($b->id, $f['stockOrigen']->id, 1))->toThrow(DomainException::class);
     $terminado = Stock::create(['stockable_type' => $f['stockOrigen']->stockable_type, 'stockable_id' => $f['cocina']->id, 'producto_variante_id' => $f['varianteDestino']->id, 'cantidad_actual' => 3, 'cantidad_ideal' => 0]);
+    $b->ubicacionesAutorizadas()->sync([$f['cocina']->id]);
     app(GestionarBuffet::class)->abastecer($b->id, $terminado->id, 1);
     expect((float) $terminado->refresh()->cantidad_actual)->toBe(2.0)->and((float) $f['stockOrigen']->refresh()->cantidad_actual)->toBe(10.0);
     $stock = $b->existencias()->firstOrFail();
@@ -132,6 +133,7 @@ test('el menú no pierde platillos que ya tienen alimentos enviados', function (
     [, $item] = pedidoCorreccionesCocina($f);
     $buffet = app(OrganizarServicioBuffet::class)->crear(datosServicioGuiado(), 'mesero', menuServicioGuiado($f, $item->plato_id));
     $stock = Stock::create(['stockable_type' => $f['stockOrigen']->stockable_type, 'stockable_id' => $f['cocina']->id, 'producto_variante_id' => $f['varianteDestino']->id, 'cantidad_actual' => 3, 'cantidad_ideal' => 0]);
+    $buffet->ubicacionesAutorizadas()->sync([$f['cocina']->id]);
     app(GestionarBuffet::class)->abastecer($buffet->id, $stock->id, 1);
     $otro = menuServicioGuiado($f, $item->plato_id);
     $otro[0]['producto_variante_id'] = $f['varianteMerma']->id;

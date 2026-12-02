@@ -1,4 +1,5 @@
 import { Loader2, Save } from 'lucide-react';
+import { Controller } from 'react-hook-form';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     Field,
@@ -7,6 +8,13 @@ import {
     FieldGroup,
 } from '@/modules/shared/components/ui/field';
 import { Input } from '@/modules/shared/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/modules/shared/components/ui/select';
 import { usePerfilClienteForm } from '../../hooks/usePerfilClienteForm';
 import type { ClienteProfile } from '../../types';
 
@@ -15,7 +23,7 @@ interface PerfilFormularioProps {
 }
 
 export const PerfilFormulario = ({ cliente }: PerfilFormularioProps) => {
-    const { register, handleSubmit, isSubmitting, errors } =
+    const { form, register, handleSubmit, isSubmitting, errors } =
         usePerfilClienteForm({ cliente });
 
     return (
@@ -63,7 +71,43 @@ export const PerfilFormulario = ({ cliente }: PerfilFormularioProps) => {
                     )}
                 </Field>
 
-                <Field className="space-y-1.5 sm:col-span-2">
+                <Field className="space-y-1.5">
+                    <FieldLabel htmlFor="tipo_identificacion">
+                        Tipo de identificación
+                    </FieldLabel>
+                    <Controller
+                        name="tipo_identificacion"
+                        control={form.control}
+                        render={({ field }) => (
+                            <Select
+                                value={field.value || ''}
+                                onValueChange={field.onChange}
+                            >
+                                <SelectTrigger id="tipo_identificacion">
+                                    <SelectValue placeholder="Selecciona un tipo" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="cedula">
+                                        Cédula
+                                    </SelectItem>
+                                    <SelectItem value="pasaporte">
+                                        Pasaporte
+                                    </SelectItem>
+                                    <SelectItem value="ruc">RUC</SelectItem>
+                                    <SelectItem value="otro">
+                                        Otro documento
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                        )}
+                    />
+                    {errors.tipo_identificacion && (
+                        <FieldError>
+                            {errors.tipo_identificacion.message}
+                        </FieldError>
+                    )}
+                </Field>
+                <Field className="space-y-1.5">
                     <FieldLabel htmlFor="identificacion">
                         Cédula o Pasaporte
                     </FieldLabel>
@@ -79,6 +123,11 @@ export const PerfilFormulario = ({ cliente }: PerfilFormularioProps) => {
                 </Field>
             </FieldGroup>
 
+            {errors.root && (
+                <p role="alert" className="text-sm text-destructive">
+                    {errors.root.message}
+                </p>
+            )}
             <div className="flex justify-end border-t border-border/50 pt-4">
                 <Button
                     type="submit"

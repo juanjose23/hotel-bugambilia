@@ -20,6 +20,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
@@ -88,7 +89,7 @@ trait TieneFormularioPrecios
                     ->required()
                     ->minValue(0)
                     ->prefixIcon(Heroicon::CurrencyDollar)
-                    ->rule(fn (callable $get): string => intval($get('estado')) === EstadoGeneral::Activo->value ? 'min:0.01' : 'min:0'),
+                    ->rule(fn (Get $get): string => $this->enteroFormularioPrecio($get('estado')) === EstadoGeneral::Activo->value ? 'min:0.01' : 'min:0'),
 
                 DatePicker::make('fecha_inicio')
                     ->label('Vigente desde')
@@ -122,15 +123,15 @@ trait TieneFormularioPrecios
 
     public function getUniquePrecioVigenteRule(): Closure
     {
-        return fn (callable $get, $component): Closure => function (string $attribute, $value, Closure $fail) use ($get, $component) {
-            $estado = intval($get('estado'));
+        return fn (Get $get, $component): Closure => function (string $attribute, $value, Closure $fail) use ($get, $component) {
+            $estado = $this->enteroFormularioPrecio($get('estado'));
             $esOferta = (bool) $get('es_oferta');
 
             if ($estado !== 1 || $esOferta) {
                 return;
             }
 
-            $monedaId = intval($get('moneda_id'));
+            $monedaId = $this->enteroFormularioPrecio($get('moneda_id'));
             if (! $monedaId) {
                 return;
             }
@@ -139,6 +140,7 @@ trait TieneFormularioPrecios
             $modelClass = $this->getPriceableModelClass();
 
             $tipoPrecio = $this->hasTipoPrecioField() ? $get('tipo_precio') : null;
+            $tipoPrecio = $tipoPrecio instanceof TipoPrecioEspacio ? $tipoPrecio->value : (is_string($tipoPrecio) ? $tipoPrecio : null);
             if ($this->hasTipoPrecioField() && ! $tipoPrecio) {
                 return;
             }
@@ -162,6 +164,15 @@ trait TieneFormularioPrecios
                 $fail($this->getUniquePrecioErrorMessage());
             }
         };
+    }
+
+    private function enteroFormularioPrecio(mixed $valor): int
+    {
+        if ($valor instanceof EstadoGeneral) {
+            return $valor->value;
+        }
+
+        return is_numeric($valor) ? (int) $valor : 0;
     }
 
     protected function getUniquePrecioErrorMessage(): string

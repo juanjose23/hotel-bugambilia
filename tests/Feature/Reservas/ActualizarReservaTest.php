@@ -31,8 +31,10 @@ use Database\Seeders\EspacioSeeder;
 use Database\Seeders\HabitacionSeeder;
 use Database\Seeders\ServicioSeeder;
 use Database\Seeders\TasaCambioSeeder;
+use Illuminate\Support\Carbon;
 
 beforeEach(function (): void {
+    $this->travelTo(Carbon::parse('2026-11-01 08:00:00'));
     $this->seed([
         PaisSeeder::class,
         MonedaSeeder::class,

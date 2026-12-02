@@ -40,7 +40,7 @@ final readonly class GestionarAcompanantesReserva
             $reserva = $this->personas->bloquear($reserva);
             $clienteId = $user->persona?->cliente?->id;
             $propietario = ($clienteId !== null && $clienteId === $reserva->cliente_id)
-                || (is_string($user->email) && strcasecmp($user->email, (string) $reserva->email_cliente) === 0);
+                || ($user->hasVerifiedEmail() && is_string($user->email) && strcasecmp($user->email, (string) $reserva->email_cliente) === 0);
             if (! $propietario && ! $user->is_admin && ! $user->can('Update:Reserva')) {
                 throw new DomainException('No tienes permiso para modificar los acompanantes de esta reserva.');
             }

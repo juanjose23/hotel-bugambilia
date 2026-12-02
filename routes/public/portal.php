@@ -5,10 +5,13 @@ declare(strict_types=1);
 use App\Http\Controllers\Clientes\PortalAccesoCodigoController;
 use App\Http\Controllers\Clientes\PortalAcompanantesController;
 use App\Http\Controllers\Clientes\PortalDashboardController;
+use App\Http\Controllers\Clientes\PortalDocumentosController;
+use App\Http\Controllers\Clientes\PortalDocumentosListadoController;
 use App\Http\Controllers\Clientes\PortalPedidosController;
 use App\Http\Controllers\Clientes\PortalPerfilController;
 use App\Http\Controllers\Clientes\PortalReservasController;
 use App\Http\Controllers\Clientes\PortalServiciosEstanciaController;
+use App\Http\Controllers\Clientes\PortalSolicitudesController;
 use App\Http\Controllers\Clientes\PortalValoracionController;
 use App\Http\Controllers\Tesoreria\ArchivosTesoreriaController;
 use App\Http\Controllers\Tesoreria\ComprobanteClienteController;
@@ -31,8 +34,14 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
 
     // Rutas protegidas bajo autenticación de cliente/huésped
     Route::middleware('auth')->group(function (): void {
+        Route::get('/documentos', PortalDocumentosListadoController::class)->name('documentos');
+        Route::get('/facturas/{factura}', [PortalDocumentosController::class, 'factura'])->name('facturas');
+        Route::get('/recibos/{pago}', [PortalDocumentosController::class, 'recibo'])->name('recibos');
         Route::get('/', PortalDashboardController::class)->name('dashboard');
         Route::get('/pedidos', PortalPedidosController::class)->name('pedidos.index');
+
+        Route::post('/reservas/{id}/cambios', [PortalSolicitudesController::class, 'store'])->name('reservas.cambios');
+        Route::post('/solicitudes/{solicitud}', [PortalSolicitudesController::class, 'update'])->name('solicitudes.update');
 
         // Servicios adicionales de la estancia
         Route::get('/reservas/{id}/servicios', [PortalServiciosEstanciaController::class, 'create'])->name('reservas.servicios.create');

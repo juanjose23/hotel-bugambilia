@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Publico\SolicitudPublicaController;
 use App\Http\Controllers\Servicios\ServicioController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,3 +13,5 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/servicios', [ServicioController::class, 'index'])->name('servicios');
 Route::get('/servicios/{slug}', [ServicioController::class, 'show'])->name('servicio-detalle');
+
+Route::post('/servicios/{servicio}/cotizaciones', [SolicitudPublicaController::class, 'cotizacion'])->middleware('throttle:5,1')->name('servicios.cotizaciones.store');

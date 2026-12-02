@@ -110,10 +110,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        $tipoId = DB::table('catalogo_tipos')->where('codigo', 'BANCO')->value('id');
-        if ($tipoId) {
-            DB::table('catalogos')->where('catalogo_tipo_id', $tipoId)->delete();
-            DB::table('catalogo_tipos')->where('id', $tipoId)->delete();
-        }
+        // El upsert también actualiza bancos existentes. Sus registros pueden
+        // estar referenciados por operaciones creadas después de la migración.
     }
 };

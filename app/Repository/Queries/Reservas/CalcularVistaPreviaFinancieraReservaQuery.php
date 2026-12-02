@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Queries\Reservas;
 
+use App\BusinessLogic\Monedas\ConvertirMoneda;
 use App\BusinessLogic\Reservas\Calculos\AplicarPromocionReserva;
 use App\BusinessLogic\Reservas\Validaciones\ValidarSeleccionAdicionales;
 use App\Enums\Cuentas\BaseCalculo;
@@ -11,6 +12,7 @@ use App\Enums\Cuentas\ModoCargo;
 use App\Enums\Reservas\TipoReserva;
 use App\Repository\Models\Promociones\Promocion;
 use App\Repository\Queries\Cuentas\ObtenerCargosFacturacionReservaQuery;
+use App\Repository\Queries\Monedas\ObtenerMonedaPredeterminadaQuery;
 use Carbon\Carbon;
 use Throwable;
 
@@ -23,6 +25,8 @@ final readonly class CalcularVistaPreviaFinancieraReservaQuery
         private ObtenerPromocionReservaQuery $promociones,
         private AplicarPromocionReserva $aplicarPromocion,
         private ObtenerCargosFacturacionReservaQuery $cargos,
+        private ConvertirMoneda $convertir,
+        private ObtenerMonedaPredeterminadaQuery $monedaPredeterminada,
     ) {}
 
     /**
@@ -42,7 +46,7 @@ final readonly class CalcularVistaPreviaFinancieraReservaQuery
      *     abono_50: float
      * }
      */
-    public function ejecutar(array $datos): array
+    public function ejecutar(array $datos, ?int $monedaDestinoId = null): array
     {
         $tipo = $this->tipoReserva($datos);
 
@@ -101,7 +105,7 @@ final readonly class CalcularVistaPreviaFinancieraReservaQuery
             2
         );
 
-        return [
+        $resultado = [
             'duracion' => $this->descripcionDuracion(
                 $tipo,
                 $unidades,
@@ -114,6 +118,20 @@ final readonly class CalcularVistaPreviaFinancieraReservaQuery
             'total' => $totalFinal,
             'abono_50' => round($totalFinal * 0.5, 2),
         ];
+        if ($monedaDestinoId !== null) {
+            $origenId = $this->monedaPredeterminada->ejecutar()?->id;
+            if ($origenId === null) {
+                throw new \DomainException('Configura la moneda de las tarifas antes de cotizar.');
+            }
+            foreach (['tarifa_base', 'subtotal', 'descuento', 'total_cargos', 'total', 'abono_50'] as $campo) {
+                $resultado[$campo] = $this->convertir->entre($resultado[$campo], $origenId, $monedaDestinoId);
+            }
+            foreach ($resultado['cargos'] as $indice => $cargo) {
+                $resultado['cargos'][$indice]['monto'] = $this->convertir->entre($cargo['monto'], $origenId, $monedaDestinoId);
+            }
+        }
+
+        return $resultado;
     }
 
     /**

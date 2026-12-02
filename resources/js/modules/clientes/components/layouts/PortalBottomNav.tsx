@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    FileText,
     LayoutDashboard,
     CalendarDays,
     UserCircle,
@@ -26,6 +27,12 @@ export const PortalBottomNav = () => {
             nombre: 'Pedidos',
             href: '/portal/pedidos',
             icono: ChefHat,
+            exact: false,
+        },
+        {
+            nombre: 'Documentos',
+            href: '/portal/documentos',
+            icono: FileText,
             exact: false,
         },
         {

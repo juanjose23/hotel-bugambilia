@@ -11,6 +11,7 @@ import {
 import { PortalLayout } from '@/modules/clientes/components/layouts/PortalLayout';
 import { DetalleSuiteCard } from '@/modules/clientes/components/reservas/DetalleSuiteCard';
 import { EstadoCuentaCard } from '@/modules/clientes/components/reservas/EstadoCuentaCard';
+import { SolicitudesPortalCard } from '@/modules/clientes/components/reservas/SolicitudesPortalCard';
 import { ValoracionEstanciaCard } from '@/modules/clientes/components/reservas/ValoracionEstanciaCard';
 import type { PortalReservaDetalleCompleto } from '@/modules/clientes/types';
 import { useCancelarReserva } from '@/modules/reservas/hooks/useCancelarReserva';
@@ -27,7 +28,7 @@ export const ReservaDetalle = ({
 }: ReservaDetalleProps) => {
     const { cancelarReserva } = useCancelarReserva({
         confirmMessage:
-            '¿Estás seguro de que deseas cancelar esta reserva? El reembolso se calculará y procesará de forma automática según la política de cancelación.',
+            '¿Estás seguro de que deseas cancelar esta reserva? El reembolso depende de la política de cancelación y puede requerir revisión de caja. Consulta su estado en el detalle de tus pagos.',
     });
 
     const categoria = reserva.recurso?.categoria?.toLowerCase() || '';
@@ -134,16 +135,18 @@ export const ReservaDetalle = ({
                         </a>
 
                         {!esRestaurante ? (
-                            <Link
-                                href={`/portal/reservas/${reserva.id}/servicios`}
-                                className={buttonVariants({
-                                    className:
-                                        'gap-2 rounded-xl text-xs font-bold shadow-sm',
-                                })}
-                            >
-                                <UtensilsCrossed className="size-4" />
-                                <span>Pedir Servicios</span>
-                            </Link>
+                            reserva.puede_solicitar_servicios && (
+                                <Link
+                                    href={`/portal/reservas/${reserva.id}/servicios`}
+                                    className={buttonVariants({
+                                        className:
+                                            'gap-2 rounded-xl text-xs font-bold shadow-sm',
+                                    })}
+                                >
+                                    <UtensilsCrossed className="size-4" />
+                                    <span>Pedir Servicios</span>
+                                </Link>
+                            )
                         ) : (
                             <Link
                                 href="/portal/pedidos"
@@ -165,6 +168,7 @@ export const ReservaDetalle = ({
                     <div className="space-y-8 lg:col-span-2">
                         <DetalleSuiteCard reserva={reserva} />
                         <EstadoCuentaCard reserva={reserva} />
+                        <SolicitudesPortalCard reserva={reserva} />
                         {tesoreria_habilitada &&
                             reserva.cuenta &&
                             reserva.puede_reportar_transferencia && (
@@ -224,12 +228,13 @@ export const ReservaDetalle = ({
                                             Horario: {reserva.hora_reserva}
                                         </span>
                                     )}
-                                    {!esRestaurante && (
-                                        <span className="text-[11px] text-muted-foreground">
-                                            {reserva.noches} noche
-                                            {reserva.noches > 1 ? 's' : ''}
-                                        </span>
-                                    )}
+                                    {!esRestaurante &&
+                                        reserva.puede_solicitar_servicios && (
+                                            <span className="text-[11px] text-muted-foreground">
+                                                {reserva.noches} noche
+                                                {reserva.noches > 1 ? 's' : ''}
+                                            </span>
+                                        )}
                                 </div>
                             </div>
                         </div>

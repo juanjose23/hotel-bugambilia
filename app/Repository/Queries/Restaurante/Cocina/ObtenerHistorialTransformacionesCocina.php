@@ -18,6 +18,7 @@ final class ObtenerHistorialTransformacionesCocina
         /** @var Collection<int, TransformacionMateriaPrima> $registros */
         $registros = TransformacionMateriaPrima::query()
             ->with([
+                'entradasInventario.lote',
                 'productoOrigen',
                 'varianteOrigen',
                 'ubicacionOrigen',
@@ -41,6 +42,7 @@ final class ObtenerHistorialTransformacionesCocina
         /** @var LengthAwarePaginator<int, TransformacionMateriaPrima> $paginados */
         $paginados = TransformacionMateriaPrima::query()
             ->with([
+                'entradasInventario.lote',
                 'productoOrigen',
                 'varianteOrigen',
                 'ubicacionOrigen',

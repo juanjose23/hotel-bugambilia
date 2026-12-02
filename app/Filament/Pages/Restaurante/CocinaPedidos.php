@@ -4,22 +4,26 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Restaurante;
 
+use App\BusinessLogic\Restaurante\Cocina\SeleccionLotes;
 use App\BusinessLogic\Restaurante\Mesas\VerificarRestauranteActivo;
 use App\Filament\Resources\Compras\Solicitudes\SolicitudResource;
 use App\Filament\Resources\Restaurante\ProcesoCocinaResource\ProcesoCocinaResource;
 use App\Filament\Shared\Actions\Restaurante\MermaGlobalDiariaAction;
 use App\Filament\Shared\Actions\Restaurante\SolicitudAbastecimientoCocinaAction;
+use App\Filament\Shared\Schemas\Restaurante\SeleccionLotesForm;
 use App\Interactors\Restaurante\Cocina\AnularItemPedido;
 use App\Interactors\Restaurante\Cocina\AutorizarSustitucionIngrediente;
 use App\Interactors\Restaurante\Cocina\ConfirmarRetiroComanda;
 use App\Interactors\Restaurante\Cocina\MarcarItemPedidoListo;
 use App\Interactors\Restaurante\Cocina\MarcarItemServido;
+use App\Interactors\Restaurante\Cocina\SustituirIngredienteEnPreparacion;
 use App\Interactors\Restaurante\Pedidos\EnviarPedidoACocina;
 use App\Repository\Models\Restaurante\Pedido;
 use App\Repository\Models\Restaurante\PedidoItem;
 use App\Repository\Models\User;
 use App\Repository\Queries\Restaurante\Cocina\AnalizarFaltantesPedidoCocina;
 use App\Repository\Queries\Restaurante\Cocina\ObtenerOpcionesSustitutosQuery;
+use App\Repository\Queries\Restaurante\Pedidos\ObtenerItemPedidoQuery;
 use App\Repository\Queries\Restaurante\Pedidos\ObtenerPedidosCocinaQuery;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
@@ -28,12 +32,15 @@ use DomainException;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Collection;
 use UnitEnum;
@@ -157,6 +164,75 @@ final class CocinaPedidos extends Page implements HasForms
     {
         $this->cocinaInicializada = false;
         $this->cargarPedidos();
+    }
+
+    public function sustituirRetiroAction(): Action
+    {
+        return Action::make('sustituirRetiro')->label('Sustituir ingrediente')
+            ->modalDescription('Confirma con el cliente el cambio de ingrediente. Después revisa los lotes del sustituto y confirma el retiro.')
+            ->schema(function (array $arguments): array {
+                return [
+                    Select::make('original')->label('Ingrediente de la receta')->options(function () use ($arguments): array {
+                        $id = is_numeric($arguments['item'] ?? null) ? (int) $arguments['item'] : 0;
+                        $item = app(ObtenerItemPedidoQuery::class)->bloquear($id);
+
+                        return $item !== null ? app(SustituirIngredienteEnPreparacion::class)->opciones($item) : [];
+                    })->live()->required(),
+                    Select::make('sustituta')->label('Presentación sustituta')->searchable()->getSearchResultsUsing(fn (string $search, Get $get): array => $this->sustitutosQuery->buscar(is_numeric($get('original')) ? (int) $get('original') : 0, $search))->getOptionLabelUsing(fn (mixed $value, Get $get): ?string => is_numeric($value) && is_numeric($get('original')) ? $this->sustitutosQuery->etiqueta((int) $value, (int) $get('original')) : null)->required(),
+                    TextInput::make('cantidad')->label('Cantidad del sustituto en su unidad')->numeric()->minValue(0.0001)->required(),
+                    Textarea::make('motivo')->label('Motivo y autorización del cliente')->required()->maxLength(500),
+                ];
+            })
+            ->action(function (array $data, array $arguments): void {
+                abort_unless(self::canAccess(), 403);
+                try {
+                    app(SustituirIngredienteEnPreparacion::class)->ejecutar(
+                        is_numeric($arguments['item'] ?? null) ? (int) $arguments['item'] : 0,
+                        is_numeric($data['original'] ?? null) ? (int) $data['original'] : 0,
+                        is_numeric($data['sustituta'] ?? null) ? (int) $data['sustituta'] : 0,
+                        is_numeric($data['cantidad'] ?? null) ? (float) $data['cantidad'] : 0,
+                        (int) auth()->id(), is_string($data['motivo'] ?? null) ? $data['motivo'] : '',
+                    );
+                    Notification::make()->title('Sustitución registrada. Revisa y confirma los lotes.')->success()->send();
+                } catch (DomainException $exception) {
+                    Notification::make()->title($exception->getMessage())->danger()->send();
+                }
+                $this->cargarPedidos();
+            });
+    }
+
+    public function seleccionarLotesAction(): Action
+    {
+        return Action::make('seleccionarLotes')->label('Elegir otros lotes')
+            ->fillForm(function (array $arguments): array {
+                $id = is_numeric($arguments['item'] ?? null) ? (int) $arguments['item'] : 0;
+                $item = app(ObtenerItemPedidoQuery::class)->bloquear($id);
+                $plan = $item !== null ? app(ConfirmarRetiroComanda::class)->plan($item) : null;
+
+                return ['lotes_elegidos' => $plan['lotes'] ?? []];
+            })
+            ->schema(fn (array $arguments): array => SeleccionLotesForm::schema($this->opcionesLotesComanda($arguments)))
+            ->action(function (array $data, array $arguments): void {
+                abort_unless(self::canAccess(), 403);
+                $id = is_numeric($arguments['item'] ?? null) ? (int) $arguments['item'] : 0;
+                try {
+                    app(ConfirmarRetiroComanda::class)->ejecutar($id, '', auth()->id() !== null ? (int) auth()->id() : null, SeleccionLotes::cantidades($data['lotes_elegidos'] ?? null), is_string($data['motivo_lotes'] ?? null) ? $data['motivo_lotes'] : null);
+                    Notification::make()->title('Retiro registrado')->success()->send();
+                } catch (DomainException $exception) {
+                    Notification::make()->title($exception->getMessage())->danger()->send();
+                }
+                $this->cargarPedidos();
+            });
+    }
+
+    /** @param array<string, mixed> $arguments
+     * @return array<int, string> */
+    private function opcionesLotesComanda(array $arguments): array
+    {
+        $id = is_numeric($arguments['item'] ?? null) ? (int) $arguments['item'] : 0;
+        $item = app(ObtenerItemPedidoQuery::class)->bloquear($id);
+
+        return $item !== null ? (app(ConfirmarRetiroComanda::class)->plan($item)['opciones'] ?? []) : [];
     }
 
     public function confirmarRetiroComanda(int $itemId, string $confirmacion): void
@@ -344,7 +420,8 @@ final class CocinaPedidos extends Page implements HasForms
         $this->cargarPedidos();
     }
 
-    /** @return array<int, string> */
+    /**
+     * @return array<int, string> */
     public function opcionesSustitutos(int $varianteOriginalId): array
     {
         return $this->sustitutosQuery->buscar($varianteOriginalId);
@@ -418,6 +495,7 @@ final class CocinaPedidos extends Page implements HasForms
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('recepcionesCocina')->label('Recibir abastecimiento')->url(RecepcionesCocina::getUrl()),
             Action::make('controlCocina')->label('Control de cocina')->icon('heroicon-o-squares-2x2')->color('gray')->url(ControlCocina::getUrl()),
             MermaGlobalDiariaAction::make()
                 ->color('gray'),

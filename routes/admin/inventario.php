@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Inventario\EtiquetaLoteController;
 use App\Http\Controllers\Inventario\ReporteInventarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,3 +37,5 @@ Route::prefix('inventario/reportes')->name('inventario.reportes.')->group(functi
     Route::get('/costo-ventas/pdf', [ReporteInventarioController::class, 'costoVentasPdf'])->name('costo-ventas.pdf');
     Route::get('/costo-ventas/excel', [ReporteInventarioController::class, 'costoVentasExcel'])->name('costo-ventas.excel');
 });
+
+Route::get('inventario/lotes/{lote}/etiqueta', EtiquetaLoteController::class)->name('inventario.lotes.etiqueta');

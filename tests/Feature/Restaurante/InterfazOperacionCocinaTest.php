@@ -72,6 +72,7 @@ test('el cierre de buffet exige medir sobrantes y desperdicios explícitamente',
     $f = fixtureCorreccionesCocina();
     $m = Moneda::firstOrCreate(['codigo' => 'NIO'], ['nombre' => 'Córdoba', 'simbolo' => 'C$', 'es_predeterminada' => true]);
     $b = app(GestionarBuffet::class)->crear(['nombre' => 'Buffet para medir', 'fecha_servicio' => today()->toDateString(), 'modalidad' => 'mixto', 'moneda_id' => $m->id, 'precio_persona' => 100, 'precio_paquete' => 1000, 'comensales_previstos' => 10]);
+    $b->ubicacionesAutorizadas()->sync([$f['cocina']->id]);
     app(GestionarBuffet::class)->abastecer($b->id, $f['stockOrigen']->id, 2);
     $page = Livewire::test(BuffetsCocina::class)->mountAction(TestAction::make('cerrar')->table($b));
     $rows = $page->get('mountedActions.0.data.mediciones');

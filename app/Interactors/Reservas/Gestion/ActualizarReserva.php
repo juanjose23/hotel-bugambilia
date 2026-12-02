@@ -14,6 +14,7 @@ use App\BusinessLogic\Reservas\Validaciones\ValidarFechasReserva;
 use App\BusinessLogic\Reservas\Validaciones\ValidarSeleccionAdicionales;
 use App\Enums\Cuentas\TipoCuenta;
 use App\Enums\Reservas\ControlDisponibilidad;
+use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReserva;
 use App\Enums\Reservas\EstadoReservaDetalle;
 use App\Enums\Reservas\TipoPagoReserva;
@@ -28,6 +29,7 @@ use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
 use App\Repository\Queries\Cuentas\ObtenerCuentaReservaQuery;
 use App\Repository\Queries\Reservas\CalcularVistaPreviaFinancieraReservaQuery;
 use App\Repository\Queries\Reservas\DisponibilidadRecursoQuery;
+use App\Repository\Queries\Reservas\ObtenerTarifasReservaQuery;
 use DateMalformedStringException;
 use DateTimeImmutable;
 use DomainException;
@@ -52,7 +54,39 @@ final class ActualizarReserva
         private readonly ConstruirBitacoraReserva $construirBitacoraReserva,
         private readonly ValidarDisponibilidadRecursoLote $validarLote,
         private readonly AcompanantesReservaRepositorio $acompanantes,
+        private readonly ObtenerTarifasReservaQuery $tarifasPortal,
     ) {}
+
+    /** @param array<string, mixed> $datos
+     * @return array{total: float} */
+    public function cotizar(Reserva $reserva, array $datos): array
+    {
+        if ($reserva->moneda_id === null) {
+            throw new DomainException('La reserva no tiene una moneda configurada.');
+        }
+        $recalculo = $this->datosParaRecalculo($reserva, $datos);
+        $recalculo['reserva_id'] = $reserva->id;
+        [$tipo, $id, $seleccion] = $this->resolverTipoYEntidad($recalculo, $datos);
+        [$servicios, $espacios, $habitaciones] = $this->resolverAdicionales($tipo, $id, $datos, $seleccion);
+        [$entrada, $salida, $hora] = $this->parsearFechas($recalculo);
+        $this->validarFechas->validar($entrada, $hora);
+        $recurso = $this->reservas->resolverRecurso($tipo, $id);
+        if ($recurso->estado !== EstadoRecursoReservable::ACTIVO) {
+            throw new DomainException('El recurso solicitado no está disponible.');
+        }
+        if ($tipo === TipoReserva::HABITACION) {
+            $this->tarifasPortal->validarTarifaHabitacionPortal($id);
+        }
+        $ocupantes = $this->leerDato->enteroOpcional($recalculo, 'adultos', 1) + $this->leerDato->enteroOpcional($recalculo, 'ninos', 0);
+        if ($recurso->capacidad !== null && $recurso->capacidad > 0 && $ocupantes > $recurso->capacidad) {
+            throw new DomainException('La habitación no tiene capacidad para los huéspedes solicitados.');
+        }
+        [$inicio, $fin] = $this->calcularPeriodo->calcular($entrada, $salida, $recalculo, $recurso->duracion_minutos);
+        $this->validarLote->ejecutar($habitaciones, $servicios, $espacios, $inicio, $fin, $reserva->id);
+        $this->validarDisponibilidadPrincipal($reserva, $recurso, $inicio, $fin);
+
+        return $this->calcularVistaPrevia->ejecutar($recalculo, $reserva->moneda_id);
+    }
 
     /** @param array<string, mixed> $datos */
     public function ejecutar(Reserva $reserva, array $datos): Reserva
@@ -81,8 +115,19 @@ final class ActualizarReserva
             $this->validarLote->ejecutar($habitaciones, $servicios, $espacios, $inicio, $fin, $reserva->id);
             $this->validarDisponibilidadPrincipal($reserva, $recursoPrincipal, $inicio, $fin);
 
-            $resumen = $this->calcularVistaPrevia->ejecutar($datosRecalculo);
+            $resumen = $this->calcularVistaPrevia->ejecutar($datosRecalculo, ($datos['cotizacion_portal'] ?? false) === true ? $reserva->moneda_id : null);
             $principal = $this->actualizarDetallePrincipal($tipo, $principal, $recursoPrincipal->id, $inicio, $fin, $datosRecalculo, $resumen);
+            if (($datos['cotizacion_portal'] ?? false) === true && $reserva->moneda_id !== null) {
+                foreach ($servicios as $indice => $item) {
+                    $servicios[$indice]['precio'] = $this->tarifasPortal->convertirDesdePredeterminada($item['precio'], $reserva->moneda_id);
+                }
+                foreach ($espacios as $indice => $item) {
+                    $espacios[$indice]['precio'] = $this->tarifasPortal->convertirDesdePredeterminada($item['precio'], $reserva->moneda_id);
+                }
+                foreach ($habitaciones as $indice => $item) {
+                    $habitaciones[$indice]['precio'] = $this->tarifasPortal->convertirDesdePredeterminada($item['precio'], $reserva->moneda_id);
+                }
+            }
             $this->reservas->reemplazarAdicionales($reserva, $principal, $servicios, $espacios, $habitaciones);
 
             $total = (float) $resumen['total'];

@@ -11,6 +11,8 @@ use DomainException;
 
 final class RegistrarValoracionEstancia
 {
+    public function __construct(private readonly AutorizarReservaPortal $autorizar) {}
+
     /**
      * @return array<string, mixed>
      */
@@ -23,16 +25,7 @@ final class RegistrarValoracionEstancia
             throw new DomainException("La reserva #{$reservaId} no existe.");
         }
 
-        $esValidoCodigo = $codigo !== null && trim($codigo) !== '' && $reserva->codigo_reserva === trim($codigo);
-        $esAdmin = $user !== null && ($user->is_admin || $user->can('View:Reserva'));
-        $esPropietario = $user !== null && (
-            ($user->persona?->cliente?->id !== null && $user->persona->cliente->id === $reserva->cliente_id)
-            || (is_string($user->email) && strcasecmp($user->email, (string) $reserva->email_cliente) === 0)
-        );
-
-        if (! $esValidoCodigo && ! $esAdmin && ! $esPropietario) {
-            throw new DomainException('No tienes autorización para valorar esta reservación.');
-        }
+        $this->autorizar->ejecutar($reserva, $user, $codigo);
 
         $bitacora = ReservaBitacora::create([
             'reserva_id' => $reserva->id,

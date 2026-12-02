@@ -87,7 +87,7 @@ test('genera url_pago_saldo valida con codigo en el portal cuando hay saldo pend
         'ninos' => 0,
     ]);
 
-    $detallePortal = app(ObtenerDetalleReservaPortal::class)->ejecutar($reserva->id);
+    $detallePortal = app(ObtenerDetalleReservaPortal::class)->ejecutar($reserva->id, codigo: $reserva->codigo_reserva);
 
     expect($detallePortal['url_pago_saldo'])->not->toBeNull()
         ->and($detallePortal['url_pago_saldo'])->toContain('codigo=RES-TEST-PORTAL-01')
@@ -104,7 +104,7 @@ test('genera url_pago_saldo valida con codigo en el portal cuando hay saldo pend
     Http::preventStrayRequests();
     foreach ([EstadoReserva::CANCELADA, EstadoReserva::NO_SHOW] as $estado) {
         $reserva->update(['estado' => $estado]);
-        expect(app(ObtenerDetalleReservaPortal::class)->ejecutar($reserva->id)['url_pago_saldo'])->toBeNull()
+        expect(app(ObtenerDetalleReservaPortal::class)->ejecutar($reserva->id, codigo: $reserva->codigo_reserva)['url_pago_saldo'])->toBeNull()
             ->and(collect(app(ObtenerReservasCliente::class)->ejecutar())->firstWhere('id', $reserva->id)['url_pago_saldo'])->toBeNull();
         expect(fn () => app(CrearIntentoPagoStripe::class)->ejecutarParaReserva($reserva->refresh()))
             ->toThrow(DomainException::class, 'La reserva no admite pagos en línea');

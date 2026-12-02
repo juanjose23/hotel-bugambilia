@@ -268,7 +268,7 @@ final class CheckInPage extends Page implements HasForms, HasTable
                             ->prefix(fn (): string => MonedaHelper::simbolo($this->reserva?->moneda))
                             ->minValue(0)
                             ->helperText('Monto máximo permitido para cargos.')
-                            ->visible(fn (callable $get): bool => (bool) $get('abrir_cuenta')),
+                            ->visible(fn (Get $get): bool => (bool) $get('abrir_cuenta')),
 
                         Textarea::make('observaciones')
                             ->label('Observaciones de entrada')

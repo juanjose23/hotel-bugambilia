@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const solicitarServicioSchema = z.object({
+    clave: z.string().optional(),
     servicio_id: z.number().min(1, 'Debes seleccionar un servicio.'),
     cantidad: z
         .number()

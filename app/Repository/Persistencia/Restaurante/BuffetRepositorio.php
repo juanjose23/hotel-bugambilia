@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Persistencia\Restaurante;
 
 use App\Repository\Models\Catalogos\ProductoVariante;
+use App\Repository\Models\Catalogos\Ubicacion;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Restaurante\Buffet;
@@ -31,6 +32,23 @@ final class BuffetRepositorio
     public function bloquear(int $id): Buffet
     {
         return Buffet::query()->lockForUpdate()->findOrFail($id);
+    }
+
+    /** @param list<int> $ids */
+    public function autorizarUbicaciones(Buffet $buffet, array $ids): void
+    {
+        $buffet->ubicacionesAutorizadas()->sync($ids);
+    }
+
+    public function origenAutorizado(Buffet $buffet, int $id): bool
+    {
+        return $buffet->ubicacionesAutorizadas()->where('ubicaciones.id', $id)->where('estado', 1)->exists();
+    }
+
+    /** @param list<int> $ids */
+    public function ubicacionesActivas(array $ids): bool
+    {
+        return Ubicacion::query()->whereKey($ids)->where('estado', 1)->count() === count($ids);
     }
 
     public function stockOrigen(int $id): Stock

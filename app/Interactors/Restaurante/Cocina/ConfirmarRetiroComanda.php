@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interactors\Restaurante\Cocina;
 
+use App\BusinessLogic\Restaurante\Cocina\SeleccionLotes;
 use App\Enums\Restaurante\EstadoItemPedido;
 use App\Interactors\Restaurante\Pedidos\DescontarStockProductoPedido;
 use App\Repository\Models\Catalogos\Ubicacion;
@@ -23,7 +24,7 @@ final readonly class ConfirmarRetiroComanda
         private DescontarStockProductoPedido $productos,
     ) {}
 
-    /** @return array{lineas: list<string>, confirmacion: string, completo: bool}|null */
+    /** @return array{lineas: list<string>, confirmacion: string, completo: bool, faltantes: list<array{variante_id: int|null, cantidad: float, nombre: string}>, opciones: array<int, string>, lotes: list<array{stock_id: int, cantidad: float}>}|null */
     public function plan(PedidoItem $item): ?array
     {
         if ($item->esProducto() && $item->producto_id === null) {
@@ -37,7 +38,9 @@ final readonly class ConfirmarRetiroComanda
         $item->loadMissing(['producto', 'pedido', 'plato.receta']);
         $retiros = [];
         $lineas = [];
+        $ids = [];
         $completo = true;
+        $faltantes = [];
         $necesidades = $item->esProducto()
             ? [['cantidad' => (float) $item->cantidad, 'nombre' => $item->producto->nombre ?? 'Producto', 'ubicacion_id' => null, 'variante_id' => $item->producto_variante_id]]
             : $this->ingredientes->necesidades($item);
@@ -51,6 +54,7 @@ final readonly class ConfirmarRetiroComanda
                 : $this->existencias->obtener($this->existencias->producto((int) $item->producto_id, $item->producto_variante_id, $item->pedido?->mesa_id));
 
             $stocks->loadMissing(['stockable', 'variante.unidadMedida', 'variante.producto.unidadMedida', 'producto.unidadMedida']);
+            $ids = [...$ids, ...$stocks->modelKeys()];
             foreach ($stocks as $stock) {
                 $cantidad = round(min($pendiente, (float) $stock->cantidad_actual - ($retiros[$stock->id] ?? 0.0)), 4);
                 if ($cantidad <= 0) {
@@ -73,6 +77,7 @@ final readonly class ConfirmarRetiroComanda
             if ($pendiente > 0.00001) {
                 $lineas[] = "{$nombre} · Faltan {$pendiente}";
                 $completo = false;
+                $faltantes[] = ['variante_id' => $necesidad['variante_id'], 'cantidad' => $pendiente, 'nombre' => $nombre];
             }
         }
 
@@ -80,12 +85,16 @@ final readonly class ConfirmarRetiroComanda
             'lineas' => $lineas,
             'confirmacion' => $this->huella($item->id, $retiros),
             'completo' => $completo,
+            'faltantes' => $faltantes,
+            'opciones' => $this->existencias->opcionesSeleccion(array_values(array_unique($ids))),
+            'lotes' => array_map(static fn (int $id, float $cantidad): array => ['stock_id' => $id, 'cantidad' => $cantidad], array_keys($retiros), array_values($retiros)),
         ];
     }
 
-    public function ejecutar(int $itemId, string $confirmacion, ?int $usuarioId): void
+    /** @param array<int, float>|null $seleccion */
+    public function ejecutar(int $itemId, string $confirmacion, ?int $usuarioId, ?array $seleccion = null, ?string $motivo = null): void
     {
-        DB::transaction(function () use ($itemId, $confirmacion, $usuarioId): void {
+        DB::transaction(function () use ($itemId, $confirmacion, $usuarioId, $seleccion, $motivo): void {
             $item = $this->items->bloquear($itemId) ?? throw new DomainException('Partida no encontrada.');
             if ($this->existencias->tieneConsumo($itemId)) {
                 return;
@@ -94,8 +103,11 @@ final readonly class ConfirmarRetiroComanda
                 throw new DomainException('La partida debe estar en preparación para confirmar el retiro.');
             }
 
-            $retiros = $item->esProducto() ? $this->productos->ejecutar($item, $usuarioId) : $this->ingredientes->ejecutar($item, $usuarioId);
-            if (! hash_equals($this->huella($itemId, $retiros), $confirmacion)) {
+            $retiros = $item->esProducto() ? $this->productos->ejecutar($item, $usuarioId, $seleccion, $motivo) : $this->ingredientes->ejecutar($item, $usuarioId, $seleccion, $motivo);
+            if ($seleccion !== null) {
+                SeleccionLotes::comprobar($seleccion, $retiros, $motivo);
+            }
+            if ($seleccion === null && ! hash_equals($this->huella($itemId, $retiros), $confirmacion)) {
                 throw new DomainException('La lista de lotes cambió. Revisa los lotes actuales antes de confirmar.');
             }
         });

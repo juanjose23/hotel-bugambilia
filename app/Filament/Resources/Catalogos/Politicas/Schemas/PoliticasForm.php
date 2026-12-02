@@ -12,6 +12,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class PoliticasForm
@@ -55,7 +56,7 @@ class PoliticasForm
                 Section::make('Rangos de Penalización por Cancelación')
                     ->description('Defina los rangos de anticipación y los porcentajes de cobro por cancelación o no-show.')
                     ->columnSpanFull()
-                    ->hidden(fn (callable $get) => ! $get('aplica_penalizacion'))
+                    ->hidden(fn (Get $get) => ! $get('aplica_penalizacion'))
                     ->schema([
                         Repeater::make('penalizaciones')
                             ->relationship('penalizaciones')

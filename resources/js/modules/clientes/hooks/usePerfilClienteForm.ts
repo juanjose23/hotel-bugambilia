@@ -25,14 +25,23 @@ export const usePerfilClienteForm = ({
         },
     });
 
-    const onSubmit = (data: PerfilClienteFormData) => {
-        router.post('/portal/perfil', data, {
-            preserveScroll: true,
-            onSuccess: () => {
-                onSuccessCallback?.();
-            },
+    const onSubmit = (data: PerfilClienteFormData) =>
+        new Promise<void>((resolve) => {
+            router.post('/portal/perfil', data, {
+                preserveScroll: true,
+                onError: (errors) => {
+                    for (const [campo, message] of Object.entries(errors)) {
+                        form.setError(campo as keyof PerfilClienteFormData, {
+                            message,
+                        });
+                    }
+                },
+                onFinish: () => resolve(),
+                onSuccess: () => {
+                    onSuccessCallback?.();
+                },
+            });
         });
-    };
 
     return {
         form,

@@ -9,6 +9,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\Rule;
@@ -38,14 +39,15 @@ class CatalogoForm
                             ->searchable()
                             ->prefixIcon(Heroicon::Square2Stack)
                             ->helperText('Elemento Categoria opcional para estructuras jerárquicas.')
-                            ->options(fn (callable $get) => Catalogo::query()
+                            ->options(fn (Get $get) => Catalogo::query()
                                 ->when($get('catalogo_tipo_id'), fn ($query, $catalogoTipoId) => $query->where('catalogo_tipo_id', $catalogoTipoId))
                                 ->orderBy('nombre')
                                 ->pluck('nombre', 'id')
                                 ->all())
-                            ->rules(fn (callable $get) => [
+                            ->rules(fn (Get $get) => [
                                 function ($attribute, $value, $fail) use ($get) {
-                                    if ($value && $get('id') && (int) $value === (int) $get('id')) {
+                                    $id = $get('id');
+                                    if (is_numeric($value) && is_numeric($id) && (int) $value === (int) $id) {
                                         $fail('El padre no puede ser el mismo registro.');
                                     }
                                 },
@@ -58,7 +60,7 @@ class CatalogoForm
                             ->live()
                             ->prefixIcon(Heroicon::Hashtag)
                             ->helperText('Código único dentro del tipo; usado en integraciones.')
-                            ->rules(fn (callable $get) => [
+                            ->rules(fn (Get $get) => [
                                 Rule::unique('catalogos', 'codigo')
                                     ->where(fn ($query) => $query->where('catalogo_tipo_id', $get('catalogo_tipo_id')))
                                     ->ignore($get('id') ?? null),

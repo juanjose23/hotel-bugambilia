@@ -6,6 +6,7 @@ use App\Enums\Compras\EstadoSolicitud;
 use App\Enums\Restaurante\EstadoItemPedido;
 use App\Interactors\Restaurante\Cocina\CrearSolicitudAbastecimientoCocina;
 use App\Interactors\Restaurante\Cocina\DespacharSolicitudAbastecimientoCocina;
+use App\Interactors\Restaurante\Cocina\RecibirDespachoCocina;
 use App\Interactors\Restaurante\Cocina\ResolverSolicitudAbastecimientoCocina;
 use App\Repository\Models\Catalogos\Catalogo;
 use App\Repository\Models\Catalogos\CatalogoTipo;
@@ -13,7 +14,9 @@ use App\Repository\Models\Catalogos\Producto;
 use App\Repository\Models\Catalogos\ProductoVariante;
 use App\Repository\Models\Catalogos\Ubicacion;
 use App\Repository\Models\Colaboradores\Colaborador;
+use App\Repository\Models\Compras\Solicitud;
 use App\Repository\Models\Inventario\MovimientoStock;
+use App\Repository\Models\Restaurante\DespachoCocina;
 use App\Repository\Models\Restaurante\Pedido;
 use App\Repository\Models\Restaurante\PedidoItem;
 use App\Repository\Models\Shared\Stock;
@@ -29,6 +32,16 @@ function usuarioAutorizaInventario(): User
     $usuario->givePermissionTo('Inventario:ResolverAbastecimientoCocina');
 
     return $usuario;
+}
+
+function recibirDespachosDePrueba(Solicitud $solicitud, User $usuario): void
+{
+    foreach (DespachoCocina::query()->where('solicitud_id', $solicitud->id)->get() as $despacho) {
+        $cantidad = (float) $despacho->cantidad_despachada - (float) $despacho->cantidad_recibida;
+        if ($cantidad > 0) {
+            app(RecibirDespachoCocina::class)->ejecutar($despacho->id, $cantidad, $cantidad, $usuario->id);
+        }
+    }
 }
 
 test('la solicitud de abastecimiento de cocina guarda producto variante y observaciones', function (): void {
@@ -154,6 +167,7 @@ test('despacha solicitud aprobada desde bodega hacia cocina y registra movimient
     $usuario = usuarioAutorizaInventario();
 
     app(DespacharSolicitudAbastecimientoCocina::class)->ejecutar($solicitud, (int) $origen->id, (int) $destino->id, (int) $usuario->id);
+    recibirDespachosDePrueba($solicitud, $usuario);
 
     $stockDestino = Stock::query()
         ->where('stockable_type', Ubicacion::class)
@@ -234,6 +248,7 @@ test('no despacha solicitud de cocina si bodega no tiene stock suficiente', func
     $usuario = usuarioAutorizaInventario();
 
     app(DespacharSolicitudAbastecimientoCocina::class)->ejecutar($solicitud, (int) $origen->id, (int) $destino->id, (int) $usuario->id);
+    recibirDespachosDePrueba($solicitud, $usuario);
 })->throws(DomainException::class, 'Stock insuficiente en bodega');
 
 test('resuelve solicitud de cocina tomando stock de varias bodegas internas', function (): void {
@@ -295,6 +310,7 @@ test('resuelve solicitud de cocina tomando stock de varias bodegas internas', fu
     expect((float) $stockDos->refresh()->cantidad_actual)->toBe(4.0);
     $stockUno->update(['cantidad_actual' => 3]);
     $resolver->ejecutar($solicitud, $usuario->id, $plan['confirmacion']);
+    recibirDespachosDePrueba($solicitud, $usuario);
 
     $stockCocina = Stock::query()
         ->where('stockable_type', Ubicacion::class)
@@ -332,6 +348,7 @@ test('si inventario interno no alcanza la solicitud debe seguir a compra', funct
     $usuario = usuarioAutorizaInventario();
 
     app(ResolverSolicitudAbastecimientoCocina::class)->ejecutar($solicitud, (int) $usuario->id);
+    recibirDespachosDePrueba($solicitud, $usuario);
 })->throws(DomainException::class, 'Inventario interno insuficiente');
 
 test('no resuelve abastecimiento entre bodegas sin permiso de inventario', function (): void {
@@ -356,6 +373,7 @@ test('no resuelve abastecimiento entre bodegas sin permiso de inventario', funct
     $solicitud->update(['estado' => EstadoSolicitud::Aprobada]);
 
     app(ResolverSolicitudAbastecimientoCocina::class)->ejecutar($solicitud, (int) $usuario->id);
+    recibirDespachosDePrueba($solicitud, $usuario);
 })->throws(DomainException::class, 'permiso de inventario');
 
 test('la solicitud inteligente sugiere stock bajo y faltantes de pedidos bloqueados agrupados', function (): void {
@@ -452,6 +470,7 @@ test('un despacho confirmado no puede repetirse con la misma solicitud', functio
         ->and((float) $stock->refresh()->cantidad_actual)->toBe(10.0);
 
     $despacho->ejecutar($solicitud, $bodega->id, $f['cocina']->id, $usuario->id, $seleccion);
+    recibirDespachosDePrueba($solicitud, $usuario);
     expect(fn () => app(DespacharSolicitudAbastecimientoCocina::class)->ejecutar($solicitud, $bodega->id, $f['cocina']->id, $usuario->id))->toThrow(DomainException::class, 'ya fue abastecida');
     expect((float) $stock->refresh()->cantidad_actual)->toBe(7.0)
         ->and((float) $f['stockOrigen']->refresh()->cantidad_actual)->toBe(13.0);

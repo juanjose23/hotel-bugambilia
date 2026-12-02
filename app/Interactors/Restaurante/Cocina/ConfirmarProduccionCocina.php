@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Interactors\Restaurante\Cocina;
 
 use App\BusinessLogic\Restaurante\Cocina\MedidasCocina;
+use App\BusinessLogic\Restaurante\Cocina\SeleccionLotes;
 use App\Enums\Inventario\EstadoLote;
 use App\Repository\Models\Catalogos\ProductoVariante;
 use App\Repository\Models\Restaurante\ProcesoCocina;
@@ -19,17 +20,20 @@ final readonly class ConfirmarProduccionCocina
 {
     public function __construct(private ProduccionCocinaRepositorio $produccion, private ExistenciasCocinaRepositorio $existencias, private ConsumirExistenciasCocina $consumir, private MedidasCocina $medidas) {}
 
-    /** @return array{retiro: string, confirmacion: string} */
+    /** @return array{retiro: string, confirmacion: string, opciones: array<int, string>, lotes: list<array{stock_id: int, cantidad: float}>} */
     public function plan(ProcesoCocina $proceso, int $ubicacionId): array
     {
         $rendimiento = (float) ($proceso->productoOrigen->rendimiento_porciones ?? 1);
         $rendimiento = $rendimiento > 0 ? $rendimiento : 1.0;
         $retiros = [];
         $lineas = [];
+        $ids = [];
         foreach ($this->produccion->ingredientes((int) $proceso->producto_origen_id) as $ingrediente) {
             $pendiente = round((float) $ingrediente->cantidad * (float) $proceso->cantidad_platos / $rendimiento, 4);
             $nombre = $ingrediente->variante->producto->nombre ?? 'Ingrediente';
-            foreach ($this->existencias->porVariante((int) $ingrediente->producto_variante_id, $ubicacionId) as $stock) {
+            $stocks = $this->existencias->porVariante((int) $ingrediente->producto_variante_id, $ubicacionId);
+            $ids = [...$ids, ...$stocks->modelKeys()];
+            foreach ($stocks as $stock) {
                 $cantidad = round(min($pendiente, (float) $stock->cantidad_actual - ($retiros[$stock->id] ?? 0.0)), 4);
                 if ($cantidad <= 0) {
                     continue;
@@ -51,7 +55,7 @@ final readonly class ConfirmarProduccionCocina
             }
         }
 
-        return ['retiro' => implode("\n", $lineas), 'confirmacion' => $this->confirmacion($proceso->id, $ubicacionId, $retiros)];
+        return ['retiro' => implode("\n", $lineas), 'confirmacion' => $this->confirmacion($proceso->id, $ubicacionId, $retiros), 'opciones' => $this->existencias->opcionesSeleccion(array_values(array_unique($ids))), 'lotes' => array_map(static fn (int $id, float $cantidad): array => ['stock_id' => $id, 'cantidad' => $cantidad], array_keys($retiros), array_values($retiros))];
     }
 
     /** @param array<int, float> $retiros */
@@ -63,9 +67,10 @@ final readonly class ConfirmarProduccionCocina
         return hash('sha256', json_encode([$procesoId, $ubicacionId, $retiros], JSON_THROW_ON_ERROR));
     }
 
-    public function ejecutar(int $procesoId, int $varianteResultadoId, int $ubicacionId, float $cantidadObtenida, string $fechaVencimiento, ?int $usuarioId = null, ?string $confirmacion = null): ProcesoCocina
+    /** @param array<int, float>|null $seleccion */
+    public function ejecutar(int $procesoId, int $varianteResultadoId, int $ubicacionId, float $cantidadObtenida, string $fechaVencimiento, ?int $usuarioId = null, ?string $confirmacion = null, ?array $seleccion = null, ?string $motivo = null): ProcesoCocina
     {
-        return DB::transaction(function () use ($procesoId, $varianteResultadoId, $ubicacionId, $cantidadObtenida, $fechaVencimiento, $usuarioId, $confirmacion): ProcesoCocina {
+        return DB::transaction(function () use ($procesoId, $varianteResultadoId, $ubicacionId, $cantidadObtenida, $fechaVencimiento, $usuarioId, $confirmacion, $seleccion, $motivo): ProcesoCocina {
             $proceso = $this->produccion->bloquear($procesoId);
             if ($proceso->getAttribute('confirmado_at') !== null) {
                 throw new DomainException('La producción ya está confirmada.');
@@ -103,7 +108,7 @@ final readonly class ConfirmarProduccionCocina
                     throw new DomainException('Configure medidas compatibles para justificar el rendimiento de producción.');
                 }
                 $baseEntrada += $cantidad * $unidadIngrediente['factor'];
-                $consumos = $this->consumir->ejecutar($this->existencias->porVariante((int) $ingrediente->producto_variante_id, $ubicacionId, true), $cantidad, ['documento_tipo' => 'produccion_cocina', 'documento_id' => $proceso->id, 'referencia' => 'Producción '.$proceso->codigo, 'creado_por_id' => $usuarioId]);
+                $consumos = $this->consumir->ejecutar($this->existencias->porVariante((int) $ingrediente->producto_variante_id, $ubicacionId, true), $cantidad, ['documento_tipo' => 'produccion_cocina', 'documento_id' => $proceso->id, 'referencia' => 'Producción '.$proceso->codigo, 'creado_por_id' => $usuarioId, 'notas' => $motivo], false, $seleccion);
                 $costo += array_sum(array_column($consumos, 'costo_total'));
                 foreach ($consumos as $consumo) {
                     $stockId = $consumo['stock_id'];
@@ -113,7 +118,10 @@ final readonly class ConfirmarProduccionCocina
                     }
                 }
             }
-            if ($confirmacion !== null && ! hash_equals($this->confirmacion($proceso->id, $ubicacionId, $retiros), $confirmacion)) {
+            if ($seleccion !== null) {
+                SeleccionLotes::comprobar($seleccion, $retiros, $motivo);
+            }
+            if ($seleccion === null && $confirmacion !== null && ! hash_equals($this->confirmacion($proceso->id, $ubicacionId, $retiros), $confirmacion)) {
                 throw new DomainException('Los lotes de producción cambiaron. Vuelve a abrir la preparación y revisa la lista de retiro.');
             }
             if ($cantidadObtenida * $unidadResultado['factor'] > $baseEntrada + 0.0001) {
