@@ -8,6 +8,7 @@ use App\Enums\Cuentas\EstadoPago;
 use App\Enums\Cuentas\MetodoPago;
 use App\Repository\Models\Facturacion\PagoTransaccion;
 use App\Repository\Models\Monedas\Moneda;
+use App\Repository\Models\Tesoreria\DevolucionCaja;
 use App\Repository\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -55,6 +56,12 @@ final class PagoCuenta extends Model implements AuditableContract
             'monto' => 'decimal:2',
             'propina' => 'decimal:2',
         ];
+    }
+
+    /** @return HasMany<DevolucionCaja, $this> */
+    public function devoluciones(): HasMany
+    {
+        return $this->hasMany(DevolucionCaja::class, 'pago_cuenta_id');
     }
 
     // ─── Relaciones ──────────────────────────────────────────────

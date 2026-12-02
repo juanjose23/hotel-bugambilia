@@ -12,6 +12,7 @@ use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -61,7 +62,7 @@ class ServiciosRelationManager extends RelationManager
 
     public function getUniqueServicioRule(): Closure
     {
-        return fn (callable $get, $component): Closure => function (string $attribute, $value, Closure $fail) use ($component) {
+        return fn (Get $get, $component): Closure => function (string $attribute, $value, Closure $fail) use ($component) {
             $servicioId = intval($value);
             $parentRecord = $this->getOwnerRecord();
             $record = $component->getRecord();

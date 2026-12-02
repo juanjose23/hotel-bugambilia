@@ -58,8 +58,11 @@ final readonly class AutorizarSustitucionIngrediente
             $motivo,
         ): SustitucionIngrediente {
             $item = $this->items->bloquear($item->id) ?? throw new DomainException('Partida no encontrada.');
-            if (! in_array($item->estado, [EstadoItemPedido::PENDIENTE, EstadoItemPedido::BLOQUEADO_STOCK], true)) {
+            if (! in_array($item->estado, [EstadoItemPedido::PENDIENTE, EstadoItemPedido::BLOQUEADO_STOCK, EstadoItemPedido::EN_PREPARACION], true)) {
                 throw new DomainException('No se pueden sustituir ingredientes de una partida ya preparada.');
+            }
+            if ($this->existencias->tieneConsumo($item->id)) {
+                throw new DomainException('El retiro ya está confirmado; no se pueden cambiar los ingredientes consumidos.');
             }
             $ubicacionId = $this->existencias->ubicacion($item->area_cocina ?? $item->plato?->area_cocina, $item->pedido?->mesa_id !== null ? (int) $item->pedido->mesa_id : null);
             $disponible = $this->existencias->cantidad($this->existencias->porVariante((int) $varianteSustituta->id, $ubicacionId, true));

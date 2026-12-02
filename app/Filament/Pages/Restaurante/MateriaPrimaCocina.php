@@ -9,6 +9,7 @@ use App\Enums\Restaurante\UbicacionCocina;
 use App\Filament\Shared\Columns\MontoMonedaColumn;
 use App\Filament\Shared\Forms\ProductoSelect;
 use App\Filament\Shared\Forms\ProductoVarianteSelect;
+use App\Filament\Shared\Schemas\Restaurante\SeleccionLotesForm;
 use App\Interactors\Restaurante\Cocina\TransformarMateriaPrimaCocina;
 use App\Repository\Models\Catalogos\Ubicacion;
 use App\Repository\Models\Restaurante\TransformacionMateriaPrima;
@@ -116,6 +117,15 @@ final class MateriaPrimaCocina extends Page implements HasForms, HasTable
                                     ->maxValue(fn (Get $get): float => $consulta->seleccion(self::idOpcional($get('variante_origen_id')), self::idOpcional($get('ubicacion_origen_id')))['cantidad'])
                                     ->helperText(fn (Get $get): string => 'Escribe la cantidad en '.$consulta->seleccion(self::idOpcional($get('variante_origen_id')), null)['unidad'].'.'),
                                 Hidden::make('confirmacion_lotes')->required(),
+                                Toggle::make('seleccion_manual')->label('Cambiar los lotes sugeridos')->live(),
+                                Section::make('Lotes realmente utilizados')->visible(fn (Get $get): bool => (bool) $get('seleccion_manual'))
+                                    ->schema(SeleccionLotesForm::schema(function (Get $get): array {
+                                        $variante = self::idOpcional($get('../../variante_origen_id'));
+                                        $ubicacion = self::idOpcional($get('../../ubicacion_origen_id'));
+
+                                        return $variante !== null && $ubicacion !== null
+                                            ? app(TransformarMateriaPrimaCocina::class)->plan($variante, $ubicacion, 1)['opciones'] : [];
+                                    })),
                                 Textarea::make('retiro_lotes')->label('Lotes a retirar')->rows(4)->disabled()->dehydrated(false)->columnSpanFull(),
                             ]),
                         ]),
@@ -168,6 +178,7 @@ final class MateriaPrimaCocina extends Page implements HasForms, HasTable
 
         $set('retiro_lotes', $plan['retiro'] ?? null);
         $set('confirmacion_lotes', $plan['confirmacion'] ?? null);
+        $set('lotes_elegidos', $plan['lotes'] ?? []);
     }
 
     private static function idOpcional(mixed $valor): ?int

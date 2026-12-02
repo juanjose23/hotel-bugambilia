@@ -9,6 +9,14 @@ export const perfilClienteSchema = z
         tipo_identificacion: z.string().max(50).optional().or(z.literal('')),
     })
     .superRefine((data, ctx) => {
+        if (data.identificacion?.trim() && !data.tipo_identificacion) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['tipo_identificacion'],
+                message: 'Selecciona el tipo de identificación',
+            });
+        }
+
         if (
             data.tipo_identificacion === 'cedula' &&
             data.identificacion &&

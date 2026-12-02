@@ -51,7 +51,10 @@ final class ObtenerReservasCliente
 
         if ($user) {
             $clienteId = $user->persona?->cliente?->id;
-            $emailUser = $user->email;
+            $emailUser = $user->hasVerifiedEmail() ? $user->email : null;
+            if ($clienteId === null && ($emailUser === null || trim($emailUser) === '')) {
+                return null;
+            }
 
             return $query->where(function (Builder $q) use ($clienteId, $emailUser): void {
                 if ($clienteId !== null) {
@@ -70,9 +73,7 @@ final class ObtenerReservasCliente
         if ($emailOrCode !== null && trim($emailOrCode) !== '') {
             $val = trim($emailOrCode);
 
-            return $query->where(fn (Builder $q) => $q
-                ->where('codigo_reserva', $val)
-                ->orWhere('email_cliente', $val));
+            return $query->where('codigo_reserva', $val);
         }
 
         return null;

@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+/** @property string $importe
+ * @property string $estado
+ * @property string|null $decision
+ */
 final class DevolucionCaja extends Model implements AuditableContract
 {
     use Auditable;

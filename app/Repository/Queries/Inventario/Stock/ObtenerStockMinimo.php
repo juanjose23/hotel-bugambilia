@@ -103,7 +103,7 @@ class ObtenerStockMinimo
         $pendiente = max(0.0, $ideal - $actual);
         $puntoPedido = $ideal > 0 ? $ideal : 10.0;
 
-        $ratio = $puntoPedido > 0 ? ($stockActual / $puntoPedido) : 1.0;
+        $ratio = $stockActual / $puntoPedido;
 
         return new StockMinimoData(
             productoId: (int) $row->producto_id,

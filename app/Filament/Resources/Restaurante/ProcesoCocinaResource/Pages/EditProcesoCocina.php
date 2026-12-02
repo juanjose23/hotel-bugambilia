@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Restaurante\ProcesoCocinaResource\Pages;
 
+use App\BusinessLogic\Restaurante\Cocina\SeleccionLotes;
 use App\Filament\Resources\Restaurante\ProcesoCocinaResource\ProcesoCocinaResource;
 use App\Filament\Shared\Actions\Restaurante\ReporteCostosCocinaAction;
+use App\Filament\Shared\Schemas\Restaurante\SeleccionLotesForm;
 use App\Interactors\Restaurante\Cocina\ConfirmarProduccionCocina;
 use App\Interactors\Restaurante\Cocina\ProcesarProcesoCocina;
 use App\Repository\Models\Catalogos\ProductoVariante;
@@ -21,9 +23,11 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ViewField;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Wizard\Step;
@@ -59,8 +63,18 @@ final class EditProcesoCocina extends EditRecord
                                     : null;
                                 $set('retiro', $plan['retiro'] ?? null);
                                 $set('confirmacion', $plan['confirmacion'] ?? null);
+                                $set('lotes_elegidos', $plan['lotes'] ?? []);
                             }),
                         Hidden::make('confirmacion')->required(),
+                        Toggle::make('seleccion_manual')->label('Cambiar los lotes sugeridos')->live(),
+                        Section::make('Lotes realmente utilizados')->visible(fn (Get $get): bool => (bool) $get('seleccion_manual'))
+                            ->schema(SeleccionLotesForm::schema(function (Get $get): array {
+                                $ubicacion = $get('../../ubicacion_id');
+                                $record = $this->getRecord();
+
+                                return $record instanceof ProcesoCocina && is_numeric($ubicacion)
+                                    ? app(ConfirmarProduccionCocina::class)->plan($record, (int) $ubicacion)['opciones'] : [];
+                            })),
                         Textarea::make('retiro')->label('Lotes a retirar de la bodega')->rows(5)->disabled()->dehydrated(false),
                         ViewField::make('guia')->view('filament.pages.restaurante.components.guia-ingredientes-receta')->dehydrated(false)->viewData(function (Get $get): array {
                             $id = $get('ubicacion_id');
@@ -77,15 +91,18 @@ final class EditProcesoCocina extends EditRecord
                 ])
                 ->requiresConfirmation()
                 ->action(function (array $data): void {
-                    /** @var array{variante_id: int, ubicacion_id: int, cantidad: float, vence: string, confirmacion: string} $data */
+                    /** @var array{variante_id: int, ubicacion_id: int, cantidad: float, vence: string, confirmacion: string, seleccion_manual?: bool, lotes_elegidos?: mixed, motivo_lotes?: string|null} $data */
                     try {
-                        app(ConfirmarProduccionCocina::class)->ejecutar(is_numeric($this->getRecord()->getKey()) ? (int) $this->getRecord()->getKey() : 0, (int) $data['variante_id'], (int) $data['ubicacion_id'], (float) $data['cantidad'], (string) $data['vence'], auth()->id() !== null ? (int) auth()->id() : null, $data['confirmacion']);
+                        app(ConfirmarProduccionCocina::class)->ejecutar(is_numeric($this->getRecord()->getKey()) ? (int) $this->getRecord()->getKey() : 0, (int) $data['variante_id'], (int) $data['ubicacion_id'], (float) $data['cantidad'], (string) $data['vence'], auth()->id() !== null ? (int) auth()->id() : null, $data['confirmacion'], ! empty($data['seleccion_manual']) ? SeleccionLotes::cantidades($data['lotes_elegidos'] ?? null) : null, is_string($data['motivo_lotes'] ?? null) ? $data['motivo_lotes'] : null);
                         Notification::make()->title('Producción confirmada')->success()->send();
                         $this->redirect($this->getResource()::getUrl('index'));
                     } catch (\DomainException $e) {
                         Notification::make()->title($e->getMessage())->danger()->send();
                     }
                 }),
+            Action::make('etiqueta')->label('Etiqueta del lote')->icon('heroicon-o-printer')
+                ->visible(fn (): bool => $this->getRecord()->getAttribute('lote_resultado_id') !== null)
+                ->url(fn (): string => route('admin.inventario.lotes.etiqueta', ['lote' => $this->getRecord()->getAttribute('lote_resultado_id')]))->openUrlInNewTab(),
             ReporteCostosCocinaAction::make(),
             DeleteAction::make()->visible(fn (): bool => $this->getRecord()->getAttribute('confirmado_at') === null && $this->getRecord()->getAttribute('pedido_item_id') === null && $this->getRecord()->getAttribute('tipo_registro') === 'borrador'),
             ForceDeleteAction::make()->visible(fn (): bool => $this->getRecord()->getAttribute('confirmado_at') === null && $this->getRecord()->getAttribute('pedido_item_id') === null && $this->getRecord()->getAttribute('tipo_registro') === 'borrador'),

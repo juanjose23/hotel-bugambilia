@@ -139,6 +139,23 @@ final class ExistenciasCocinaRepositorio
         return MovimientoStock::query()->where('documento_tipo', 'pedido_item')->where('documento_id', $itemId)->where('tipo', 'CONSUMO')->exists();
     }
 
+    /** @param array<int, int> $ids
+     * @return array<int, string> */
+    public function opcionesSeleccion(array $ids): array
+    {
+        return $this->obtener($this->disponibles()->whereKey($ids)->with(['stockable', 'producto', 'variante.producto', 'variante.unidadMedida']))
+            ->mapWithKeys(static function (Stock $stock): array {
+                $nombre = $stock->variante->producto->nombre ?? $stock->producto->nombre ?? 'Producto';
+                $codigo = $stock->lote->codigo_lote ?? 'Sin lote';
+                $vence = $stock->lote?->fecha_vencimiento?->format('d/m/Y') ?? 'Sin vencimiento';
+                $unidad = $stock->variante->unidadMedida->nombre ?? 'unidades';
+                $ubicacion = $stock->stockable;
+                $origen = $ubicacion instanceof Ubicacion || $ubicacion instanceof Espacio ? $ubicacion->nombre : 'Ubicación desconocida';
+
+                return [$stock->id => "{$nombre} · {$origen} · {$codigo} · {$vence} · Saldo {$stock->cantidad_actual} {$unidad}"];
+            })->all();
+    }
+
     public function guardar(Stock $stock): void
     {
         $stock->save();

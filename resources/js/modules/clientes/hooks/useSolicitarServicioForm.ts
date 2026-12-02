@@ -21,18 +21,31 @@ export const useSolicitarServicioForm = ({
             servicio_id: servicioIdInicial,
             cantidad: 1,
             notas: '',
+            clave: '',
         },
     });
 
-    const onSubmit = (data: SolicitarServicioFormData) => {
-        router.post(`/portal/reservas/${reservaId}/servicios`, data, {
-            preserveScroll: true,
-            onSuccess: () => {
-                form.reset();
-                onSuccessCallback?.();
-            },
+    const onSubmit = (data: SolicitarServicioFormData) =>
+        new Promise<void>((resolve) => {
+            const clave = form.getValues('clave') || crypto.randomUUID();
+            form.setValue('clave', clave);
+            router.post(
+                `/portal/reservas/${reservaId}/servicios`,
+                { ...data, clave },
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        form.reset();
+                        onSuccessCallback?.();
+                    },
+                    onError: (errors) =>
+                        form.setError('root', {
+                            message: Object.values(errors).join(' '),
+                        }),
+                    onFinish: () => resolve(),
+                },
+            );
         });
-    };
 
     return {
         form,

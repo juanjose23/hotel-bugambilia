@@ -15,6 +15,10 @@ final class ObtenerReservasPortalClienteQuery
      */
     public function ejecutar(?int $clienteId, ?string $email): Collection
     {
+        if ($clienteId === null && ($email === null || trim($email) === '')) {
+            return collect();
+        }
+
         /** @var Builder<Reserva> $query */
         $query = Reserva::with([
             'huespedes',

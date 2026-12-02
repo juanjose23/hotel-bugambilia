@@ -11,6 +11,7 @@ use App\Interactors\Restaurante\Cuentas\AbrirCuentaYConsumoRestaurante;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Restaurante\Pedido;
 use Filament\Actions\Action;
+use Illuminate\Support\Facades\Gate;
 
 final class PagarPedidoAction
 {
@@ -38,27 +39,47 @@ final class PagarPedidoAction
             return $pedido;
         };
 
+        /**
+         * La apertura de la cuenta es un efecto secundario: solo debe ejecutarse al
+         * abrir el modal (fillForm/schema/action), nunca al evaluar authorize/visible
+         * durante el renderizado de la tabla. Se memoiza por pedido para no duplicar
+         * folios cuando el resolver se evalúa varias veces en la misma petición.
+         *
+         * @var array<int, Cuenta> $cuentasAbiertas
+         */
+        $cuentasAbiertas = [];
+
+        $resolverCuenta = function (mixed $record = null) use ($resolver, &$cuentasAbiertas): ?Cuenta {
+            $pedido = $resolver($record);
+
+            if (! $pedido instanceof Pedido) {
+                return null;
+            }
+
+            $pedidoId = $pedido->id;
+
+            if (isset($cuentasAbiertas[$pedidoId])) {
+                return $cuentasAbiertas[$pedidoId];
+            }
+
+            if ($pedido->cuenta_id !== null && $pedido->cuenta !== null && $pedido->cuenta->estaAbierta()) {
+                return $cuentasAbiertas[$pedidoId] = $pedido->cuenta;
+            }
+
+            if (in_array($pedido->estado, [EstadoPedido::PAGADO, EstadoPedido::CANCELADO], true)) {
+                return null;
+            }
+
+            $userId = auth()->id() !== null ? (int) auth()->id() : null;
+            $resultado = app(AbrirCuentaYConsumoRestaurante::class)->ejecutar($pedido, $userId);
+            $cuenta = $resultado['cuenta'];
+            $pedido->setRelation('cuenta', $cuenta);
+
+            return $cuentasAbiertas[$pedidoId] = $cuenta;
+        };
+
         return CobrarCuentaAction::makeFromResolver(
-            resolverCuenta: function (mixed $record = null) use ($resolver): ?Cuenta {
-                $pedido = $resolver($record);
-
-                if (! $pedido instanceof Pedido) {
-                    return null;
-                }
-
-                if ($pedido->cuenta_id !== null && $pedido->cuenta !== null && $pedido->cuenta->estaAbierta()) {
-                    return $pedido->cuenta;
-                }
-
-                if (in_array($pedido->estado, [EstadoPedido::PAGADO, EstadoPedido::CANCELADO], true)) {
-                    return null;
-                }
-
-                $userId = auth()->id() !== null ? (int) auth()->id() : null;
-                $resultado = app(AbrirCuentaYConsumoRestaurante::class)->ejecutar($pedido, $userId);
-
-                return $resultado['cuenta'];
-            },
+            resolverCuenta: $resolverCuenta,
             onSuccess: function (Cuenta $cuenta) use ($resolver, $onSuccess): void {
                 if ($onSuccess !== null) {
                     $pedido = $resolver();
@@ -75,6 +96,26 @@ final class PagarPedidoAction
         )
             ->name('pagarPedido')
             ->label('Pagar / Cerrar Comanda')
+            ->authorize(function (mixed $record = null) use ($resolver): bool {
+                // Verificación pura: no abre la cuenta, solo valida estado y permisos.
+                $pedido = $resolver($record);
+
+                if (! $pedido instanceof Pedido) {
+                    return false;
+                }
+
+                if (in_array($pedido->estado, [EstadoPedido::PAGADO, EstadoPedido::CANCELADO], true)) {
+                    return false;
+                }
+
+                $cuenta = $pedido->cuenta;
+
+                if ($cuenta instanceof Cuenta) {
+                    return Gate::allows('registrarPago', $cuenta);
+                }
+
+                return Gate::allows('registrarPago', new Cuenta);
+            })
             ->visible(function (mixed $record = null) use ($resolver): bool {
                 $pedido = $resolver($record);
 

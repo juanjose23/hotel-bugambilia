@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 import { PortalLayout } from '@/modules/clientes/components/layouts/PortalLayout';
@@ -20,7 +20,6 @@ export const SolicitarServicios = ({
 }: SolicitarServiciosProps) => {
     const [categoriaSeleccionada, setCategoriaSeleccionada] =
         useState<string>('todos');
-    const [procesandoId, setProcesandoId] = useState<number | null>(null);
 
     const categorias = [
         'todos',
@@ -31,26 +30,6 @@ export const SolicitarServicios = ({
         categoriaSeleccionada === 'todos'
             ? servicios
             : servicios.filter((s) => s.categoria === categoriaSeleccionada);
-
-    const handleSolicitarServicio = (
-        servicioId: number,
-        cantidad: number,
-        notas?: string,
-    ) => {
-        setProcesandoId(servicioId);
-        router.post(
-            `/portal/reservas/${reserva.id}/servicios`,
-            {
-                servicio_id: servicioId,
-                cantidad,
-                notas,
-            },
-            {
-                preserveScroll: true,
-                onFinish: () => setProcesandoId(null),
-            },
-        );
-    };
 
     return (
         <PortalLayout>
@@ -94,6 +73,13 @@ export const SolicitarServicios = ({
                     </div>
                 </div>
 
+                <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
+                    El hotel confirmará y atenderá tu solicitud. El cargo se
+                    aplicará al completar el servicio. Los importes del catálogo
+                    son subtotales, antes de los cargos configurados de la
+                    cuenta. Consulta la respuesta y el horario en el detalle de
+                    tu reserva.
+                </p>
                 {/* Filtros por Categoría */}
                 <div className="flex scrollbar-none items-center gap-2 overflow-x-auto pb-2">
                     {categorias.map((cat) => (
@@ -125,8 +111,7 @@ export const SolicitarServicios = ({
                             <CatalogoServicioItem
                                 key={servicio.id}
                                 servicio={servicio}
-                                onSolicitar={handleSolicitarServicio}
-                                isSubmitting={procesandoId === servicio.id}
+                                reservaId={reserva.id}
                             />
                         ))}
                     </div>

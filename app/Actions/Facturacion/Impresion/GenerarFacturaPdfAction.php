@@ -22,7 +22,7 @@ final readonly class GenerarFacturaPdfAction
         private BarcodeGenerator $barcodeGenerator,
     ) {}
 
-    public function ejecutar(Factura $factura, bool $download = false): StreamedResponse
+    public function ejecutar(Factura $factura, bool $download = false, bool $guardarArchivoAuditoria = true): StreamedResponse
     {
         $factura->loadMissing([
             'detalles',
@@ -92,7 +92,7 @@ final readonly class GenerarFacturaPdfAction
                 'factura_id' => $factura->id,
                 'numero' => $factura->numero,
             ],
-            pdf: $pdf,
+            pdf: $guardarArchivoAuditoria ? $pdf : null,
         );
 
         $nombreArchivo = "factura-fiscal-{$factura->numero}.pdf";

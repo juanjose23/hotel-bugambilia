@@ -14,8 +14,8 @@ final readonly class ImprimirFactura
         private GenerarFacturaPdfAction $generarPdfAction,
     ) {}
 
-    public function ejecutarPdf(Factura $factura, bool $download = false): StreamedResponse
+    public function ejecutarPdf(Factura $factura, bool $download = false, bool $guardarArchivoAuditoria = true): StreamedResponse
     {
-        return $this->generarPdfAction->ejecutar($factura, $download);
+        return $this->generarPdfAction->ejecutar($factura, $download, $guardarArchivoAuditoria);
     }
 }

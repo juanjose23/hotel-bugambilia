@@ -84,6 +84,8 @@ readonly class LoteTable
                     ->relationship('producto', 'nombre'),
             ])
             ->recordActions([
+                Action::make('etiqueta')->label('Etiqueta')->icon('heroicon-o-printer')
+                    ->url(fn (Lote $record): string => route('admin.inventario.lotes.etiqueta', ['lote' => $record->id]))->openUrlInNewTab(),
                 ViewAction::make()
                     ->label('Ver')
                     ->icon('heroicon-o-eye')

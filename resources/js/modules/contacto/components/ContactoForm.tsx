@@ -1,4 +1,4 @@
-import { Loader2, Send, CheckCircle2, MessageCircle } from 'lucide-react';
+import { Loader2, Send, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     Field,
@@ -15,6 +15,7 @@ import {
     SelectValue,
 } from '@/modules/shared/components/ui/select';
 import { Textarea } from '@/modules/shared/components/ui/textarea';
+import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
 import { useContactoForm } from '../hooks/useContactoForm';
 
 const MOTIVOS_CONTACTO = [
@@ -42,11 +43,8 @@ export const ContactoForm = () => {
         isSubmitSuccessful,
     } = useContactoForm();
 
+    const { flash } = usePropiedadesPagina();
     const asuntoSeleccionado = watch('asunto');
-    const urlWhatsAppSession =
-        typeof window !== 'undefined'
-            ? window.sessionStorage.getItem('ultimo_mensaje_contacto')
-            : null;
 
     if (isSubmitSuccessful) {
         return (
@@ -58,24 +56,9 @@ export const ContactoForm = () => {
                     ¡Gracias por comunicarte con nosotros!
                 </h3>
                 <p className="mt-2 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    Hemos recibido tu mensaje. Nuestro equipo de recepción en
-                    Estelí te responderá al correo o teléfono proporcionado a la
-                    brevedad.
+                    {flash?.exito ??
+                        'Tu mensaje quedó registrado en recepción.'}
                 </p>
-
-                {urlWhatsAppSession && (
-                    <div className="mt-6">
-                        <a
-                            href={urlWhatsAppSession}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 active:scale-95"
-                        >
-                            <MessageCircle className="size-4" />
-                            <span>Enviar copia por WhatsApp</span>
-                        </a>
-                    </div>
-                )}
             </div>
         );
     }
@@ -87,8 +70,7 @@ export const ContactoForm = () => {
                     Envíanos un Mensaje Directo
                 </h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                    Completa el formulario y te responderemos en menos de 24
-                    horas.
+                    Completa el formulario para enviar tu consulta a recepción.
                 </p>
             </div>
 
@@ -202,6 +184,9 @@ export const ContactoForm = () => {
 
                 {/* Botón de Envío */}
                 <div className="pt-2">
+                    {errors.root?.message && (
+                        <FieldError>{errors.root.message}</FieldError>
+                    )}
                     <Button
                         type="submit"
                         disabled={isSubmitting}

@@ -267,6 +267,11 @@ final class TesoreriaRepositorio
             && $reserva->fecha_check_in->toDateString() >= today()->toDateString();
     }
 
+    public function reservaDeCuenta(int $cuentaId): ?int
+    {
+        return Cuenta::query()->findOrFail($cuentaId)->reserva_id;
+    }
+
     public function cuentaDeComprobante(int $id): int
     {
         return ComprobanteTransferencia::query()->findOrFail($id)->cuenta_id;

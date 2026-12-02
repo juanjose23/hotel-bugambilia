@@ -29,7 +29,7 @@ final class ObtenerDashboardPortalCliente
     {
         $cliente = $user->persona?->cliente;
         $clienteId = $cliente?->id;
-        $email = $user->email;
+        $email = $user->hasVerifiedEmail() ? $user->email : null;
 
         $reservas = $this->obtenerReservas->ejecutar($clienteId, $email);
 

@@ -26,6 +26,19 @@ final readonly class OrganizarServicioBuffet
         });
     }
 
+    /** @param list<int> $ids */
+    public function autorizarBodegas(int $buffetId, array $ids): void
+    {
+        DB::transaction(function () use ($buffetId, $ids): void {
+            $buffet = $this->buffets->bloquear($buffetId);
+            $ids = array_values(array_unique($ids));
+            if ($buffet->estado !== 'abierto' || $ids === [] || ! $this->buffets->ubicacionesActivas($ids)) {
+                throw new DomainException('Seleccione bodegas activas para un servicio abierto.');
+            }
+            $this->buffets->autorizarUbicaciones($buffet, $ids);
+        });
+    }
+
     /** @param list<array{plato_id: int, producto_variante_id: int, porciones_previstas: int}> $menu */
     public function configurar(int $buffetId, string $servicio, array $menu): Buffet
     {

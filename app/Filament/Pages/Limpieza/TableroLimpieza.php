@@ -176,7 +176,7 @@ class TableroLimpieza extends Page implements HasForms
                         UbicacionLimpiableSelects::makeUbicacion('selectedUbicacionId', 'tipo_ubicacion', true)
                             ->label('Ubicación')
                             ->placeholder('Todas las ubicaciones')
-                            ->afterStateUpdated(fn (callable $set) => $set('selectedSubUbicacionId', null))
+                            ->afterStateUpdated(fn (Set $set) => $set('selectedSubUbicacionId', null))
                             ->live(),
 
                         UbicacionLimpiableSelects::makeSubUbicacion('selectedSubUbicacionId')

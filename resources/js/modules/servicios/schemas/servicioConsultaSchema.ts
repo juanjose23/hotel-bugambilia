@@ -16,7 +16,13 @@ export const servicioConsultaSchema = z.object({
     fecha: z
         .string()
         .min(1, 'Por favor selecciona una fecha estimada para el servicio.'),
-    personas: z.string().min(1, 'Indica la cantidad de personas.'),
+    hora_preferida: z
+        .string()
+        .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^$/, 'Ingresa una hora válida.')
+        .optional(),
+    personas: z
+        .string()
+        .regex(/^[1-9]\d*$/, 'Indica una cantidad válida de personas.'),
     notas: z
         .string()
         .max(500, 'Las notas no pueden exceder 500 caracteres.')

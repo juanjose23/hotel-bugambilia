@@ -27,6 +27,8 @@ final readonly class AbrirCuentaYConsumoRestaurante
      */
     public function ejecutar(Pedido $pedido, ?int $usuarioId = null): array
     {
+        $pedido->loadMissing(['cuenta', 'cliente']);
+
         if ($pedido->cuenta_id !== null && $pedido->cuenta !== null && $pedido->cuenta->estaAbierta()) {
             throw new DomainException('Ya existe una cuenta abierta para este pedido.');
         }

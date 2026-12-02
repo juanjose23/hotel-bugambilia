@@ -7,6 +7,7 @@ namespace App\Repository\Models\Restaurante;
 use App\Repository\Models\Catalogos\Producto;
 use App\Repository\Models\Catalogos\ProductoVariante;
 use App\Repository\Models\Catalogos\Ubicacion;
+use App\Repository\Models\Inventario\MovimientoStock;
 use App\Repository\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +51,13 @@ final class TransformacionMateriaPrima extends Model implements AuditableContrac
     public function realizadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'realizado_por');
+    }
+
+    /** @return HasMany<MovimientoStock, $this> */
+    public function entradasInventario(): HasMany
+    {
+        return $this->hasMany(MovimientoStock::class, 'documento_id')
+            ->where('documento_tipo', 'transformacion_materia_prima')->where('tipo', 'TRANSFORMACION_ENTRADA');
     }
 
     /** @return HasMany<TransformacionMateriaPrimaItem, $this> */

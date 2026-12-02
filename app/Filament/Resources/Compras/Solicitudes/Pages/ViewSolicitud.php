@@ -88,7 +88,7 @@ class ViewSolicitud extends ViewRecord
                         return;
                     }
 
-                    Notification::make()->title('Solicitud resuelta')->body('Revise la notificación y las notas para ver origen, destino y cantidad trasladada.')->success()->send();
+                    Notification::make()->title('Solicitud resuelta')->body('El despacho está en tránsito. Cocina debe confirmar la recepción de cada lote.')->success()->send();
                     $this->refreshFormData(['notas']);
                 })
                 ->visible(fn (): bool => $this->getRecord()->estado === EstadoSolicitud::Aprobada
@@ -160,7 +160,7 @@ class ViewSolicitud extends ViewRecord
                             return;
                         }
 
-                        Notification::make()->title('Abastecimiento despachado')->body('El stock fue trasladado hacia cocina.')->success()->send();
+                        Notification::make()->title('Abastecimiento despachado')->body('El despacho está en tránsito. Cocina debe confirmar lo recibido.')->success()->send();
                         $this->refreshFormData(['notas']);
                     })
                     ->visible(fn (): bool => $this->getRecord()->estado === EstadoSolicitud::Aprobada

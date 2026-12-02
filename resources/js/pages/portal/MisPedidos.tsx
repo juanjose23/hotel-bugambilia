@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePoll } from '@inertiajs/react';
 import { UtensilsCrossed, ChefHat, Plus, ShoppingBag } from 'lucide-react';
 import { PortalLayout } from '@/modules/clientes/components/layouts/PortalLayout';
 import { PedidoActivoCard } from '@/modules/clientes/components/pedidos/PedidoActivoCard';
@@ -22,6 +22,9 @@ export const MisPedidos = ({
     pedidos_activos = [],
     historial_pedidos = [],
 }: MisPedidosProps) => {
+    usePoll(10000, {
+        only: ['pedidos_activos', 'historial_pedidos', 'estadisticas'],
+    });
     const todosLosPedidos = [...pedidos_activos, ...historial_pedidos];
 
     return (

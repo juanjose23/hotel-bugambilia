@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Queries\Reservas;
 
 use App\Enums\Reservas\EstadoReservaDetalle;
+use App\Repository\Models\Clientes\SolicitudPortal;
 use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Models\Reservas\ReservaDetalle;
 use DateTimeInterface;
@@ -22,6 +23,11 @@ final class DisponibilidadRecursoQuery
         DateTimeInterface $fin,
         ?int $reservaExcluidaId = null,
     ): bool {
+        if (SolicitudPortal::query()->where('reservable_id', $recursoId)
+            ->whereIn('estado', ['programada', 'en_atencion'])->where('programada_para', '<', $fin)->where('programada_hasta', '>', $inicio)->exists()) {
+            return true;
+        }
+
         return ReservaDetalle::query()
             ->when($reservaExcluidaId !== null, fn ($query) => $query->where('reserva_id', '!=', $reservaExcluidaId))
             ->where('reservable_id', $recursoId)
@@ -75,8 +81,8 @@ final class DisponibilidadRecursoQuery
             return [];
         }
 
-        /** @var list<int> */
-        return ReservaDetalle::query()
+        /** @var list<int> $conflictos */
+        $conflictos = ReservaDetalle::query()
             ->when($reservaExcluidaId !== null, fn ($query) => $query->where('reserva_id', '!=', $reservaExcluidaId))
             ->whereIn('reservable_id', $recursoIds)
             ->whereNotIn('estado', [EstadoReservaDetalle::CANCELADO, EstadoReservaDetalle::COMPLETADO])
@@ -88,6 +94,15 @@ final class DisponibilidadRecursoQuery
             ->unique()
             ->values()
             ->all();
+        $programadas = SolicitudPortal::query()->whereIn('reservable_id', $recursoIds)
+            ->whereIn('estado', ['programada', 'en_atencion'])->where('programada_para', '<', $fin)->where('programada_hasta', '>', $inicio)->get();
+        foreach ($programadas as $solicitud) {
+            if ($solicitud->reservable_id !== null && ! in_array($solicitud->reservable_id, $conflictos, true)) {
+                $conflictos[] = $solicitud->reservable_id;
+            }
+        }
+
+        return $conflictos;
     }
 
     /**

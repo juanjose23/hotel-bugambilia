@@ -12,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 
 trait TieneActivoAsignaciones
 {
@@ -31,7 +32,7 @@ trait TieneActivoAsignaciones
                 ->live()
                 ->native(false)
                 ->required()
-                ->afterStateUpdated(fn (callable $set) => $set('asignable_id', null)),
+                ->afterStateUpdated(fn (Set $set) => $set('asignable_id', null)),
 
             Select::make('asignable_id')
                 ->label('Destino Específico')
@@ -45,7 +46,7 @@ trait TieneActivoAsignaciones
                 ->preload()
                 ->native(false)
                 ->required()
-                ->hidden(fn (callable $get) => blank($get('asignable_type'))),
+                ->hidden(fn (Get $get) => blank($get('asignable_type'))),
         ];
     }
 

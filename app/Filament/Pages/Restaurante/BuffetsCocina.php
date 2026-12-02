@@ -85,6 +85,13 @@ final class BuffetsCocina extends Page implements HasTable
                 $this->operar(fn () => app(OrganizarServicioBuffet::class)->crear($data, $organizacion['tipo_servicio'], BuffetMenuForm::datos($organizacion['menu']), auth()->id() !== null ? (int) auth()->id() : null));
             }),
         ])->recordActions([
+            Action::make('bodegas')->label('Bodegas autorizadas')->visible(fn (Buffet $record): bool => $record->estado === 'abierto')
+                ->fillForm(fn (Buffet $record): array => ['ubicaciones' => $record->ubicacionesAutorizadas()->pluck('ubicaciones.id')->all()])
+                ->schema([Select::make('ubicaciones')->label('Bodegas que abastecen este servicio')->multiple()->minItems(1)->required()->options(fn (): array => Ubicacion::query()->where('estado', 1)->pluck('nombre', 'id')->all())])
+                ->action(function (Buffet $record, array $data): void {
+                    $ids = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, is_array($data['ubicaciones'] ?? null) ? array_values($data['ubicaciones']) : []);
+                    $this->operar(fn () => app(OrganizarServicioBuffet::class)->autorizarBodegas($record->id, $ids));
+                }),
             Action::make('verMenu')->label('Ver menú y guía')->modalWidth('5xl')->icon('heroicon-o-book-open')->modalSubmitAction(false)->modalCancelActionLabel('Entendido')
                 ->schema([ViewField::make('guia_menu')->view('filament.pages.restaurante.components.guia-menu-buffet')->viewData(fn (Buffet $record): array => ['menu' => app(MenuBuffetCocinaQuery::class)->detalle($record)])->dehydrated(false)]),
             Action::make('organizarMenu')->extraModalFooterActions([VerGuiaAction::make('buffet-menu')])->label('Organizar menú')->modalWidth('5xl')->visible(fn (Buffet $record): bool => $record->estado === 'abierto')
@@ -157,6 +164,7 @@ final class BuffetsCocina extends Page implements HasTable
         $query = $existencias->disponibles()
             ->when($buffet->menu()->exists(), fn (Builder $query) => $query->whereIn('producto_variante_id', $buffet->menu()->select('producto_variante_id')))
             ->where('stockable_type', Ubicacion::class)
+            ->whereIn('stockable_id', $buffet->ubicacionesAutorizadas()->where('estado', 1)->select('ubicaciones.id'))
             ->with(['variante.unidadMedida', 'variante.producto.unidadMedida', 'producto.unidadMedida', 'stockable']);
 
         return $existencias->obtener($query)->mapWithKeys(function (Stock $stock): array {

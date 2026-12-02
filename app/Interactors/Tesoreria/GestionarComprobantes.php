@@ -6,10 +6,14 @@ namespace App\Interactors\Tesoreria;
 
 use App\BusinessLogic\Tesoreria\ValidarOperacionTesoreria;
 use App\Enums\Cuentas\MetodoPago;
+use App\Enums\Reservas\EstadoReserva;
+use App\Enums\Reservas\TipoPagoReserva;
 use App\Interactors\Cuentas\Cobros\RegistrarPagoCuenta;
 use App\Interactors\Cuentas\Gestion\CerrarCuentaYGenerarVenta;
+use App\Interactors\Reservas\Gestion\ConfirmarReserva;
 use App\Repository\Models\Tesoreria\OperacionTesoreria;
 use App\Repository\Persistencia\Tesoreria\TesoreriaRepositorio;
+use App\Repository\Queries\Reservas\ObtenerReservaBloqueadaQuery;
 use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +21,7 @@ use Illuminate\Support\Str;
 
 final readonly class GestionarComprobantes
 {
-    public function __construct(private TesoreriaRepositorio $repo, private AutorizarTesoreria $autorizar, private EjecutarOperacionTesoreria $operacion, private ValidarOperacionTesoreria $validar, private GestionarFondos $fondos, private ArchivosTesoreria $archivos, private RegistrarPagoCuenta $pago, private CerrarCuentaYGenerarVenta $cierre) {}
+    public function __construct(private TesoreriaRepositorio $repo, private AutorizarTesoreria $autorizar, private EjecutarOperacionTesoreria $operacion, private ValidarOperacionTesoreria $validar, private GestionarFondos $fondos, private ArchivosTesoreria $archivos, private RegistrarPagoCuenta $pago, private CerrarCuentaYGenerarVenta $cierre, private ConfirmarReserva $confirmarReserva, private ObtenerReservaBloqueadaQuery $obtenerReservaBloqueada) {}
 
     public function presentar(int $actor, int $cuenta, int $banco, float $importe, string $fecha, string $referencia, UploadedFile $archivo, string $clave, ?int $aclaracion = null): void
     {
@@ -74,8 +78,12 @@ final readonly class GestionarComprobantes
             throw new DomainException('Selecciona aprobar, rechazar o pedir aclaración.');
         }
         $this->operacion->ejecutar($actor, 'revisar_comprobante', $clave, [$id, $decision, $motivo, $extracto, $emitirFactura, $serieId], function (OperacionTesoreria $o) use ($actor, $id, $decision, $motivo, $extracto, $emitirFactura, $serieId): array {
-            // Lock account first to match the existing payment transaction order.
+            // Las operaciones de reserva bloquean la reserva antes de su cuenta.
             $cuentaId = $this->repo->cuentaDeComprobante($id);
+            $reservaId = $decision === 'aprobado' ? $this->repo->reservaDeCuenta($cuentaId) : null;
+            if ($reservaId !== null) {
+                $this->obtenerReservaBloqueada->ejecutar($reservaId);
+            }
             $cuenta = $this->repo->cuenta($cuentaId);
             $v = $this->repo->comprobante($id);
             if ($v->estado !== 'pendiente' || $v->usuario_id === $actor) {
@@ -85,6 +93,7 @@ final readonly class GestionarComprobantes
                 if ($extracto === null) {
                     throw new DomainException('Elige el movimiento verificado en el extracto bancario.');
                 }
+                $tipoPagoReserva = $cuenta->reserva?->tipo_pago;
                 $e = $this->repo->extracto($extracto);
                 $f = $this->repo->fondo($v->fondo_id);
                 if ($e->fondo_id !== $f->id || (float) $e->importe !== (float) $v->importe || $e->referencia !== $v->referencia || $e->fecha->toDateString() !== $v->fecha->toDateString() || $cuenta->moneda_id !== $f->moneda_id || $this->repo->extractoUsado($e->id) || ! $this->repo->reservaAdmitePago($cuenta) || (float) $cuenta->saldo < (float) $v->importe) {
@@ -100,6 +109,17 @@ final readonly class GestionarComprobantes
                 } elseif ($emitirFactura) {
                     throw new DomainException('La cuenta debe estar liquidada y habilitada para cierre antes de emitir la factura.');
                 }
+                $reserva = $cuenta->reserva;
+                if ($reserva?->estado === EstadoReserva::PENDIENTE
+                    && $tipoPagoReserva !== null && $tipoPagoReserva !== TipoPagoReserva::SIN_PAGO
+                    && (float) $reserva->total_pagado >= $tipoPagoReserva->monto((float) $reserva->total)) {
+                    $this->confirmarReserva->ejecutar($reserva, $actor);
+                    $politica = $reserva->ultimaEntradaBitacora('politica_pago') ?? [];
+                    $reserva->actualizarOCrearEntradaBitacora('politica_pago', array_merge($politica, [
+                        'estado' => (float) $reserva->saldo <= 0 ? 'pagado' : 'abono_capturado',
+                    ]));
+                }
+
                 $v->setAttribute('pago_cuenta_id', $p->id);
                 $v->extracto_id = $e->id;
             }

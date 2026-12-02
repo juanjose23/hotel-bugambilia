@@ -190,13 +190,13 @@ final readonly class CerrarPedidoMesa
         if ($saldoPendiente > 0 && ($metodoPago === null || $montoRecibido === null)) {
             throw new DomainException('Registra el cobro del saldo pendiente antes de cerrar el pedido.');
         }
-        if ($saldoPendiente > 0 && $montoRecibido !== null) {
+        if ($saldoPendiente > 0) {
             $this->validarMontoSuficiente->validar($montoRecibido, $saldoPendiente);
         }
         $pedido->estado = EstadoPedido::PAGADO;
         $pedido->cuenta_id = $cuenta->id;
 
-        if ($saldoPendiente > 0 && $metodoPago !== null && $montoRecibido !== null) {
+        if ($saldoPendiente > 0) {
             $propina = 0.0;
 
             $this->registrarPago->ejecutar(

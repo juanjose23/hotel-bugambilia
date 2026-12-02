@@ -6,7 +6,6 @@ import {
     Sparkles,
     ShieldCheck,
 } from 'lucide-react';
-import { useState } from 'react';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     Field,
@@ -23,6 +22,7 @@ import {
     SheetTitle,
 } from '@/modules/shared/components/ui/sheet';
 import { Textarea } from '@/modules/shared/components/ui/textarea';
+import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
 import { useServicioConsultaForm } from '../hooks/useServicioConsultaForm';
 import type { ServicioItem } from '../types';
 
@@ -31,15 +31,6 @@ interface PropsServicioConsultaSheet {
     alCerrar: () => void;
     servicio: ServicioItem;
 }
-
-const HORARIOS_SUGERIDOS_SERVICIO = [
-    '09:00',
-    '10:30',
-    '12:00',
-    '14:00',
-    '15:30',
-    '17:00',
-];
 
 export const ServicioConsultaSheet = ({
     abierto,
@@ -55,7 +46,7 @@ export const ServicioConsultaSheet = ({
         isSubmitSuccessful,
     } = useServicioConsultaForm({ servicio });
 
-    const [horaSeleccionada, setHoraSeleccionada] = useState('10:30');
+    const { flash } = usePropiedadesPagina();
     const hoy = new Date().toISOString().split('T')[0];
     const precio = Number(servicio.precio || 0);
     const esTransporte =
@@ -121,8 +112,8 @@ export const ServicioConsultaSheet = ({
                             ¡Solicitud Generada con Éxito!
                         </h4>
                         <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                            Tu solicitud se ha transmitido a nuestro concierge
-                            en WhatsApp para reservar tu espacio sin demoras.
+                            {flash?.exito ??
+                                'Tu solicitud se registró para revisión.'}
                         </p>
                         <Button
                             type="button"
@@ -178,30 +169,24 @@ export const ServicioConsultaSheet = ({
                                 </Field>
                             </div>
 
-                            {/* Horarios Sugeridos */}
-                            <div>
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">
-                                    Horario Sugerido
-                                </label>
-                                <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                                    {HORARIOS_SUGERIDOS_SERVICIO.map((hora) => (
-                                        <button
-                                            key={hora}
-                                            type="button"
-                                            onClick={() =>
-                                                setHoraSeleccionada(hora)
-                                            }
-                                            className={`rounded-xl py-1.5 text-xs font-bold transition-all ${
-                                                horaSeleccionada === hora
-                                                    ? 'bg-primary text-primary-foreground shadow-xs'
-                                                    : 'border border-border bg-card text-muted-foreground hover:text-foreground'
-                                            }`}
-                                        >
-                                            {hora}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
+                            <Field>
+                                <FieldLabel htmlFor="hora_preferida">
+                                    Hora preferida
+                                </FieldLabel>
+                                <Input
+                                    id="hora_preferida"
+                                    type="time"
+                                    {...register('hora_preferida')}
+                                    aria-invalid={Boolean(
+                                        errors.hora_preferida,
+                                    )}
+                                />
+                                {errors.hora_preferida?.message && (
+                                    <FieldError>
+                                        {errors.hora_preferida.message}
+                                    </FieldError>
+                                )}
+                            </Field>
 
                             {/* Nombre Completo */}
                             <Field>
@@ -282,6 +267,9 @@ export const ServicioConsultaSheet = ({
 
                         {/* Botón CTA Descriptivo */}
                         <div className="pt-2">
+                            {errors.root?.message && (
+                                <FieldError>{errors.root.message}</FieldError>
+                            )}
                             <Button
                                 type="submit"
                                 disabled={isSubmitting}
@@ -296,7 +284,7 @@ export const ServicioConsultaSheet = ({
                                     <>
                                         <Send className="size-4" />
                                         <span>
-                                            Reservar Servicio con Concierge
+                                            Enviar solicitud de cotización
                                         </span>
                                     </>
                                 )}
@@ -305,8 +293,7 @@ export const ServicioConsultaSheet = ({
                             <div className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] font-bold text-muted-foreground">
                                 <ShieldCheck className="size-3.5 text-emerald-500" />
                                 <span>
-                                    Coordinación directa y confirmación en
-                                    minutos
+                                    La solicitud queda pendiente de revisión
                                 </span>
                             </div>
                         </div>

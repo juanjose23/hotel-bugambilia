@@ -100,6 +100,7 @@ test('buffet concilia servido sobrante y merma sin duplicar consumo ni retornar 
     $lote = loteRegresionCocina($f, 10);
     $f['stockOrigen']->update(['lote_id' => $lote->id]);
     $buffet = buffetRegresion();
+    $buffet->ubicacionesAutorizadas()->sync([$f['cocina']->id]);
     app(GestionarBuffet::class)->abastecer($buffet->id, $f['stockOrigen']->id, 6);
     $stockBuffet = $buffet->existencias()->firstOrFail();
     expect((float) $f['stockOrigen']->refresh()->cantidad_actual)->toBe(4.0)->and((float) $lote->refresh()->cantidad_disponible)->toBe(10.0);
@@ -122,6 +123,7 @@ test('buffet mixto carga paquetes y personas adicionales una sola vez', function
 test('buffet rechaza cierre incoherente y no pierde existencias', function () {
     $f = fixtureCorreccionesCocina();
     $buffet = buffetRegresion();
+    $buffet->ubicacionesAutorizadas()->sync([$f['cocina']->id]);
     app(GestionarBuffet::class)->abastecer($buffet->id, $f['stockOrigen']->id, 2);
     $stock = $buffet->existencias()->firstOrFail();
     expect(fn () => app(GestionarBuffet::class)->cerrar($buffet->id, 1, [['stock_id' => $stock->id, 'sobrante' => 3.0, 'merma' => 0.0]]))->toThrow(DomainException::class);

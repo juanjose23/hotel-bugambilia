@@ -194,7 +194,7 @@ class ActivoForm
                     ->native(false)
                     ->prefixIcon(Heroicon::BuildingOffice2)
                     ->helperText('Tipo de lugar donde se encuentra físicamente el activo.')
-                    ->afterStateUpdated(fn (callable $set) => $set('asignacion_destino_id', null)),
+                    ->afterStateUpdated(fn (Set $set) => $set('asignacion_destino_id', null)),
 
                 Select::make('asignacion_destino_id')
                     ->label('Destino Específico')
@@ -208,7 +208,7 @@ class ActivoForm
                     ->preload()
                     ->native(false)
                     ->prefixIcon(Heroicon::MapPin)
-                    ->hidden(fn (callable $get) => blank($get('asignacion_tipo'))),
+                    ->hidden(fn (Get $get) => blank($get('asignacion_tipo'))),
 
                 TextInput::make('asignacion_motivo')
                     ->label('Motivo de Asignación')

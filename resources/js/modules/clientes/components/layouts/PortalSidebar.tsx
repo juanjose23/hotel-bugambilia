@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    FileText,
     LayoutDashboard,
     CalendarDays,
     CalendarPlus,
@@ -52,6 +53,12 @@ export const PortalSidebar = ({ cliente }: PortalSidebarProps) => {
             nombre: 'Reservar Suite',
             href: '/habitaciones',
             icono: CalendarPlus,
+            exact: false,
+        },
+        {
+            nombre: 'Documentos',
+            href: '/portal/documentos',
+            icono: FileText,
             exact: false,
         },
         {

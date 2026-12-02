@@ -11,6 +11,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 
 /**
  * Sección de Paso 4 — Garantía y Cuenta de Consumo del Check-In.
@@ -45,7 +46,7 @@ class SeccionGarantiaYCuenta
                         ->prefix(fn ($record, $livewire): string => MonedaHelper::simbolo($record->moneda ?? $livewire->reserva?->moneda))
                         ->minValue(0)
                         ->helperText('Monto máximo permitido para cargos a la cuenta.')
-                        ->visible(fn (callable $get): bool => (bool) $get('abrir_cuenta')),
+                        ->visible(fn (Get $get): bool => (bool) $get('abrir_cuenta')),
 
                     TextInput::make('cantidad_llaves')
                         ->label('Llaves entregadas al huésped')

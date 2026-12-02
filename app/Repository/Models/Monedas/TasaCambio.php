@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -33,28 +32,6 @@ class TasaCambio extends Model implements AuditableContract
         'es_fija' => 'boolean',
     ];
 
-    protected static function booted(): void
-    {
-        static::saved(function ($tasaCambio): void {
-            $tasaCambio->clearCache();
-        });
-
-        static::deleted(function ($tasaCambio): void {
-            $tasaCambio->clearCache();
-        });
-    }
-
-    public function clearCache(): void
-    {
-        $origenCodigo = $this->monedaOrigen->codigo;
-        $destinoCodigo = $this->monedaDestino->codigo;
-        $fechaString = $this->fecha->toDateString();
-
-        if ($origenCodigo && $destinoCodigo && $fechaString) {
-            Cache::forget("tasa_cambio_{$fechaString}_{$origenCodigo}_{$destinoCodigo}");
-        }
-    }
-
     /** @return BelongsTo<Moneda, $this> */
     public function monedaOrigen(): BelongsTo
     {
@@ -78,44 +55,16 @@ class TasaCambio extends Model implements AuditableContract
             return null;
         }
 
-        // 1. Buscar tasa exacta para la fecha
-        $exacta = self::where('fecha', $fechaString)
+        return self::query()
             ->where('moneda_origen_id', $origen->id)
             ->where('moneda_destino_id', $destino->id)
+            ->where('fecha', '<=', $fechaString)
+            ->latest('fecha')
             ->first();
-
-        if ($exacta !== null) {
-            return $exacta;
-        }
-
-        // 2. Buscar tasa fija de respaldo (es_fija = true)
-        $fija = self::where('moneda_origen_id', $origen->id)
-            ->where('moneda_destino_id', $destino->id)
-            ->where('es_fija', true)
-            ->orderBy('fecha', 'desc')
-            ->first();
-
-        if ($fija !== null) {
-            return $fija;
-        }
-
-        // 3. Fallback a la última registrada
-        $ultima = self::where('moneda_origen_id', $origen->id)
-            ->where('moneda_destino_id', $destino->id)
-            ->orderBy('fecha', 'desc')
-            ->first();
-
-        return $ultima;
     }
 
     public static function obtenerTasa(\DateTimeInterface|string $fecha, string $origenCodigo = 'USD', string $destinoCodigo = 'NIO'): float
     {
-        $fechaString = $fecha instanceof \DateTimeInterface ? $fecha->format('Y-m-d') : $fecha;
-
-        return Cache::remember(
-            "tasa_cambio_{$fechaString}_{$origenCodigo}_{$destinoCodigo}",
-            now()->addHours(12),
-            fn (): float => (float) (self::resolverTasa($fechaString, $origenCodigo, $destinoCodigo)->tasa ?? 1.0)
-        );
+        return (float) (self::resolverTasa($fecha, $origenCodigo, $destinoCodigo)->tasa ?? 1.0);
     }
 }

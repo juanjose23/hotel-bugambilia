@@ -5,51 +5,39 @@ declare(strict_types=1);
 namespace App\Interactors\Clientes;
 
 use App\Enums\Reservas\EstadoReserva;
+use App\Presenters\Clientes\CuentaPortalPresenter;
 use App\Repository\Models\Cuentas\Cuenta;
-use App\Repository\Models\Cuentas\CuentaDetalle;
-use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Reservas\Reserva;
 use App\Repository\Models\User;
+use App\Repository\Persistencia\Clientes\SolicitudPortalRepositorio;
 use App\Repository\Persistencia\Tesoreria\TesoreriaRepositorio;
+use App\Repository\Queries\Clientes\CatalogoPortalQuery;
+use App\Repository\Queries\Clientes\DetalleReservaPortalQuery;
 use DomainException;
 
 final class ObtenerDetalleReservaPortal
 {
+    public function __construct(
+        private readonly AutorizarReservaPortal $autorizar,
+        private readonly SolicitudPortalRepositorio $solicitudes,
+        private readonly CatalogoPortalQuery $catalogo,
+        private readonly DetalleReservaPortalQuery $detalleQuery,
+        private readonly CuentaPortalPresenter $cuentaPresenter,
+        private readonly TesoreriaRepositorio $tesoreria,
+    ) {}
+
     /**
      * @return array<string, mixed>
      */
     public function ejecutar(int $reservaId, ?User $user = null, ?string $codigo = null): array
     {
-        /** @var Reserva|null $reserva */
-        $reserva = Reserva::with([
-            'huespedes',
-            'habitacion.categoria',
-            'habitacion.imagenes',
-            'habitacion.servicioAsignaciones.servicio',
-            'espacio',
-            'moneda',
-            'cuentas.detalles.moneda',
-            'cuentas.cargos.moneda',
-            'cuentas.pagos.moneda',
-            'detalles.huespedes',
-            'detalles.reservable.habitacion',
-        ])->find($reservaId);
+        $reserva = $this->detalleQuery->ejecutar($reservaId);
 
         if ($reserva === null) {
             throw new DomainException("La reserva #{$reservaId} no existe.");
         }
 
-        // Validación de pertenencia si no es código válido ni usuario dueño
-        $esValidoCodigo = $codigo !== null && trim($codigo) !== '' && $reserva->codigo_reserva === trim($codigo);
-        $esAdmin = $user !== null && ($user->is_admin || $user->can('View:Reserva'));
-        $esPropietario = $user !== null && (
-            ($user->persona?->cliente?->id !== null && $user->persona->cliente->id === $reserva->cliente_id)
-            || (is_string($user->email) && strcasecmp($user->email, (string) $reserva->email_cliente) === 0)
-        );
-
-        if (! $esValidoCodigo && ! $esAdmin && ! $esPropietario && $user !== null) {
-            throw new DomainException('No tienes permiso para consultar esta reservación.');
-        }
+        $this->autorizar->ejecutar($reserva, $user, $codigo);
 
         $hab = $reserva->habitacion;
         /** @var Cuenta|null $cuentaPrincipal */
@@ -59,6 +47,12 @@ final class ObtenerDetalleReservaPortal
         if ($destinos->isEmpty()) {
             $destinos = $reserva->detalles;
         }
+
+        $cuentas = [];
+        foreach ($reserva->cuentas->sortBy('id') as $cuenta) {
+            $cuentas[] = $this->cuentaPresenter->presentar($cuenta, config('tesoreria.habilitado') === true && $this->tesoreria->reservaAdmitePago($cuenta));
+        }
+        $solicitudes = $this->solicitudes->porReserva($reserva->id)->map(fn ($s): array => ['id' => $s->id, 'tipo' => $s->tipo, 'estado' => $s->estado, 'datos' => $s->datos, 'respuesta' => $s->respuesta, 'programada_para' => $s->programada_para?->toIso8601String(), 'historial' => $s->historial])->all();
 
         return [
             'id' => $reserva->id,
@@ -98,36 +92,13 @@ final class ObtenerDetalleReservaPortal
             ],
             'alojamientos' => $destinos->map(fn ($d): array => ['id' => $d->id, 'nombre' => (string) ($d->reservable->nombre ?? '')])->values()->all(),
             'acompanantes' => $reserva->acompanantes,
-            'cuenta' => $cuentaPrincipal !== null ? [
-                'id' => $cuentaPrincipal->id,
-                'numero_cuenta' => $cuentaPrincipal->numero_cuenta,
-                'estado' => $cuentaPrincipal->estado->value,
-                'subtotal' => (float) $cuentaPrincipal->subtotal,
-                'impuesto_total' => (float) $cuentaPrincipal->impuesto_total,
-                'descuento_total' => (float) $cuentaPrincipal->descuento_total,
-                'total' => (float) $cuentaPrincipal->total,
-                'total_pagado' => (float) $cuentaPrincipal->total_pagado,
-                'saldo' => (float) $cuentaPrincipal->saldo,
-                'consumos' => $cuentaPrincipal->detalles->map(fn (CuentaDetalle $d) => [
-                    'id' => $d->id,
-                    'concepto' => $d->concepto,
-                    'descripcion' => $d->descripcion,
-                    'cantidad' => (float) $d->cantidad,
-                    'precio_unitario' => (float) $d->precio_unitario,
-                    'subtotal' => (float) $d->subtotal,
-                    'total' => (float) $d->total,
-                    'created_at' => $d->created_at?->format('d/m/Y H:i'),
-                ])->all(),
-                'pagos' => $cuentaPrincipal->pagos->map(fn (PagoCuenta $p) => [
-                    'id' => $p->id,
-                    'monto' => (float) $p->monto,
-                    'forma_pago' => $p->forma_pago->value,
-                    'estado' => $p->estado->value,
-                    'fecha_pago' => $p->created_at->format('d/m/Y H:i'),
-                ])->all(),
-            ] : null,
+            'cuenta' => $cuentas[0] ?? null,
+            'cuentas' => $cuentas,
+            'solicitudes' => $solicitudes,
+            'habitaciones_opciones' => $this->catalogo->habitaciones(),
+            'devolucion_cancelacion' => $this->resumenDevolucion($reserva),
             'puede_reportar_transferencia' => $cuentaPrincipal !== null
-                && app(TesoreriaRepositorio::class)->reservaAdmitePago($cuentaPrincipal),
+                && $this->tesoreria->reservaAdmitePago($cuentaPrincipal),
             'puede_cancelar' => in_array($reserva->estado, [EstadoReserva::PENDIENTE, EstadoReserva::CONFIRMADA], true),
             'puede_solicitar_servicios' => in_array($reserva->estado, [EstadoReserva::CONFIRMADA, EstadoReserva::CHECKED_IN], true),
             'url_voucher' => route('reservas.voucher', [
@@ -139,5 +110,20 @@ final class ObtenerDetalleReservaPortal
                 'codigo' => $reserva->codigo_reserva,
             ]) : null,
         ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function resumenDevolucion(Reserva $reserva): ?array
+    {
+        $cancelacion = $this->detalleQuery->cancelacion($reserva);
+        if ($cancelacion === null) {
+            return null;
+        }
+        $politica = is_array($cancelacion['politica'] ?? null) ? $cancelacion['politica'] : [];
+        $pendientes = $cancelacion['reembolsos_pendientes_administracion'] ?? [];
+
+        return ['importe' => (is_numeric($cancelacion['monto_reembolso'] ?? null) ? (float) $cancelacion['monto_reembolso'] : 0.0),
+            'penalizacion' => (is_numeric($politica['monto_penalizacion'] ?? null) ? (float) $politica['monto_penalizacion'] : 0.0),
+            'estado' => $pendientes !== [] ? 'Al cancelar quedó una devolución pendiente de administración. Consulta su resolución en tus pagos.' : 'Consulta los reembolsos registrados en tus pagos.'];
     }
 }

@@ -25,6 +25,7 @@ final class PortalPresenter
     public function cliente(User $user, ?Cliente $cliente): array
     {
         $persona = $user->persona;
+        $identidad = $persona !== null ? ($persona->personaNatural ?? $persona->personaJuridica) : null;
 
         return [
             'id' => $cliente !== null ? (int) $cliente->id : (int) $user->id,
@@ -32,8 +33,8 @@ final class PortalPresenter
             'nombre' => (string) $user->name,
             'email' => (string) $user->email,
             'telefono' => $persona !== null ? $persona->telefono : ($cliente !== null ? $cliente->telefono : null),
-            'identificacion' => null,
-            'tipo_identificacion' => null,
+            'identificacion' => $identidad?->numero_identificacion,
+            'tipo_identificacion' => $identidad?->tipo_identificacion,
             'codigo_cliente' => $cliente !== null && is_string($cliente->codigo_cliente ?? null) ? $cliente->codigo_cliente : null,
             'tipo_cliente' => $cliente !== null && $cliente->tipoCliente !== null ? (string) $cliente->tipoCliente->nombre : 'Huésped',
             'avatar' => null,
