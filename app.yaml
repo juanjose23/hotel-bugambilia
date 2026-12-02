@@ -1,0 +1,106 @@
+# Wasmer Edge - https://docs.wasmer.io/edge/configuration
+# Ajusta name/owner y APP_URL a tu app real (copia la URL exacta del panel).
+# Base de datos EXTERNA (Postgres compartido con produccion): NO se usa la BD de Wasmer.
+# Los SECRETOS no van en este archivo; crealos con el CLI:
+#   wasmer app secrets create APP_KEY "base64:..."
+#   wasmer app secrets create DB_HOST "..."
+#   wasmer app secrets create DB_PORT "5432"
+#   wasmer app secrets create DB_DATABASE "..."
+#   wasmer app secrets create DB_USERNAME "..."
+#   wasmer app secrets create DB_PASSWORD "..."
+#   wasmer app secrets create MAIL_HOST "..."
+#   wasmer app secrets create MAIL_USERNAME "..."
+#   wasmer app secrets create MAIL_PASSWORD "..."
+#   wasmer app secrets create STRIPE_KEY "..."
+#   wasmer app secrets create STRIPE_SECRET "..."
+#   wasmer app secrets create STRIPE_WEBHOOK_SECRET "..."
+kind: wasmer.io/App.v0
+name: hotel-bugambilia
+owner: juanjose23
+package: .
+env:
+  APP_NAME: "Hotel Bugambilia"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: "https://hotel-bugambilia.wasmer.app"
+  APP_TIMEZONE: America/Managua
+  APP_LOCALE: es
+  APP_FALLBACK_LOCALE: es
+  APP_FAKER_LOCALE: es_ES
+  APP_MAINTENANCE_DRIVER: file
+  APP_EMAIL_DOMAIN: bugambiliashotel.com
+  PORTAL_DOMAIN: portal.bugambiliashotel.com
+  AUTH_MODEL: App\Repository\Models\User
+  BCRYPT_ROUNDS: "12"
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: warning
+  DB_CONNECTION: pgsql
+  DB_SSLMODE: prefer
+  CACHE_STORE: database
+  BROADCAST_CONNECTION: log
+  FILESYSTEM_DISK: local
+  SESSION_DRIVER: database
+  SESSION_LIFETIME: "120"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_HTTP_ONLY: "true"
+  SESSION_SAME_SITE: lax
+  QUEUE_CONNECTION: database
+  DB_QUEUE_RETRY_AFTER: "660"
+  TRUSTED_PROXIES: "0.0.0.0/0,::/0"
+  MAIL_MAILER: smtp
+  MAIL_SCHEME: smtp
+  MAIL_PORT: "587"
+  MAIL_FROM_ADDRESS: recepcion@bugambiliashotel.com
+  MAIL_FROM_NAME: "Hotel Bugambilia"
+  RESERVAS_RECORDATORIO_HABILITADO: "true"
+  RESERVAS_RECORDATORIO_MINUTOS: "30"
+  RESERVAS_RECORDATORIO_TOLERANCIA: "5"
+  RESTAURANTE_DELIVERY_HABILITADO: "true"
+  COCINA_DEMO: "false"
+  TESORERIA_HABILITADO: "true"
+  AUDITING_ENABLED: "true"
+  STRIPE_ENABLED: "true"
+  STRIPE_MODE: test
+  REPORTE_TOKEN_TTL_MINUTOS: "30"
+  REPORTE_UMBRAL_DIAS_BACKGROUND: "31"
+# Base de datos EXTERNA (Postgres compartido con produccion). No se declara
+# capabilities.database: la conexion llega por los secretos DB_*.
+volumes:
+  - name: uploads
+    mount: /app/storage/app
+# Si produccion ya corre su propio worker/scheduler sobre esta misma BD,
+# comenta o elimina los jobs `queue` y `schedule` para no procesar desde
+# capacitacion los trabajos de produccion.
+jobs:
+  - name: migrate
+    trigger: pre-deployment
+    timeout: 5m
+    action:
+      execute:
+        command: php
+        cli_args:
+          - artisan
+          - migrate
+          - --force
+          - --no-interaction
+  - name: queue
+    trigger: "* * * * *"
+    timeout: 10m
+    action:
+      execute:
+        command: php
+        cli_args:
+          - artisan
+          - queue:work
+          - --stop-when-empty
+          - --tries=3
+          - --timeout=600
+  - name: schedule
+    trigger: "* * * * *"
+    timeout: 2m
+    action:
+      execute:
+        command: php
+        cli_args:
+          - artisan
+          - schedule:run
