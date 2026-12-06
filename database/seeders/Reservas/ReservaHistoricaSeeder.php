@@ -10,9 +10,6 @@ use App\Enums\Cuentas\EstadoVenta;
 use App\Enums\Cuentas\MetodoPago;
 use App\Enums\Cuentas\TipoCuenta;
 use App\Enums\Estancias\EstadoEstancia;
-use App\Enums\Facturacion\EstadoFactura;
-use App\Enums\Facturacion\EstadoFolioFactura;
-use App\Enums\Facturacion\TipoFactura;
 use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReserva;
@@ -28,11 +25,6 @@ use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Models\Cuentas\VentaDetalle;
 use App\Repository\Models\Estancias\Estancia;
-use App\Repository\Models\Facturacion\Factura;
-use App\Repository\Models\Facturacion\FacturaAutorizacionDgi;
-use App\Repository\Models\Facturacion\FacturaDetalle;
-use App\Repository\Models\Facturacion\FacturaFolio;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Reservas\RecursoReservable;
@@ -56,26 +48,16 @@ use Illuminate\Support\Facades\DB;
  *
  * Reserva → Detalle/Recurso → Huésped → Historial → Estancia → Cuenta con
  * cargos de habitación (hospedaje, restaurante, minibar, lavandería, servicios)
- * → Pagos → Venta → Facturación DGI (serie A/B con folio y desglose fiscal).
+ * → Pagos → Venta.
  *
  * Un ~2% corresponde a cancelaciones y no-shows con su bitácora, replicando la
  * lógica de ReservaExcepcionSeeder dentro del año histórico.
  */
 final class ReservaHistoricaSeeder extends Seeder
 {
-    private const TASA_CAMBIO = 36.50;
-
     private const IVA = 0.15;
 
     private ?int $adminId = null;
-
-    private ?FacturaSerie $serieA = null;
-
-    private ?FacturaSerie $serieB = null;
-
-    private ?FacturaAutorizacionDgi $authA = null;
-
-    private ?FacturaAutorizacionDgi $authB = null;
 
     /** @var Collection<int, Cliente> */
     private Collection $clientes;
@@ -108,16 +90,6 @@ final class ReservaHistoricaSeeder extends Seeder
         if (! $monedaUsd || ! $monedaNio || $this->clientes->isEmpty() || $this->habitaciones->isEmpty()) {
             return;
         }
-
-        $this->serieA = FacturaSerie::query()->where('codigo', 'A')->first();
-        $this->serieB = FacturaSerie::query()->where('codigo', 'B')->first() ?? $this->serieA;
-
-        $this->authA = $this->serieA
-            ? FacturaAutorizacionDgi::query()->where('factura_serie_id', $this->serieA->id)->first()
-            : null;
-        $this->authB = $this->serieB
-            ? FacturaAutorizacionDgi::query()->where('factura_serie_id', $this->serieB->id)->first()
-            : $this->authA;
 
         DB::disableQueryLog();
 
@@ -168,7 +140,6 @@ final class ReservaHistoricaSeeder extends Seeder
             }
         }
 
-        // Los folios se asignan en orden de salida, que es la fecha de emisión.
         usort($agenda, static fn (array $a, array $b): int => [$a['salida'], $a['indice']] <=> [$b['salida'], $b['indice']]);
         $secuencia = 0;
         foreach (array_chunk($agenda, 100) as $bloque) {
@@ -424,7 +395,7 @@ final class ReservaHistoricaSeeder extends Seeder
 
         $this->crearRenglonesCuenta($cuenta, $estancia, $cargos, $subtotalHospedaje, $tarifaNoche, $noches, $habitacion);
         $this->crearPagos($cuenta, $codigoReserva, $totalReserva, $fechaReservaAt, $salida, $secuencia, $monedaUsd);
-        $this->crearVentaYFactura($secuencia, $cliente, $reserva, $estancia, $cuenta, $cargos, $subtotalHospedaje, $tarifaNoche, $noches, $habitacion, $subtotalTotal, $montoDescuento, $iva, $totalReserva, $salida, $fechaReservaAt, $monedaUsd, $monedaNio);
+        $this->crearVenta($secuencia, $cliente, $reserva, $estancia, $cuenta, $cargos, $subtotalHospedaje, $tarifaNoche, $noches, $habitacion, $subtotalTotal, $montoDescuento, $iva, $totalReserva, $salida, $fechaReservaAt, $monedaUsd, $monedaNio);
     }
 
     /**
@@ -641,7 +612,7 @@ final class ReservaHistoricaSeeder extends Seeder
      *     servicio_id: int|null,
      * }>  $cargos
      */
-    private function crearVentaYFactura(
+    private function crearVenta(
         int $secuencia,
         Cliente $cliente,
         Reserva $reserva,
@@ -677,7 +648,7 @@ final class ReservaHistoricaSeeder extends Seeder
             'datos_fiscales' => [
                 'ruc' => $cliente->persona->numero_identificacion ?? 'J031000000000',
                 'razon_social' => $reserva->nombre_cliente,
-                'tipo_comprobante' => 'factura',
+                'tipo_comprobante' => 'voucher',
             ],
             'creada_por' => $this->adminId,
             'created_at' => $salida->copy()->setTime(11, 30),
@@ -687,7 +658,7 @@ final class ReservaHistoricaSeeder extends Seeder
         $ivaCargos = array_map(static fn (array $cargo): float => round($cargo['subtotal'] * self::IVA, 2), $cargos);
         $ivaHospedaje = round($iva - array_sum($ivaCargos), 2);
         $totalHospedaje = round($subtotalHospedaje - $montoDescuento + $ivaHospedaje, 2);
-        $ventaDetalle = VentaDetalle::query()->create([
+        VentaDetalle::query()->create([
             'venta_id' => $venta->id,
             'concepto' => $conceptoHospedaje,
             'cantidad' => $noches,
@@ -700,21 +671,10 @@ final class ReservaHistoricaSeeder extends Seeder
             'origen_id' => $estancia->id,
         ]);
 
-        $lineasVentaFactura = [[
-            'concepto' => $conceptoHospedaje,
-            'venta_detalle_id' => $ventaDetalle->id,
-            'cantidad' => $noches,
-            'precio_unitario' => $tarifaNoche,
-            'subtotal' => $subtotalHospedaje,
-            'descuento' => $montoDescuento,
-            'iva' => $ivaHospedaje,
-            'total_linea' => $totalHospedaje,
-        ]];
-
         foreach ($cargos as $indice => $cargo) {
             $ivaCargo = $ivaCargos[$indice];
             $totalCargo = round($cargo['subtotal'] + $ivaCargo, 2);
-            $detalleVenta = VentaDetalle::query()->create([
+            VentaDetalle::query()->create([
                 'venta_id' => $venta->id,
                 'concepto' => $cargo['concepto'],
                 'cantidad' => $cargo['cantidad'],
@@ -726,101 +686,8 @@ final class ReservaHistoricaSeeder extends Seeder
                 'origen_type' => Estancia::class,
                 'origen_id' => $estancia->id,
             ]);
-
-            $lineasVentaFactura[] = [
-                'concepto' => $cargo['concepto'],
-                'venta_detalle_id' => $detalleVenta->id,
-                'cantidad' => $cargo['cantidad'],
-                'precio_unitario' => $cargo['precio_unitario'],
-                'subtotal' => $cargo['subtotal'],
-                'descuento' => 0.00,
-                'iva' => $ivaCargo,
-                'total_linea' => $totalCargo,
-            ];
         }
 
-        $serie = ($secuencia % 2 === 0) ? $this->serieA : $this->serieB;
-        $autorizacion = ($secuencia % 2 === 0) ? $this->authA : $this->authB;
-
-        if ($serie === null || $autorizacion === null) {
-            return;
-        }
-
-        $correlativo = (int) $serie->siguiente_numero;
-        $rangoHasta = (int) $autorizacion->rango_hasta;
-        if ($correlativo > $rangoHasta) {
-            return;
-        }
-
-        $numeroFactura = $serie->codigo.'-'.str_pad((string) $correlativo, 8, '0', STR_PAD_LEFT);
-        $emitidoAt = $salida->copy()->setTime(11, 35);
-
-        $folio = FacturaFolio::query()->create([
-            'factura_serie_id' => $serie->id,
-            'factura_autorizacion_dgi_id' => $autorizacion->id,
-            'numero_correlativo' => $correlativo,
-            'numero' => $numeroFactura,
-            'estado' => EstadoFolioFactura::Emitido,
-            'emitido_at' => $emitidoAt,
-            'created_at' => $emitidoAt,
-        ]);
-
-        $serie->update(['siguiente_numero' => $correlativo + 1]);
-
-        $factura = Factura::query()->create([
-            'venta_id' => $venta->id,
-            'factura_serie_id' => $serie->id,
-            'factura_autorizacion_dgi_id' => $autorizacion->id,
-            'cuenta_id' => $cuenta->id,
-            'cliente_id' => $cliente->id,
-            'tipo' => TipoFactura::Contado,
-            'estado' => EstadoFactura::Emitida,
-            'numero' => $numeroFactura,
-            'numero_correlativo' => $correlativo,
-            'fecha_emision' => $emitidoAt,
-            'moneda_id' => $monedaUsd->id,
-            'moneda_base_id' => $monedaNio->id,
-            'tasa_cambio' => self::TASA_CAMBIO,
-            'subtotal' => $subtotalTotal,
-            'descuento_total' => $montoDescuento,
-            'iva_total' => $iva,
-            'servicio_total' => 0.00,
-            'propina_total' => 0.00,
-            'recargo_total' => 0.00,
-            'total' => $totalReserva,
-            'subtotal_base' => round($subtotalTotal * self::TASA_CAMBIO, 2),
-            'iva_total_base' => round($iva * self::TASA_CAMBIO, 2),
-            'total_base' => round($totalReserva * self::TASA_CAMBIO, 2),
-            'datos_receptor' => [
-                'nombre' => $reserva->nombre_cliente,
-                'identificacion' => $cliente->persona->numero_identificacion ?? '001-010190-0001A',
-                'email' => $reserva->email_cliente,
-                'direccion' => 'Nicaragua',
-            ],
-            'numero_autorizacion_dgi' => $autorizacion->numero_autorizacion,
-            'rango_autorizado_desde' => (int) $autorizacion->rango_desde,
-            'rango_autorizado_hasta' => $rangoHasta,
-            'hash_documento' => hash('sha256', $numeroFactura.'|'.$venta->id.'|'.$emitidoAt->toISOString()),
-            'emitida_por' => $this->adminId,
-            'created_at' => $emitidoAt,
-        ]);
-
-        $folio->update(['factura_id' => $factura->id, 'updated_at' => $emitidoAt]);
-
-        foreach ($lineasVentaFactura as $linea) {
-            FacturaDetalle::query()->create([
-                'factura_id' => $factura->id,
-                'concepto' => $linea['concepto'],
-                'venta_detalle_id' => $linea['venta_detalle_id'],
-                'cantidad' => $linea['cantidad'],
-                'precio_unitario' => $linea['precio_unitario'],
-                'subtotal' => $linea['subtotal'],
-                'descuento' => $linea['descuento'],
-                'iva_porcentaje' => 15.00,
-                'iva' => $linea['iva'],
-                'total_linea' => $linea['total_linea'],
-            ]);
-        }
     }
 
     private function crearExcepcion(

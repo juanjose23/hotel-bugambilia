@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repository\Queries\Tesoreria;
 
 use App\Repository\Models\Cuentas\Cuenta;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Tesoreria\Caja;
 use App\Repository\Models\Tesoreria\MovimientoCaja;
@@ -22,7 +21,6 @@ final readonly class OperacionCajaQuery
     {
         return Caja::query()
             ->with(['monedas', 'sesionActiva.usuario', 'tipoCaja', 'ubicacionRelacionada'])
-            ->withCount('seriesFiscales')
             ->orderBy('codigo');
     }
 
@@ -81,17 +79,6 @@ final readonly class OperacionCajaQuery
         $r = [];
         foreach (Cuenta::query()->whereIn('estado', [1, 2, 3, 4])->where('saldo', '>', 0)->with('moneda')->orderByDesc('id')->limit(100)->get() as $c) {
             $r[$c->id] = $c->numero_cuenta.' · saldo '.number_format((float) $c->saldo, 2).' '.($c->moneda->codigo ?? '');
-        }
-
-        return $r;
-    }
-
-    /** @return array<int,string> */
-    public function series(): array
-    {
-        $r = [];
-        foreach (FacturaSerie::query()->where('activa', true)->orderBy('codigo')->get() as $s) {
-            $r[$s->id] = $s->codigo;
         }
 
         return $r;

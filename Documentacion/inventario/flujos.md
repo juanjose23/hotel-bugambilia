@@ -1,5 +1,7 @@
 # Documentación de Flujos de Procesos: Módulo Inventario
 
+> Actualización operativa 2026-12-02: [Inventario, lotes y almacenes](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submódulo / Funcionalidad: Gestión de Productos y Variantes
 
 - **Descripción de la Pantalla / Vista:** Tabla con productos. Formulario con: código, nombre, categoría, marca, unidad de medida, tipo (consumible/activo fijo). Variantes con atributos (talla, color, SKU). Precios con moneda y vigencia. Imágenes polimórficas.
@@ -95,7 +97,7 @@
 - **Flujo Paso a Paso:**
     1. El usuario crea un Kit con nombre y items (variante + cantidad).
     2. El sistema valida que los items existan en el catálogo.
-    3. El `ServicioAsignacionPacks` asigna el kit a una habitación:
+    3. El interactor `AsignarPackAHabitacion` asigna el kit a una habitación:
         - Consume stock de la bodega de abastecimiento.
         - Crea/actualiza stock en la habitación destino.
         - Registra movimientos de consumo.
@@ -109,8 +111,8 @@
 app/
 ├── Repository/Models/
 │   ├── Catalogos/Producto.php, ProductoVariante.php
-│   ├── Shared/Stock.php, MovimientoStock.php
-│   └── Inventario/Lote.php, Kit.php
+│   ├── Shared/Stock.php
+│   └── Inventario/Stock.php, MovimientoStock.php, Lote.php, ProductoKit.php
 ├── BusinessLogic/Inventario/
 │   ├── Servicios/
 │   │   ├── ServicioTraslados.php           ← Traslados entre ubicaciones
@@ -126,10 +128,12 @@ app/
 ├── Jobs/Inventario/
 │   └── VerificarCaducidadesJob.php         ← Job programado
 ├── Events/Inventario/                      ← Eventos (lote, merma, traslado)
-└── Filament/Resources/Inventario/
-    ├── Producto/                           ← CRUD productos + variantes
-    ├── StockResource/                      ← Visualización de stock
-    ├── MovimientoStockResource/            ← Historial de movimientos
-    ├── LoteResource/                       ← Gestión de lotes
-    └── PackResource/                       ← Kits de productos
+└── Filament/Resources/
+    ├── Catalogos/Productos/                ← CRUD productos + variantes
+    └── Inventario/
+        ├── StockResource/                  ← Visualización de stock
+        ├── MovimientoStock/                ← Historial de movimientos
+        ├── Lote/                           ← Gestión de lotes
+        ├── InventarioFisico/               ← Conteos físicos
+        └── PackResource/                   ← Kits de productos
 ```

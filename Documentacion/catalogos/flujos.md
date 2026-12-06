@@ -1,16 +1,16 @@
 # Documentación de Flujos de Procesos: Módulo Catálogos
 
+> Actualización operativa 2026-12-02: [Catálogos, monedas, precios y políticas](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submódulo / Funcionalidad: Tipos de Catálogo
 
-- **Descripción de la Pantalla / Vista:** Tabla con todos los tipos de catálogo registrados (Cargo, Departamento, Tipo Cliente, Categoría Producto, etc.). Cada fila muestra código, nombre y estado. Permite crear, editar y eliminar tipos.
-- **Disparador (Trigger):** Acceso desde el menú lateral `Catálogos > Tipos de Catálogo`.
+- **Descripción de la Pantalla / Vista:** Tipos de catálogo predefinidos (Cargo, Departamento, Tipo Cliente, Categoría Producto, etc.). No existe un `CatalogoTipoResource`; los tipos se siembran con `Configuracion/CatalogoTipoSeeder` y se referencian mediante el enum `App\Enums\Catalogos\CatalogoTipo`.
+- **Disparador (Trigger):** Los tipos se consumen al crear/editar entradas en `Catálogos > Catálogos`.
 - **Flujo Paso a Paso:**
-    1. El usuario accede a la interfaz de Tipos de Catálogo y visualiza la lista de tipos existentes con su código y nombre.
-    2. El sistema valida los permisos (Filament Shield: `ViewAny:CatalogoTipo`) y muestra los datos disponibles.
-    3. El usuario hace clic en "Crear" para registrar un nuevo tipo.
-    4. El sistema muestra el formulario con los campos: código (único), nombre, estado (Activo/Inactivo).
-    5. El usuario completa los campos y hace clic en "Crear".
-    6. El sistema valida que el código no esté duplicado y crea el registro. Muestra notificación de éxito.
+    1. El sistema carga los tipos predefinidos desde el seeder (`CatalogoTipoSeeder`) y el enum `CatalogoTipo`.
+    2. Al crear una entrada de catálogo, el usuario elige uno de los tipos disponibles.
+    3. El sistema valida el código único de la entrada y la asocia al `catalogo_tipo_id` correspondiente.
+    4. Para añadir un tipo nuevo se modifica el enum y el seeder, no desde la interfaz administrativa.
 
 ---
 
@@ -76,9 +76,13 @@ app/
 ├── Repository/Models/Catalogos/
 │   ├── Catalogo.php                        ← Modelo principal (tabla catalogos)
 │   └── CatalogoTipo.php                    ← Modelo del tipo (tabla catalogo_tipos)
-├── Filament/Resources/
-│   ├── Catalogos/Catalogo/                 ← Resource Filament para catalogos
-│   └── Catalogos/CatalogoTipo/             ← Resource Filament para tipos
+├── Filament/Resources/Catalogos/
+│   ├── Catalogos/CatalogoResource.php      ← Resource Filament para catálogos
+│   ├── Moneda/MonedaResource.php
+│   ├── Pais/PaisResource.php
+│   ├── Politicas/PoliticasResource.php
+│   ├── Productos/ProductoResource.php
+│   └── Ubicaciones/UbicacionResource.php
 └── database/seeders/
     ├── Configuracion/CatalogoTipoSeeder.php  ← Siembra tipos predefinidos
     └── Configuracion/CatalogoSeeder.php      ← Siembra entradas de catálogo

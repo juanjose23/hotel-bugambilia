@@ -1,5 +1,7 @@
 # Documentación de Flujos de Procesos: Módulo Servicios
 
+> Actualización operativa 2026-12-02: [Servicios y aforo](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submódulo / Funcionalidad: Listado de Servicios (Admin)
 
 - **Descripción de la Pantalla / Vista:** Tabla con todos los servicios registrados. Muestra imagen circular, código, nombre, categoría, estado (badge), ícono web (boolean), y fechas de creación. Filtros por estado, categoría, web y eliminados.
@@ -38,7 +40,7 @@
 - **Disparador (Trigger):** Navegación del huésped al menú "Servicios" o clic en card desde el Home.
 - **Flujo Paso a Paso:**
     1. El usuario navega a `/servicios` desde el header del sitio público.
-    2. El sistema ejecuta `ObtenerServiciosLanding::ejecutar()` que consulta servicios con `web = true` y `estado = activo`.
+    2. El sistema ejecuta `ObtenerServicios::ejecutar()` que consulta servicios con `web = true` y `estado = activo`.
     3. El sistema carga las categorías disponibles y renderiza la página con paginación (9 por página).
     4. El usuario hace clic en un filtro de categoría (ej: "Bienestar y Relajación").
     5. El sistema recarga vía Inertia con `?categoria=Bienestar+y+Relajación` y aplica `whereHas('categoria', nombre)`.
@@ -54,7 +56,7 @@
 - **Disparador (Trigger):** Navegación directa a `/servicios/{slug}` o desde un enlace profundo.
 - **Flujo Paso a Paso:**
     1. El usuario accede a la URL del servicio (ej: `/servicios/masaje-relajante-60-min-4`).
-    2. El sistema ejecuta `ObtenerServicioDetalleLanding::ejecutar($slug)`.
+    2. El sistema ejecuta `ObtenerServicioDetalle::ejecutar($slug)`.
     3. El Interactor resuelve el servicio por ID (extraído del slug) o por código, con relaciones `categoria`, `imagenes`, `precios.moneda`, `politicas`.
     4. El sistema normaliza URLs de imágenes (prefijo `/storage/`).
     5. Si no hay imágenes, asigna una por defecto según categoría (restaurante → service-kitchen.png, bar → service-bartender.png).
@@ -70,19 +72,21 @@
 app/
 ├── Repository/Models/Servicios/
 │   └── Servicio.php                         ← Modelo (tabla servicios)
-├── Interactors/Landing/
-│   ├── ObtenerServiciosLanding.php          ← Lista paginada para web
-│   └── ObtenerServicioDetalleLanding.php    ← Detalle para web
 ├── Interactors/Servicios/
+│   ├── ObtenerServicios.php                 ← Lista paginada para web
+│   ├── ObtenerServicioDetalle.php           ← Detalle para web
 │   ├── GenerarCodigoServicio.php            ← Genera SRV-XXXX
 │   └── SincronizarGaleriaImagenes.php       ← Sincroniza imágenes polimórficas
 ├── Filament/Resources/Servicios/Servicios/
 │   ├── ServicioResource.php                 ← Resource Filament
 │   ├── Schemas/ServicioForm.php             ← Formulario admin
 │   └── Tables/ServiciosTable.php            ← Tabla admin
-└── resources/js/modules/servicios/
-    ├── pages/Servicios.tsx                  ← Página web de listado
-    ├── pages/ServicioDetalle.tsx            ← Página web de detalle
-    ├── components/SeccionServicios.tsx       ← Componente de grid + filtros
-    └── types.ts                             ← Interfaces TypeScript
+└── resources/js/
+    ├── pages/servicios/Servicios.tsx        ← Página web de listado
+    ├── pages/servicios/ServicioDetalle.tsx  ← Página web de detalle
+    └── modules/servicios/
+        ├── components/ServicioCard.tsx      ← Card de servicio
+        ├── components/ServicioFiltros.tsx   ← Filtros por categoría
+        ├── hooks/useFiltrosServicios.ts
+        └── types/index.ts                   ← Interfaces TypeScript
 ```

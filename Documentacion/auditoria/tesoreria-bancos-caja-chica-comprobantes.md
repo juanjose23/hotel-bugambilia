@@ -6,16 +6,16 @@ Fecha: 29/10/2026. Implementación local con datos sintéticos. Complementa la p
 
 El menú **Caja & Facturación** contiene, además de cajas, turnos, cierres y facturas:
 
-| Pantalla | Operación |
-|---|---|
-| Fondos y bancos | Crear cuentas bancarias, bóveda y caja chica; documentar saldo inicial; trasladar o reponer fondos; registrar movimientos bancarios |
-| Libro de fondos | Consultar entradas y salidas por fondo y descargar auditoría CSV |
-| Caja chica | Solicitar vale, autorizar o rechazar, liquidar gasto con comprobante y recibir remanente |
-| Comprobantes pendientes | Ver la imagen privada, conservar versiones y decisiones, aprobar contra extracto, rechazar o pedir aclaración |
-| Conciliación bancaria | Registrar partidas del extracto con evidencia, relacionarlas con el libro y liquidar capturas de pasarela con comisión |
-| Devoluciones de efectivo | Solicitar devolución vinculada al pago original; autorización por otro usuario; salida del turno |
-| Entregas y depósitos | Retirar efectivo de caja, mantenerlo en tránsito y confirmar recepción en otro fondo o depósito bancario |
-| Fondos para turnos | Solicitar un fondo de origen identificado; otro responsable autoriza la salida del origen y entrada al turno |
+| Pantalla                 | Operación                                                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Fondos y bancos          | Crear cuentas bancarias, bóveda y caja chica; documentar saldo inicial; trasladar o reponer fondos; registrar movimientos bancarios |
+| Libro de fondos          | Consultar entradas y salidas por fondo y descargar auditoría CSV                                                                    |
+| Caja chica               | Solicitar vale, autorizar o rechazar, liquidar gasto con comprobante y recibir remanente                                            |
+| Comprobantes pendientes  | Ver la imagen privada, conservar versiones y decisiones, aprobar contra extracto, rechazar o pedir aclaración                       |
+| Conciliación bancaria    | Registrar partidas del extracto con evidencia, relacionarlas con el libro y liquidar capturas de pasarela con comisión              |
+| Devoluciones de efectivo | Solicitar devolución vinculada al pago original; autorización por otro usuario; salida del turno                                    |
+| Entregas y depósitos     | Retirar efectivo de caja, mantenerlo en tránsito y confirmar recepción en otro fondo o depósito bancario                            |
+| Fondos para turnos       | Solicitar un fondo de origen identificado; otro responsable autoriza la salida del origen y entrada al turno                        |
 
 Las operaciones monetarias usan transacciones, bloqueos e identificadores de reintento. El mismo identificador devuelve su resultado original; reutilizarlo con otros datos se rechaza. Los libros confirmados, extractos, evidencias y conciliaciones se conservan. La moneda e identidad de un fondo con movimientos no se cambian.
 
@@ -25,12 +25,12 @@ Administración: http://127.0.0.1:8029/admin/tesoreria/fondos
 
 Portal de comprobantes: http://127.0.0.1:8029/portal/cuentas/5/comprobantes
 
-| Perfil | Correo | Clave exclusiva de demostración |
-|---|---|---|
-| Supervisor | supervisor.caja@demo.local | SupervisorDemo2026! |
-| Cajero y responsable de caja chica | caja@demo.local | CajaDemo2026! |
-| Auditor de consulta | auditoria@demo.local | AuditorDemo2026! |
-| Cliente de transferencias | transferencias@demo.local | ClienteDemo2026! |
+| Perfil                             | Correo                     | Clave exclusiva de demostración |
+| ---------------------------------- | -------------------------- | ------------------------------- |
+| Supervisor                         | supervisor.caja@demo.local | SupervisorDemo2026!             |
+| Cajero y responsable de caja chica | caja@demo.local            | CajaDemo2026!                   |
+| Auditor de consulta                | auditoria@demo.local       | AuditorDemo2026!                |
+| Cliente de transferencias          | transferencias@demo.local  | ClienteDemo2026!                |
 
 El cliente inicia sesión en http://127.0.0.1:8029/auth/login . Los otros perfiles pueden entrar por http://127.0.0.1:8029/admin/login . Cambia de sesión para practicar los perfiles por separado.
 

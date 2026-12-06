@@ -16,10 +16,14 @@ Antes del ingreso, el cliente solicita fechas, habitación y huéspedes para una
 
 ## Cuentas, documentos y devoluciones
 
-La sección **Documentos**, disponible en la navegación de escritorio y móvil, reúne las cuentas vinculadas al cliente, incluidas las de restaurante sin reserva. El detalle de una reserva muestra cada cuenta con su propia moneda y balance, sus pagos con estado, las devoluciones de caja y sus facturas emitidas o anuladas. Una constancia de pago describe su estado actual y no sustituye la factura fiscal. Los documentos exigen autorización por la reserva de la cuenta. Las transferencias continúan sujetas a aprobación de caja y a las restricciones de pago de la reserva.
+La sección **Documentos**, disponible en la navegación de escritorio y móvil, reúne las cuentas vinculadas al cliente, incluidas las de restaurante sin reserva. El detalle de una reserva muestra cada cuenta con su propia moneda y balance, sus pagos con estado, las devoluciones de caja y sus facturas emitidas o anuladas. Una constancia de pago describe su estado actual y no sustituye la factura fiscal. Los documentos permiten acceso al cliente propietario de la cuenta; si no es propietario, se comprueba la autorización de la reserva vinculada o, para cuentas sin reserva, la excepción administrativa is_admin/View:Cuenta. Las cuentas propias de restaurante sin reserva también tienen acceso autorizado. Las transferencias continúan sujetas a aprobación de caja y a las restricciones de pago de la reserva.
 
 La cancelación muestra el importe calculado y la penalización, y remite al resultado registrado en los pagos. Un registro administrativo pendiente no equivale a dinero devuelto. Los tiempos de ejecución dependen de caja y del medio de pago.
 
 ## Puesta en servicio
 
 Aplicar la migración `2026_11_30_000004_create_portal_solicitudes.php` junto con las migraciones pendientes del proyecto y compilar los recursos web mediante el procedimiento habitual. La validación local usa PostgreSQL desechable, sin migrar la base operativa del hotel.
+
+## Recorridos y trazabilidad
+
+[Fichas completas del portal](../Documentacion/clientes/operacion.md) · [Presentación y revisión de comprobantes](../Documentacion/tesoreria/operacion.md). El alcance de la validación vigente se identifica en la matriz documental; esta guía no acredita por sí sola ejecución en producción.

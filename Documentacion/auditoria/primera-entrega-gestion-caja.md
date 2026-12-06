@@ -16,10 +16,10 @@ El cobro de esta pantalla usa una clave de operación: repetir el mismo abono de
 
 Aplicación: http://127.0.0.1:8029/admin/tesoreria/cajas
 
-| Perfil | Correo | Clave solo de demostración |
-|---|---|---|
-| Cajero | caja@demo.local | CajaDemo2026! |
-| Supervisor | supervisor.caja@demo.local | SupervisorDemo2026! |
+| Perfil     | Correo                     | Clave solo de demostración |
+| ---------- | -------------------------- | -------------------------- |
+| Cajero     | caja@demo.local            | CajaDemo2026!              |
+| Supervisor | supervisor.caja@demo.local | SupervisorDemo2026!        |
 
 Base exclusivamente sintética: `hotel_cocina_demo`, PostgreSQL en `127.0.0.1:55448`. La base real y su configuración no se modificaron. El módulo permanece apagado por defecto fuera de la demostración mediante `TESORERIA_HABILITADO`.
 

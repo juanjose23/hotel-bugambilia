@@ -92,12 +92,6 @@ final class PagoTransaccion extends Model implements AuditableContract
         return $this->belongsTo(Venta::class);
     }
 
-    /** @return BelongsTo<Factura, $this> */
-    public function factura(): BelongsTo
-    {
-        return $this->belongsTo(Factura::class);
-    }
-
     /** @return BelongsTo<PagoCuenta, $this> */
     public function pagoCuenta(): BelongsTo
     {

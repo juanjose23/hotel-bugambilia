@@ -9,14 +9,10 @@ use App\Repository\Models\Catalogos\Catalogo;
 use App\Repository\Models\Catalogos\CatalogoTipo;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Models\Monedas\Moneda;
-use App\Repository\Models\Restaurante\Plato;
-use App\Repository\Models\Restaurante\ZonaDelivery;
-use App\Repository\Models\Shared\Precio;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     Espacio::query()->updateOrCreate(['codigo' => 'REST-TEST-001'], ['nombre' => 'Restaurante', 'tipo' => TipoEspacio::RESTAURANTE, 'estado' => EstadoEspacio::Disponible, 'web' => true, 'reservable' => true]);
-    ZonaDelivery::query()->updateOrCreate(['codigo' => 'EST'], ['nombre' => 'Estelí', 'activo' => true, 'costo_envio' => 50, 'orden' => 1, 'municipios' => ['Estelí', 'La Trinidad', 'Condega', 'Pueblo Nuevo', 'San Juan de Limay', 'San Nicolás']]);
     if (Moneda::query()->where('codigo', 'NIO')->doesntExist()) {
         Moneda::query()->create([
             'codigo' => 'NIO',
@@ -59,8 +55,6 @@ test('la pagina publica de restaurante responde 200 y renderiza componente inert
                 'horario_desayuno' => '07:00 - 10:30 AM',
                 'horario_almuerzo' => '12:00 - 03:30 PM',
                 'horario_cena' => '06:00 - 10:00 PM',
-                'permite_delivery' => true,
-                'costo_delivery' => 50,
             ],
         ]
     );
@@ -85,73 +79,6 @@ test('la pagina publica de restaurante responde 404 cuando el restaurante tiene 
     $response = $this->get('/restaurante');
 
     $response->assertNotFound();
-});
-
-test('crea un pedido de delivery en el backend con calculo de comanda y whatsapp', function () {
-    $tipoMenu = CatalogoTipo::query()->firstOrCreate(
-        ['codigo' => 'CATEGORIA-MENU'],
-        ['nombre' => 'Categoría de Menú', 'estado' => EstadoGeneral::Activo]
-    );
-
-    $categoria = Catalogo::query()->firstOrCreate(
-        ['codigo' => 'CAT-CARNES'],
-        [
-            'catalogo_tipo_id' => $tipoMenu->id,
-            'nombre' => 'Carnes',
-            'estado' => EstadoGeneral::Activo,
-        ]
-    );
-
-    $moneda = Moneda::query()->where('codigo', 'NIO')->firstOrFail();
-
-    $plato = Plato::create([
-        'codigo' => 'PLATO-TEST-'.uniqid(),
-        'nombre' => 'Churrasco Típico',
-        'categoria_id' => $categoria->id,
-        'descripcion' => 'Corte suave con chimichurri',
-        'web' => true,
-        'estado' => 1,
-    ]);
-
-    Precio::create([
-        'priceable_id' => $plato->id,
-        'priceable_type' => Plato::class,
-        'moneda_id' => $moneda->id,
-        'precio' => 350.00,
-        'fecha_inicio' => now()->subDay(),
-        'activo' => true,
-    ]);
-
-    $payload = [
-        'nombre' => 'María José Gutiérrez',
-        'email' => 'maria.gutierrez@gmail.com',
-        'telefono' => '+505 8888 7777',
-        'direccion' => 'Barrio El Rosario, de la iglesia 2c al sur',
-        'metodo_pago' => 'efectivo',
-        'monto_paga_con' => 'C$ 1000',
-        'notas' => 'Sin cebolla por favor',
-        'items' => [
-            [
-                'plato_id' => $plato->id,
-                'cantidad' => 2,
-                'observaciones' => 'Bien cocido',
-            ],
-        ],
-    ];
-
-    $response = $this->postJson('/restaurante/pedido', $payload);
-
-    $response->assertStatus(201);
-    $response->assertJson([
-        'success' => true,
-        'subtotal' => 700.0,
-        'costo_delivery' => 50.0,
-        'total' => 862.5,
-        'metodo_pago' => 'efectivo',
-    ]);
-    $this->assertDatabaseHas('pedidos', [
-        'subtotal' => 700.0,
-    ]);
 });
 
 test('consulta disponibilidad de mesas y horarios para una fecha', function () {

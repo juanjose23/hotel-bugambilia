@@ -5,19 +5,15 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Cuentas\VentaResource;
 
 use App\Enums\Cuentas\EstadoVenta;
-use App\Enums\Facturacion\EstadoFactura;
-use App\Enums\Facturacion\TipoFactura;
 use App\Filament\Clusters\Facturacion\FacturacionCluster;
 use App\Filament\Resources\Cuentas\VentaResource\Schemas\VentaDirectaForm;
 use App\Filament\Resources\Cuentas\VentaResource\Widgets\VentaStatsOverview;
 use App\Filament\Shared\Columns\FechaStandardColumn;
 use App\Filament\Shared\Columns\MontoMonedaColumn;
 use App\Filament\Shared\Filters\FiltroEstado;
-use App\Interactors\Facturacion\EmitirFacturaDesdeVenta;
 use App\Interactors\Ventas\AnularVenta;
 use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Models\Cuentas\VentaDetalle;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Facturacion\PagoTransaccion;
 use App\Repository\Models\Personas\Persona;
 use App\Support\Barcode\Support\MonedaHelper;
@@ -26,7 +22,6 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -80,6 +75,10 @@ final class VentaResource extends Resource
                         ->label('N° de Venta')
                         ->weight(FontWeight::Bold)
                         ->copyable(),
+                    TextEntry::make('datos_fiscales.referencia_talonario')
+                        ->label('Referencia del talonario')
+                        ->placeholder('Sin referencia'),
+
                     TextEntry::make('estado')
                         ->label('Estado')
                         ->badge(),
@@ -133,7 +132,7 @@ final class VentaResource extends Resource
                         ->money(fn (Venta $record): string => MonedaHelper::codigo($record->moneda)),
                 ]),
 
-            Section::make('Ítems y Consumos Facturados')
+            Section::make('Ítems y consumos registrados')
                 ->icon('heroicon-o-list-bullet')
                 ->schema([
                     TextEntry::make('detalles')
@@ -195,7 +194,7 @@ final class VentaResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['cliente.persona', 'moneda', 'detalles', 'transaccionesPasarela', 'cuenta', 'facturas']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['cliente.persona', 'moneda', 'detalles', 'transaccionesPasarela', 'cuenta']))
             ->defaultSort('created_at', 'desc')
             ->groups([
                 Group::make('estado')
@@ -301,83 +300,11 @@ final class VentaResource extends Resource
                         ->when($data['desde'] ?? null, fn (Builder $q, string $d): Builder => $q->whereDate('created_at', '>=', $d))
                         ->when($data['hasta'] ?? null, fn (Builder $q, string $h): Builder => $q->whereDate('created_at', '<=', $h))),
 
-                Filter::make('con_factura_fiscal')
-                    ->label('Con Factura Fiscal DGI')
-                    ->query(fn (Builder $query): Builder => $query->whereHas('facturas', fn (Builder $q): Builder => $q->where('estado', EstadoFactura::Emitida))),
-
-                Filter::make('sin_factura_fiscal')
-                    ->label('Sin Factura Fiscal DGI')
-                    ->query(fn (Builder $query): Builder => $query->where('estado', EstadoVenta::Emitida)->whereDoesntHave('facturas', fn (Builder $q): Builder => $q->where('estado', EstadoFactura::Emitida))),
             ])
             ->recordUrl(fn (Venta $record): string => self::getUrl('view', ['record' => $record]))
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make(),
-
-                    Action::make('emitir_factura')
-                        ->label('Emitir Factura')
-                        ->icon(Heroicon::DocumentCurrencyDollar)
-                        ->color('success')
-                        ->visible(function (Venta $record): bool {
-                            if ($record->estado !== EstadoVenta::Emitida) {
-                                return false;
-                            }
-                            $record->loadMissing('facturas');
-
-                            return $record->facturas->where('estado', EstadoFactura::Emitida)->isEmpty();
-                        })
-                        ->modalHeading('Emitir Factura Fiscal DGI')
-                        ->schema([
-                            Select::make('factura_serie_id')
-                                ->label('Serie Fiscal DGI')
-                                ->options(fn (): array => FacturaSerie::query()->where('activa', true)->pluck('codigo', 'id')->all())
-                                ->required(),
-                            Select::make('tipo')
-                                ->label('Tipo de Factura')
-                                ->options([
-                                    TipoFactura::Contado->value => TipoFactura::Contado->getLabel(),
-                                    TipoFactura::Credito->value => TipoFactura::Credito->getLabel(),
-                                ])
-                                ->default(TipoFactura::Contado->value)
-                                ->required(),
-                        ])
-                        ->action(function (Venta $record, array $data): void {
-                            $usuarioId = auth()->id();
-                            try {
-                                $factura = app(EmitirFacturaDesdeVenta::class)->ejecutar(
-                                    venta: $record,
-                                    serieId: (int) $data['factura_serie_id'],
-                                    tipo: TipoFactura::from((int) $data['tipo']),
-                                    datosReceptor: [],
-                                    usuarioId: is_int($usuarioId) ? $usuarioId : null,
-                                );
-
-                                Notification::make()
-                                    ->title('Factura Emitida')
-                                    ->body("Se ha emitido la factura N° {$factura->numero}.")
-                                    ->success()
-                                    ->send();
-                            } catch (\Throwable $e) {
-                                Notification::make()->title('Error')->body($e->getMessage())->danger()->send();
-                            }
-                        }),
-
-                    Action::make('imprimir_factura')
-                        ->label('Imprimir Factura')
-                        ->icon(Heroicon::Printer)
-                        ->color('success')
-                        ->visible(function (Venta $record): bool {
-                            $record->loadMissing('facturas');
-
-                            return $record->facturas->contains(fn ($f): bool => $f->estado === EstadoFactura::Emitida);
-                        })
-                        ->url(function (Venta $record): string {
-                            $record->loadMissing('facturas');
-                            $factura = $record->facturas->first(fn ($f): bool => $f->estado === EstadoFactura::Emitida);
-
-                            return $factura ? route('admin.facturacion.facturas.imprimir', $factura) : '#';
-                        })
-                        ->openUrlInNewTab(),
 
                     Action::make('anular')
                         ->label('Anular Venta')
@@ -413,7 +340,6 @@ final class VentaResource extends Resource
                 'detalles',
                 'transaccionesPasarela',
                 'cuenta',
-                'facturas',
             ]);
     }
 

@@ -9,7 +9,6 @@ use App\Enums\Facturacion\EstadoFactura;
 use App\Enums\Reservas\EstadoReserva;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Cuentas\PagoCuenta;
-use App\Repository\Models\Facturacion\Factura;
 use App\Repository\Models\Facturacion\PagoConciliacion;
 use App\Repository\Models\Facturacion\PagoTransaccion;
 use App\Repository\Models\Tesoreria\AbastecimientoCaja;
@@ -26,6 +25,8 @@ use App\Repository\Models\Tesoreria\OperacionTesoreria;
 use App\Repository\Models\Tesoreria\ValeCajaChica;
 use App\Repository\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 final class TesoreriaRepositorio
 {
@@ -216,7 +217,8 @@ final class TesoreriaRepositorio
 
     public function facturaEmitida(int $cuenta): bool
     {
-        return Factura::query()->where('cuenta_id', $cuenta)->where('estado', EstadoFactura::Emitida)->exists();
+        return Schema::hasTable('facturas')
+            && DB::table('facturas')->where('cuenta_id', $cuenta)->where('estado', EstadoFactura::Emitida->value)->exists();
     }
 
     public function cuentaPropia(int $id, User $user): Cuenta

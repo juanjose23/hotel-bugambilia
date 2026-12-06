@@ -1,11 +1,3 @@
-export interface DepartamentoDelivery {
-    codigo: string;
-    nombre: string;
-    activo: boolean;
-    costo_envio: number;
-    municipios: string[];
-}
-
 export interface RestauranteData {
     id: number;
     nombre: string;
@@ -19,10 +11,6 @@ export interface RestauranteData {
     horario_cena: string;
     whatsapp_reservas?: string;
     telefono_reservas?: string;
-    permite_delivery?: boolean;
-    costo_delivery?: number;
-    pedido_minimo?: number;
-    departamentos_delivery?: DepartamentoDelivery[];
 }
 
 export interface MesaData {
@@ -63,36 +51,9 @@ export interface MenuItemData {
     disponible: boolean;
 }
 
-export interface ItemCarritoRestaurante {
-    plato: MenuItemData;
-    cantidad: number;
-    notas?: string;
-}
-
-export interface DatosEnvioPedido {
-    nombre: string;
-    telefono: string;
-    departamento: string;
-    municipio: string;
-    direccion: string;
-    metodoPago: 'efectivo' | 'stripe';
-    montoPagaCon?: string;
-    notas?: string;
-}
-
 export interface RestaurantePageProps {
     restaurante?: RestauranteData | null;
     ambientes?: AmbienteData[];
     mesas?: MesaData[];
     menu?: MenuItemData[];
-    departamentos_delivery?: DepartamentoDelivery[];
-}
-
-export interface RestauranteCheckoutPageProps {
-    tarjeta_disponible?: boolean;
-    restaurante?: RestauranteData | null;
-    menu?: MenuItemData[];
-    ambientes?: AmbienteData[];
-    mesas?: MesaData[];
-    departamentos_delivery?: DepartamentoDelivery[];
 }

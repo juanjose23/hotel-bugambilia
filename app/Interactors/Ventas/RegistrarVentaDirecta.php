@@ -6,8 +6,6 @@ namespace App\Interactors\Ventas;
 
 use App\Actions\Ventas\GenerarNumeroVentaDirecta;
 use App\Enums\Cuentas\EstadoVenta;
-use App\Enums\Facturacion\TipoFactura;
-use App\Interactors\Facturacion\EmitirFacturaDesdeVenta;
 use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Persistencia\Ventas\VentaRepositorioInterface;
 use DomainException;
@@ -18,7 +16,6 @@ final readonly class RegistrarVentaDirecta
     public function __construct(
         private VentaRepositorioInterface $ventas,
         private GenerarNumeroVentaDirecta $generarNumeroVenta,
-        private EmitirFacturaDesdeVenta $emitirFacturaDesdeVenta,
     ) {}
 
     /**
@@ -30,11 +27,14 @@ final readonly class RegistrarVentaDirecta
         int $monedaId,
         array $items,
         ?int $usuarioId = null,
-        bool $emitirFactura = false,
-        ?int $facturaSerieId = null,
-        ?TipoFactura $tipoFactura = null,
         array $datosFiscales = [],
+        ?string $referenciaTalonario = null,
     ): Venta {
+        $referenciaTalonario = trim($referenciaTalonario ?? '');
+        if (mb_strlen($referenciaTalonario) > 100) {
+            throw new DomainException('La referencia de talonario admite hasta 100 caracteres.');
+        }
+
         if (empty($items)) {
             throw new DomainException('No se puede registrar una venta sin ítems.');
         }
@@ -44,10 +44,8 @@ final readonly class RegistrarVentaDirecta
             $monedaId,
             $items,
             $usuarioId,
-            $emitirFactura,
-            $facturaSerieId,
-            $tipoFactura,
-            $datosFiscales
+            $datosFiscales,
+            $referenciaTalonario,
         ): Venta {
             $subtotalVenta = 0.0;
             $descuentoTotalVenta = 0.0;
@@ -97,7 +95,7 @@ final readonly class RegistrarVentaDirecta
                 'datos_fiscales' => array_merge([
                     'canal' => 'pos_mostrador',
                     'creado_en' => now()->toIso8601String(),
-                ], $datosFiscales),
+                ], $datosFiscales, ['referencia_talonario' => $referenciaTalonario !== '' ? $referenciaTalonario : null]),
                 'creada_por' => $usuarioId,
             ]);
 
@@ -105,17 +103,7 @@ final readonly class RegistrarVentaDirecta
                 $this->ventas->crearDetalle($venta, $linea);
             }
 
-            if ($emitirFactura) {
-                $this->emitirFacturaDesdeVenta->ejecutar(
-                    venta: $venta,
-                    serieId: $facturaSerieId,
-                    tipo: $tipoFactura ?? TipoFactura::Contado,
-                    datosReceptor: $datosFiscales,
-                    usuarioId: $usuarioId,
-                );
-            }
-
-            return $venta->refresh()->load(['detalles', 'facturas.serie', 'cliente.persona', 'moneda']);
+            return $venta->refresh()->load(['detalles', 'cliente.persona', 'moneda']);
         });
     }
 }

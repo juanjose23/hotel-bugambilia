@@ -35,7 +35,6 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
     // Rutas protegidas bajo autenticación de cliente/huésped
     Route::middleware('auth')->group(function (): void {
         Route::get('/documentos', PortalDocumentosListadoController::class)->name('documentos');
-        Route::get('/facturas/{factura}', [PortalDocumentosController::class, 'factura'])->name('facturas');
         Route::get('/recibos/{pago}', [PortalDocumentosController::class, 'recibo'])->name('recibos');
         Route::get('/', PortalDashboardController::class)->name('dashboard');
         Route::get('/pedidos', PortalPedidosController::class)->name('pedidos.index');

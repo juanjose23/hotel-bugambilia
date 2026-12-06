@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presenters\Clientes;
 
-use App\Enums\Facturacion\EstadoFactura;
 use App\Enums\Shared\EstadoGeneral;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Cuentas\CuentaDetalle;
@@ -22,7 +21,7 @@ final class CuentaPortalPresenter
             'estado' => $cuenta->estado->value,
             'moneda' => ['codigo' => $cuenta->moneda?->codigo, 'simbolo' => $cuenta->moneda?->simbolo],
             'puede_reportar_transferencia' => $puedeReportarTransferencia,
-            'facturas' => $cuenta->facturas->where('estado', '!=', EstadoFactura::Borrador)->map(fn ($f): array => ['id' => $f->id, 'numero' => $f->numero, 'estado' => $f->estado->getLabel(), 'url' => route('portal.facturas', $f->id)])->values()->all(),
+            'facturas' => [],
             'subtotal' => (float) $cuenta->subtotal,
             'impuesto_total' => (float) $cuenta->impuesto_total,
             'descuento_total' => (float) $cuenta->descuento_total,

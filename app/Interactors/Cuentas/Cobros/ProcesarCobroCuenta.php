@@ -91,34 +91,7 @@ final readonly class ProcesarCobroCuenta
 
             $venta = null;
             if ($saldoRestante <= 0 && ! $cuenta->tieneEstanciaActiva()) {
-                $tipoComprobante = $data['tipo_comprobante'] ?? 'voucher';
-                $ruc = is_string($data['ruc_factura'] ?? null) && trim($data['ruc_factura']) !== '' ? trim($data['ruc_factura']) : null;
-                $razonSocial = is_string($data['razon_social_factura'] ?? null) && trim($data['razon_social_factura']) !== '' ? trim($data['razon_social_factura']) : null;
-
-                if (($ruc === null || $razonSocial === null) && $cuenta->cliente?->persona !== null) {
-                    $persona = $cuenta->cliente->persona;
-                    if ($ruc === null) {
-                        $ruc = $persona->personaJuridica !== null
-                            ? $persona->personaJuridica->numero_identificacion
-                            : $persona->personaNatural?->numero_identificacion;
-                    }
-                    if ($razonSocial === null) {
-                        $razonSocial = $persona->personaJuridica !== null
-                            ? $persona->personaJuridica->razon_social
-                            : $persona->nombre_completo;
-                    }
-                }
-
-                $datosFiscales = [
-                    'tipo_comprobante' => is_string($tipoComprobante) ? $tipoComprobante : 'voucher',
-                    'emitir_factura' => in_array($tipoComprobante, ['factura', 'factura_empresarial'], true),
-                    'factura_serie_id' => is_numeric($data['factura_serie_id'] ?? null) ? (int) $data['factura_serie_id'] : null,
-                    'ruc' => $ruc,
-                    'razon_social' => $razonSocial,
-                    'fecha_emision' => now()->toIso8601String(),
-                ];
-
-                $venta = $this->cerrarCuenta->ejecutar($cuenta, $usuarioId, $datosFiscales);
+                $venta = $this->cerrarCuenta->ejecutar($cuenta, $usuarioId);
                 $cuenta = $this->cuentas->refrescar($cuenta);
                 $this->aplicarBeneficioCliente->registrarUso($cuenta, $venta);
             }

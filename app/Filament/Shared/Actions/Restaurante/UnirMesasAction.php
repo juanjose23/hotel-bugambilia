@@ -46,18 +46,16 @@ final class UnirMesasAction
                                 return empty($meta['mesa_principal_id'] ?? null);
                             })
                             ->mapWithKeys(function (Espacio $mesa): array {
-                                $estadoLabel = ' — '.$mesa->estado->getLabel();
+                                $estadoLabel = ' - '.$mesa->estado->getLabel();
 
                                 return [$mesa->id => $mesa->nombre.$estadoLabel];
                             })
                             ->toArray();
                     })
-                    ->searchable()
-                    ->preload()
                     ->required()
                     ->live()
-                    ->native(false)
-                    ->extraAttributes(['dusk' => 'unir-mesa-principal']),
+                    ->native()
+                    ->extraInputAttributes(['dusk' => 'unir-mesa-principal']),
 
                 CheckboxList::make('mesas_secundarias_ids')
                     ->label('Mesas a Unir (Secundarias)')
@@ -81,6 +79,7 @@ final class UnirMesasAction
                             ->toArray();
                     })
                     ->columns(2)
+                    ->extraAttributes(['dusk' => 'unir-mesas-secundarias'])
                     ->required(),
 
                 Select::make('motivo')

@@ -61,12 +61,19 @@ final readonly class RegistrarPagoCuenta
 
             $cuentaBloqueada = $this->recalcularCuenta->ejecutar($cuentaBloqueada, $usuarioId);
 
+            if (config('tesoreria.habilitado') && $estado === EstadoPago::APLICADO) {
+                if ($usuarioId === null) {
+                    throw new DomainException('El cobro requiere un cajero identificado.');
+                }
+                $this->caja->asegurarTurnoAbierto($usuarioId);
+            }
+
             if (config('tesoreria.habilitado') && $metodoPago === MetodoPago::EFECTIVO && $estado === EstadoPago::APLICADO) {
-                if ($usuarioId === null || (float) $cuentaBloqueada->saldo <= 0) {
-                    throw new DomainException('El cobro en efectivo requiere cajero identificado y saldo pendiente.');
+                if ((float) $cuentaBloqueada->saldo <= 0) {
+                    throw new DomainException('El cobro en efectivo requiere saldo pendiente.');
                 }
                 if (($monedaId ?? $cuentaBloqueada->moneda_id) !== $cuentaBloqueada->moneda_id) {
-                    throw new DomainException('Cobra en la moneda de la cuenta; el cambio entre divisas requiere un desglose específico.');
+                    throw new DomainException('Cobra en la moneda de la cuenta; el cambio entre divisas requiere un desglose especÃ­fico.');
                 }
                 if ($propina > 0) {
                     throw new DomainException('Agrega la propina como cargo de la cuenta antes de cobrar en caja.');

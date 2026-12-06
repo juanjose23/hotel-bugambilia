@@ -232,6 +232,9 @@ return [
     */
 
     'custom_permissions' => [
+        'Financiero:ReporteCuentasCobrar',
+        'Financiero:ReporteFacturacionVentas',
+        'Financiero:ReporteResumenEjecutivo',
         'Compras:ImprimirSolicitud',
         'Compras:ImprimirCotizacion',
         'Compras:ImprimirOrdenCompra',

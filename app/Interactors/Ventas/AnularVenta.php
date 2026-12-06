@@ -6,17 +6,13 @@ namespace App\Interactors\Ventas;
 
 use App\Enums\Cuentas\EstadoVenta;
 use App\Enums\Facturacion\EstadoFactura;
-use App\Interactors\Facturacion\AnularFacturaFiscal;
 use App\Repository\Models\Cuentas\Venta;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 final readonly class AnularVenta
 {
-    public function __construct(
-        private AnularFacturaFiscal $anularFacturaFiscal,
-    ) {}
-
     public function ejecutar(Venta $venta, string $motivo, ?int $usuarioId = null): Venta
     {
         if ($venta->estado === EstadoVenta::Anulada) {
@@ -24,11 +20,8 @@ final readonly class AnularVenta
         }
 
         return DB::transaction(function () use ($venta, $motivo, $usuarioId): Venta {
-            // Anular facturas fiscales asociadas que estén emitidas
-            foreach ($venta->facturas as $factura) {
-                if ($factura->estado === EstadoFactura::Emitida) {
-                    $this->anularFacturaFiscal->ejecutar($factura, "Anulación por cancelación de venta: {$motivo}", $usuarioId);
-                }
+            if (Schema::hasTable('facturas') && DB::table('facturas')->where('venta_id', $venta->id)->where('estado', EstadoFactura::Emitida->value)->exists()) {
+                throw new DomainException('La venta está vinculada a un documento histórico emitido. Se requiere revisión administrativa.');
             }
 
             $datosFiscales = is_array($venta->datos_fiscales) ? $venta->datos_fiscales : [];

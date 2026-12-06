@@ -1,591 +1,581 @@
-# Filament del Módulo Restaurante
+# Páginas, recursos y acciones de restaurante
 
-## Descripción General
+Contraste: **2026-12-02**. Referencias al esquema actual; no se declara ejecución de pruebas.
 
-El módulo Restaurante utiliza Filament 5 para la capa administrativa. La navegación se mantiene simple porque el negocio principal es hotelero: el restaurante opera como POS/KDS integrado a reservas, cuentas e inventario, no como un sistema de restaurante independiente.
+[Flujo del operador](operacion.md) · [Cocina y buffet](../cocina/operacion.md) · [Contratos completos por caso de uso](../auditoria/trazabilidad-casos-uso.md)
 
-## Navegación Operativa
+La cuenta y el pago se comparten con el dominio Cuentas. Pedido/PedidoItem conservan la operación de restaurante. Los valores de estado, las relaciones y las firmas siguientes proceden del archivo enlazado; no son nuevas tablas ni API propuestas.
 
-Pantallas visibles en el menú Restaurante:
+## AutoPedido
 
-- `Gestión de Mesas`: operación de salón, mesas, reservas del día, apertura/cierre de pedidos y cobro.
-- `Pedidos`: administración de comandas y pedidos.
-- `Toma Rápida`: captura ágil de pedidos por meseros desde menú visual.
-- `Platos`: catálogo del menú y receta asociada.
-- `Cocina`: centro operativo KDS. Desde aquí se accede a materia prima, conciliación de recetas, trazabilidad de procesos y pantalla de turnos.
-- `Reportes`: métricas y reportes.
+**Fuente:** [app/Filament/Pages/Restaurante/AutoPedido.php](../../app/Filament/Pages/Restaurante/AutoPedido.php)
 
-Pantallas de soporte ocultas del menú, pero disponibles por ruta y permisos:
-
-- `MateriaPrimaCocina`: transformación de material bruto a materia prima y registro de merma.
-- `ConciliacionRecetasCocina`: diagnóstico y reglas para completar recetas que requieren materia prima.
-- `ProcesoCocinaResource`: trazabilidad de preparación y consumo de inventario.
-- `PantallaPedidos`: pantalla de turnos para TV/monitor.
-- `AutoPedido`: implementación de la toma rápida de pedidos para meseros.
-
-## Ciclo de Abastecimiento de Cocina
-
-El abastecimiento de cocina se integra con Compras e Inventario:
-
-1. Cocina crea una solicitud desde `Cocina` con el botón `Solicitud de Abastecimiento`.
-2. La acción precarga sugerencias inteligentes usando stock bajo de cocina y pedidos bloqueados por faltantes.
-3. La solicitud queda en Compras como `Pendiente`.
-4. Compras/Bodega autoriza desde `Compras > Solicitudes > Aprobar`.
-5. Con la solicitud `Aprobada`, un usuario con permiso `Inventario:ResolverAbastecimientoCocina` puede resolverla de dos formas:
-    - `Resolver con Inventario`: busca stock disponible en bodegas internas, incluso en varias ubicaciones, y traslada automáticamente hacia cocina.
-    - `Despachar a Cocina`: permite seleccionar manualmente una bodega origen específica.
-6. Si el inventario interno no alcanza, la solicitud debe seguir el flujo normal de compras: cotización, orden de compra y recepción.
-7. El despacho interno descuenta origen, suma cocina y registra movimiento `TRASLADO`.
-8. Si lo despachado es material bruto, Cocina entra a `Materia Prima` desde el Centro de Cocina para transformar, registrar materia prima obtenida y registrar merma.
-9. La preparación de pedidos consume materia prima/ingredientes desde el stock de cocina.
-
-Responsabilidades:
-
-- Cocina solicita y transforma.
-- Compras/Bodega aprueba.
-- Inventario autoriza y ejecuta traslados entre bodegas hacia cocina.
-- Inventario registra stock y movimientos.
-- Filament solo captura y presenta datos; las reglas viven en Interactors, BusinessLogic y Queries.
-
-Notificaciones:
-
-- Al crear abastecimiento de cocina se notifica a compras e inventario para revisión.
-- Al resolver con inventario se notifica que la solicitud quedó cubierta por traslado interno.
-- Si no hay stock interno suficiente se notifica que debe pasar a cotización / orden de compra.
-
-## Resources
-
-### 1. PlatoResource
-
-**Ubicación**: `app/Filament/Resources/Restaurante/PlatoResource/`
-
-**Responsabilidad**: CRUD completo de platos del menú.
-
-#### Estructura
-
-```
-PlatoResource/
-├── PlatoResource.php           # Definición del resource
-├── Pages/
-│   ├── ListPlatos.php          # Listado de platos
-│   ├── CreatePlato.php         # Crear plato
-│   ├── EditPlato.php           # Editar plato
-│   └── ViewPlato.php           # Ver detalle de plato
-├── Schemas/
-│   ├── PlatoForm.php           # Formulario de creación/edición
-│   └── PlatoInfolist.php        # Vista de detalle
-└── Tables/
-    └── PlatoTable.php          # Configuración de tabla
-```
-
-#### Características
-
-- **Tabla**: Muestra código, nombre, categoría (badge), estado (badge), visibilidad web (ícono), fecha de creación
-- **Filtros**: Por categoría, visibilidad web, estado
-- **Formulario**:
-    - Código auto-generado (PLT-XXXX)
-    - Nombre, categoría, receta asociada
-    - Descripción, tiempo de preparación
-    - Toggle de visibilidad web
-    - Galería de imágenes (máximo 3, reordenable)
-- **Relation Managers**:
-    - `PreciosRelationManager`: Precios polimórficos
-    - `PoliticasRelationManager`: Políticas polimórficas
-
-#### Acciones
-
-- Crear plato (ejecuta `GenerarCodigoPlato`)
-- Editar plato
-- Eliminar plato (soft delete)
-- Restaurar plato
-- Ver detalle
-
-#### Interactors Utilizados
-
-- `GenerarCodigoPlato`: Genera código PLT-XXXX
-- `SincronizarGaleriaPlatoImagenes`: Sincroniza imágenes
-
----
-
-### 2. PedidoResource
-
-**Ubicación**: `app/Filament/Resources/Restaurante/PedidoResource/`
-
-**Responsabilidad**: CRUD de pedidos de restaurante.
-
-#### Estructura
-
-```
-PedidoResource/
-├── PedidoResource.php           # Definición del resource
-├── Pages/
-│   ├── ListPedidos.php          # Listado de pedidos
-│   ├── CreatePedido.php         # Crear pedido
-│   └── EditPedido.php           # Editar pedido
-├── Schemas/
-│   └── PedidoForm.php           # Formulario de creación/edición
-└── Tables/
-    └── PedidoTable.php          # Configuración de tabla
-```
-
-#### Características
-
-- **Tabla**: Muestra código, mesa, mesero, estado (badge), total, fecha
-- **Filtros**: Por estado, mesa, mesero, rango de fechas
-- **Formulario**:
-    - Código auto-generado (PED-YYYYMMDD-XXXX)
-    - Mesa (select de espacios tipo 'mesa')
-    - Mesero (select de colaboradores)
-    - Estado (select enum EstadoPedido)
-    - Total (auto-calculado, deshabilitado)
-    - Notas
-    - Repeater de items (plato, cantidad, precio unitario, notas)
-
-#### Acciones
-
-- Crear pedido
-- Editar pedido
-- Imprimir comanda (redirige a ruta de impresión)
-- Cerrar pedido
-- Aplicar descuento
-
-#### Interactors Utilizados
-
-- `AbrirPedidoMesa`: Abre nuevo pedido
-- `CerrarPedidoMesa`: Cierra pedido y calcula totales
-
----
-
-### 3. ProcesoCocinaResource
-
-**Ubicación**: `app/Filament/Resources/Restaurante/ProcesoCocinaResource/`
-
-**Responsabilidad**: trazabilidad de procesos de cocina y consumo de inventario.
-
-Esta pantalla no se registra en la navegación principal. Se accede desde el encabezado del Centro de Cocina para evitar duplicar menús operativos.
-
-#### Estructura
-
-```
-ProcesoCocinaResource/
-├── ProcesoCocinaResource.php    # Definición del resource
-├── Pages/
-│   ├── ListProcesosCocina.php   # Listado de procesos
-│   ├── CreateProcesoCocina.php  # Crear proceso
-│   └── EditProcesoCocina.php    # Editar proceso
-├── Schemas/
-│   └── ProcesoCocinaForm.php    # Formulario de creación/edición
-└── Tables/
-    └── ProcesoCocinaTable.php   # Configuración de tabla
-```
-
-#### Características
-
-- **Tabla**: Muestra código, nombre del plato, cantidad de platos, costo total, realizado por, fecha
-- **Filtros**: Por plato, rango de fechas
-- **Formulario**:
-    - Código
-    - Plato (select, solo platos con receta)
-    - Cantidad de platos a producir
-    - Observaciones
-    - Sección de ingredientes (repeater, auto-generado desde receta)
-
-#### Acciones
-
-- Crear proceso (ejecuta `RegistrarProcesoCocina`)
-- Editar proceso (para marcar merma)
-- Eliminar proceso
-- Ver detalle
-
-#### Interactors Utilizados
-
-- `RegistrarProcesoCocina`: Registra proceso y consume stock
-
----
-
-### 4. AuditoriaRestauranteResource
-
-**Ubicación**: `app/Filament/Resources/Restaurante/AuditoriaRestauranteResource/`
-
-**Responsabilidad**: Visualización de auditoría de acciones críticas.
-
-#### Estructura
-
-```
-AuditoriaRestauranteResource/
-├── AuditoriaRestauranteResource.php
-└── Pages/
-    └── ListAuditoriaRestaurantes.php
-```
-
-#### Características
-
-- **Tabla**: Muestra acción, mesa, pedido, usuario, detalles, IP, fecha
-- **Filtros**: Por acción, usuario, rango de fechas
-- **Solo lectura**: No permite crear ni editar registros
-
-#### Policy
-
-- `AuditoriaRestaurantePolicy`: Controla quién puede ver la auditoría
-
----
-
-## Pages
-
-### 1. GestionMesas
-
-**Ubicación**: `app/Filament/Pages/Restaurante/GestionMesas.php`
-
-**Responsabilidad**: Mapa interactivo de mesas con funcionalidad POS.
-
-#### Características
-
-- **Mapa de mesas**: Visualización gráfica de mesas por ambientes
-- **Estados visuales**: Colores según estado (Disponible, Ocupado, Limpieza, Reservado, Mantenimiento)
-- **Acciones por mesa**:
-    - Cambiar estado manualmente
-    - Ver pedido activo
-    - Abrir nuevo pedido
-    - Mover cuenta a otra mesa
-    - Aplicar descuento
-    - Imprimir/reimprimir comanda
-- **Unión de mesas**: Seleccionar mesa principal y mesas secundarias
-- **Separación de mesas**: Desvincular mesas unidas
-- **Reservas**: Mostrar reservas del restaurante
-
-#### Interactors Utilizados
-
-- `CambiarEstadoMesa`: Cambia estado de mesa
-- `UnirMesas`: Une múltiples mesas
-- `SepararMesas`: Separa mesas unidas
-- `MoverCuentaMesa`: Traslada cuenta entre mesas
-- `AplicarDescuentoCuenta`: Aplica descuento a pedido
-- `ReimprimirComanda`: Reimprime comanda
-
-#### BusinessLogic Utilizados
-
-- `RegistrarAuditoriaRestaurante`: Registra acciones
-- `VerificarRestauranteActivo`: Verifica que el restaurante esté activo
-
-#### Queries Utilizados
-
-- `ObtenerMapaMesasQuery`: Obtiene mapa de mesas y ambientes
-- `ObtenerReservasRestauranteQuery`: Obtiene reservas del restaurante
-
-#### Vista
-
-- `resources/views/filament/pages/gestion-mesas.blade.php`
-
----
-
-### 2. ConfiguracionRestaurante
-
-**Ubicación**: `app/Filament/Pages/Restaurante/ConfiguracionRestaurante.php`
-
-**Responsabilidad**: Configuración general del restaurante y POS.
-
-#### Características
-
-- **Formulario**:
-    - Propina sugerida (%)
-    - Impuesto porcentaje (%)
-    - Impresora cocina (nombre)
-    - Impresora bar (nombre)
-    - Impresora postres (nombre)
-    - Impresora parrilla (nombre)
-    - Impresión automática (toggle)
-    - Copias de ticket (número)
-
-#### Almacenamiento
-
-- Configuración se guarda en `meta_datos` del Espacio principal del restaurante
-
-#### Interactors Utilizados
-
-- `RegistrarAuditoriaRestaurante`: Registra cambios de configuración
-
-#### Vista
-
-- `resources/views/filament/pages/configuracion-restaurante.blade.php`
-
----
-
-### 3. ReportesRestaurante
-
-**Ubicación**: `app/Filament/Pages/Restaurante/ReportesRestaurante.php`
-
-**Responsabilidad**: Dashboard de métricas y reportes del restaurante.
-
-#### Características
-
-- **Selector de rango de fechas**
-- **KPIs**:
-    - Total de pedidos
-    - Total facturado
-    - Pedidos pagados
-    - Pedidos pendientes
-- **Ranking Top 10**: Platos más vendidos
-- **Ingresos por categoría**: Barras de progreso por categoría
-- **Tabla de pedidos**: Listado completo con polling cada 30 segundos
-
-#### BusinessLogic Utilizados
-
-- `CalcularReportesRestaurante`: Calcula métricas
-
-#### Queries Utilizados
-
-- `ObtenerReportesRestauranteQuery`: Obtiene datos para reportes
-
-#### Vista
-
-- `resources/views/filament/pages/reportes-restaurante.blade.php`
-
----
-
-### 4. CocinaPedidos
-
-**Ubicación**: `app/Filament/Pages/Restaurante/CocinaPedidos.php`
-
-**Responsabilidad**: centro de cocina/KDS para visualización de pedidos, inicio de preparación y accesos a flujos técnicos de inventario.
-
-#### Características
-
-- **Visualización de pedidos activos**: Agrupados por área de cocina
-- **Estados de items**: Pendiente, En preparación, Listo
-- **Acciones**:
-    - Marcar item como listo
-    - Marcar pedido como servido
-    - Solicitar abastecimiento
-    - Registrar merma diaria
-    - Abrir conciliación de recetas
-    - Abrir transformación de materia prima
-    - Abrir trazabilidad de procesos
-    - Abrir pantalla de turnos
-- **Filtros**: Por área de cocina (Cocina, Bar, Postres, Parrilla)
-- **Polling**: Actualización automática cada 10 segundos
-
-#### Interactors Utilizados
-
-- `MarcarItemPedidoListo`: Marca item listo y consume ingredientes
-- `ConsumirIngredientesPedido`: Consume stock de cocina
-
----
-
-### 5. AutoPedido / Toma Rápida
-
-**Ubicación**: `app/Filament/Pages/Restaurante/AutoPedido.php`
-
-**Responsabilidad**: interfaz rápida para que el mesero tome pedidos desde un menú visual, seleccione mesa, agregue platos al carrito y envíe la orden a cocina.
-
-Se muestra en el menú como `Toma Rápida`. Aunque la clase conserva el nombre técnico `AutoPedido`, en operación corresponde a la captura rápida del mesero.
-
-#### Características
-
-- **Selección de platos**: Desde catálogo visual
-- **Carrito de compras**: Items seleccionados
-- **Confirmación**: Crea pedido sin mesa asignada
-- **Cliente temporal**: Asigna cliente genérico
-
-#### Interactors Utilizados
-
-- `ConfirmarPedidoKiosko`: Confirma pedido de kiosko
-- `AsignarClienteTemporal`: Asigna cliente temporal
-
----
-
-### 6. PantallaPedidos
-
-**Ubicación**: `app/Filament/Pages/Restaurante/PantallaPedidos.php`
-
-**Responsabilidad**: Pantalla pública para mostrar pedidos en TV/monitor.
-
-No se muestra en el menú administrativo principal. Se abre desde el Centro de Cocina, normalmente en una pestaña/pantalla separada.
-
-#### Características
-
-- **Visualización simplificada**: Solo información esencial
-- **Ciclo automático**: Rotación entre pedidos
-- **Sin interacción**: Solo visualización
-
----
-
-## Relation Managers
-
-### PreciosRelationManager
-
-**Ubicación**: `app/Filament/Shared/RelationManagers/PreciosRelationManager.php`
-
-**Responsabilidad**: Gestión de precios polimórficos (usado por Platos).
-
-#### Características
-
-- Repeater para agregar múltiples precios
-- Campos: moneda, tipo de precio, monto, fecha inicio/fin, estado
-- Validación de precios duplicados activos
-
----
-
-### PoliticasRelationManager
-
-**Ubicación**: `app/Filament/Shared/RelationManagers/PoliticasRelationManager.php`
-
-**Responsabilidad**: Gestión de políticas polimórficas (usado por Platos).
-
-#### Características
-
-- Select para asociar políticas existentes
-- Attach/detach con soft deletes en pivot
-
----
-
-## Permisos (Filament Shield)
-
-### Resource Permissions
-
-- `view_any_platos`: Ver listado de platos
-- `view_platos`: Ver detalle de plato
-- `create_platos`: Crear platos
-- `edit_platos`: Editar platos
-- `delete_platos`: Eliminar platos
-- `restore_platos`: Restaurar platos eliminados
-- `force_delete_platos`: Eliminar permanentemente
-
-- `view_any_pedidos`: Ver listado de pedidos
-- `view_pedidos`: Ver detalle de pedido
-- `create_pedidos`: Crear pedidos
-- `edit_pedidos`: Editar pedidos
-- `delete_pedidos`: Eliminar pedidos
-- `restore_pedidos`: Restaurar pedidos eliminados
-
-- `view_any_procesos_cocina`: Ver listado de procesos
-- `view_procesos_cocina`: Ver detalle de proceso
-- `create_procesos_cocina`: Crear procesos
-- `edit_procesos_cocina`: Editar procesos
-- `delete_procesos_cocina`: Eliminar procesos
-
-- `view_any_auditoria_restaurante`: Ver auditoría
-
-### Page Permissions
-
-- `page_GestionMesas`: Acceder a gestión de mesas
-- `page_ConfiguracionRestaurante`: Configurar restaurante
-- `page_ReportesRestaurante`: Ver reportes
-- `page_CocinaPedidos`: Acceder a KDS
-- `page_AutoPedido`: Acceder a toma rápida de pedidos
-
-## Reglas de Filament en el Módulo
-
-### Separación de Responsabilidades
-
-**Filament NO debe contener**:
-
-- Lógica de negocio compleja
-- Queries directas a base de datos
-- Cálculos complejos
-- Reglas de aprobación
-
-**Filament DEBE**:
-
-- Capturar datos del usuario
-- Mostrar información
-- Ejecutar Interactors
-- Manejar validaciones de formulario
-
-### Ejemplo Correcto
+**Operaciones públicas declaradas:**
 
 ```php
-// En Filament Resource
+public function getPlatosProperty(RestauranteRepositorioInterface $repositorio): Collection
+public function getMesasProperty(RestauranteRepositorioInterface $repositorio): Collection
+public function agregarAlCarrito(int $platoId, RestauranteRepositorioInterface $repositorio): void
+public function cambiarCantidad(int $platoId, int $delta): void
+public function eliminarDelCarrito(int $platoId): void
+public function vaciarCarrito(): void
+public function calcularSubtotal(): float
+public function confirmarYEnviarPedido(
+        RestauranteRepositorioInterface $repositorio,
+        ConfirmarPedidoKiosko $confirmarPedido
+    ): void
+public function getCategoriasProperty(ObtenerCategoriasMenuQuery $categoriasQuery): Collection
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [CalcularSubtotalCarrito](../../app/BusinessLogic/Restaurante/Cobro/CalcularSubtotalCarrito.php); [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [ConfirmarPedidoKiosko](../../app/Interactors/Restaurante/Pedidos/ConfirmarPedidoKiosko.php); [Espacio](../../app/Repository/Models/Espacios/Espacio.php); [Plato](../../app/Repository/Models/Restaurante/Plato.php); [User](../../app/Repository/Models/User.php); [RestauranteRepositorioInterface](../../app/Repository/Persistencia/Restaurante/RestauranteRepositorioInterface.php); [ObtenerCategoriasMenuQuery](../../app/Repository/Queries/Restaurante/Platos/ObtenerCategoriasMenuQuery.php)
+
+## BuffetsCocina
+
+**Fuente:** [app/Filament/Pages/Restaurante/BuffetsCocina.php](../../app/Filament/Pages/Restaurante/BuffetsCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function table(Table $table): Table
+```
+
+**Dependencias de aplicación:** [VerGuiaAction](../../app/Filament/Shared/Actions/VerGuiaAction.php); [BuffetMenuForm](../../app/Filament/Shared/Forms/BuffetMenuForm.php); [GestionarBuffet](../../app/Interactors/Restaurante/Cocina/GestionarBuffet.php); [OrganizarServicioBuffet](../../app/Interactors/Restaurante/Cocina/OrganizarServicioBuffet.php); [Ubicacion](../../app/Repository/Models/Catalogos/Ubicacion.php); [Cuenta](../../app/Repository/Models/Cuentas/Cuenta.php); [Moneda](../../app/Repository/Models/Monedas/Moneda.php); [Reserva](../../app/Repository/Models/Reservas/Reserva.php); [Buffet](../../app/Repository/Models/Restaurante/Buffet.php); [BuffetPlato](../../app/Repository/Models/Restaurante/BuffetPlato.php); [Stock](../../app/Repository/Models/Shared/Stock.php); [ExistenciasCocinaRepositorio](../../app/Repository/Persistencia/Restaurante/ExistenciasCocinaRepositorio.php); [MenuBuffetCocinaQuery](../../app/Repository/Queries/Restaurante/Cocina/MenuBuffetCocinaQuery.php)
+
+## CocinaPedidos
+
+**Fuente:** [app/Filament/Pages/Restaurante/CocinaPedidos.php](../../app/Filament/Pages/Restaurante/CocinaPedidos.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function boot(
+        ObtenerPedidosCocinaQuery $pedidosQuery,
+        ObtenerOpcionesSustitutosQuery $sustitutosQuery,
+        MarcarItemPedidoListo $marcarItemListo,
+        MarcarItemServido $marcarItemServido,
+        AnularItemPedido $anularItemPedido,
+        EnviarPedidoACocina $enviarACocina,
+        AnalizarFaltantesPedidoCocina $analizarFaltantes,
+        AutorizarSustitucionIngrediente $autorizarSustitucion,
+    ): void
+public function mount(): void
+public function cargarPedidos(): void
+public function updatedAreaSeleccionada(): void
+public function sustituirRetiroAction(): Action
+public function seleccionarLotesAction(): Action
+public function confirmarRetiroComanda(int $itemId, string $confirmacion): void
+public function marcarItemListo(int $itemId): void
+public function marcarItemServido(int $itemId): void
+public function anularItemPedido(int $itemId): void
+public function prepararAlimento(int $pedidoId): void
+public function autorizarSustitucionesEIniciar(): void
+public function opcionesSustitutos(int $varianteOriginalId): array
+public function sustitucionForm(Schema $schema): Schema
+public function tiempoTranscurrido(Pedido $pedido): string
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [SeleccionLotes](../../app/BusinessLogic/Restaurante/Cocina/SeleccionLotes.php); [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [SolicitudResource](../../app/Filament/Resources/Compras/Solicitudes/SolicitudResource.php); [ProcesoCocinaResource](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/ProcesoCocinaResource.php); [MermaGlobalDiariaAction](../../app/Filament/Shared/Actions/Restaurante/MermaGlobalDiariaAction.php); [SolicitudAbastecimientoCocinaAction](../../app/Filament/Shared/Actions/Restaurante/SolicitudAbastecimientoCocinaAction.php); [SeleccionLotesForm](../../app/Filament/Shared/Schemas/Restaurante/SeleccionLotesForm.php); [AnularItemPedido](../../app/Interactors/Restaurante/Cocina/AnularItemPedido.php); [AutorizarSustitucionIngrediente](../../app/Interactors/Restaurante/Cocina/AutorizarSustitucionIngrediente.php); [ConfirmarRetiroComanda](../../app/Interactors/Restaurante/Cocina/ConfirmarRetiroComanda.php); [MarcarItemPedidoListo](../../app/Interactors/Restaurante/Cocina/MarcarItemPedidoListo.php); [MarcarItemServido](../../app/Interactors/Restaurante/Cocina/MarcarItemServido.php); [SustituirIngredienteEnPreparacion](../../app/Interactors/Restaurante/Cocina/SustituirIngredienteEnPreparacion.php); [EnviarPedidoACocina](../../app/Interactors/Restaurante/Pedidos/EnviarPedidoACocina.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php); [PedidoItem](../../app/Repository/Models/Restaurante/PedidoItem.php); [User](../../app/Repository/Models/User.php); [AnalizarFaltantesPedidoCocina](../../app/Repository/Queries/Restaurante/Cocina/AnalizarFaltantesPedidoCocina.php); [ObtenerOpcionesSustitutosQuery](../../app/Repository/Queries/Restaurante/Cocina/ObtenerOpcionesSustitutosQuery.php); [ObtenerItemPedidoQuery](../../app/Repository/Queries/Restaurante/Pedidos/ObtenerItemPedidoQuery.php); [ObtenerPedidosCocinaQuery](../../app/Repository/Queries/Restaurante/Pedidos/ObtenerPedidosCocinaQuery.php)
+
+## ConciliacionRecetasCocina
+
+**Fuente:** [app/Filament/Pages/Restaurante/ConciliacionRecetasCocina.php](../../app/Filament/Pages/Restaurante/ConciliacionRecetasCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function mount(DiagnosticarConciliacionRecetas $diagnosticar): void
+public static function shouldRegisterNavigation(): bool
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [RegistrarReglaTransformacionMateriaPrima](../../app/Interactors/Restaurante/Cocina/RegistrarReglaTransformacionMateriaPrima.php); [Producto](../../app/Repository/Models/Catalogos/Producto.php); [ProductoVariante](../../app/Repository/Models/Catalogos/ProductoVariante.php); [User](../../app/Repository/Models/User.php); [DiagnosticarConciliacionRecetas](../../app/Repository/Queries/Restaurante/Cocina/DiagnosticarConciliacionRecetas.php)
+
+## ControlCocina
+
+**Fuente:** [app/Filament/Pages/Restaurante/ControlCocina.php](../../app/Filament/Pages/Restaurante/ControlCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [ControlOperacionCocinaQuery](../../app/Repository/Queries/Restaurante/Cocina/ControlOperacionCocinaQuery.php)
+
+## GestionMesas
+
+**Fuente:** [app/Filament/Pages/Restaurante/GestionMesas.php](../../app/Filament/Pages/Restaurante/GestionMesas.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function boot(
+        ObtenerMapaMesasQuery $mapaMesas,
+        CambiarEstadoMesa $cambiarEstado,
+        SepararMesas $separarMesasInteractor,
+        ReimprimirComanda $reimprimirComandaInteractor,
+        ObtenerReservasRestauranteQuery $reservasQuery,
+        ObtenerComandasMesaConDetalleQuery $comandasMesaDetalleQuery,
+        RestauranteRepositorioInterface $repositorio,
+        ConfirmarLlegadaReservaMesa $confirmarLlegadaReserva,
+        CancelarReservaMesa $cancelarReservaMesa,
+        RegistrarSolicitudLimpieza $registrarSolicitudLimpieza,
+        AbrirCuentaYConsumoRestaurante $abrirCuentaYConsumoRestaurante,
+    ): void
+public function mount(): void
+public function hydrate(): void
+public function recargarMesas(): void
+public function updatedFiltroMesa(): void
+public function updatedFiltroEstado(): void
+public function updatedOrdenarPor(): void
+public function cambiarVistaModo(string $modo): void
+public function obtenerMesasAgrupadasPorZona(): array
+public function unirMesasAction(): Action
+public function moverCuentaAction(): Action
+public function aplicarDescuentoAction(): Action
+public function finalizarPedidoPagadoAction(): Action
+public function cobrarCuentaAction(): Action
+public function cambiarEstadoMesa(int $mesaId, EstadoEspacio|int|string $nuevoEstado): void
+public function confirmarLlegadaReserva(int $mesaId): void
+public function cancelarReservaMesa(int $mesaId): void
+public function solicitarLimpiezaMesa(int $mesaId): void
+public function marcarMesaLimpia(int $mesaId): void
+public function reservarMesa(int $mesaId): void
+public function separarMesas(int $mesaId): void
+public function reimprimir(int $pedidoId, ?string $area = null): void
+public function verComandasMesa(int $mesaId): void
+public function cerrarDetallePedido(): void
+public function irACobrarDesdeDetalle(): void
+public function iniciarCobroMesa(int $mesaId): void
+public function obtenerConfiguracionEstiloMesa(EstadoEspacio $estado): array
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [EstadoEspacio](../../app/Enums/HabitacionesEspacios/EstadoEspacio.php); [TipoEspacio](../../app/Enums/HabitacionesEspacios/TipoEspacio.php); [EstadoLimpieza](../../app/Enums/Limpieza/EstadoLimpieza.php); [TipoReserva](../../app/Enums/Reservas/TipoReserva.php); [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php); [ReservaResource](../../app/Filament/Resources/Reservas/ReservaResource.php); [CobrarCuentaAction](../../app/Filament/Shared/Actions/Cuentas/CobrarCuentaAction.php); [AplicarDescuentoPedidoAction](../../app/Filament/Shared/Actions/Restaurante/AplicarDescuentoPedidoAction.php); [FinalizarPedidoPagadoAction](../../app/Filament/Shared/Actions/Restaurante/FinalizarPedidoPagadoAction.php); [MoverCuentaMesaAction](../../app/Filament/Shared/Actions/Restaurante/MoverCuentaMesaAction.php); [UnirMesasAction](../../app/Filament/Shared/Actions/Restaurante/UnirMesasAction.php); [RegistrarSolicitudLimpieza](../../app/Interactors/Limpieza/Ejecucion/RegistrarSolicitudLimpieza.php); [ReimprimirComanda](../../app/Interactors/Restaurante/Cocina/ReimprimirComanda.php); [AbrirCuentaYConsumoRestaurante](../../app/Interactors/Restaurante/Cuentas/AbrirCuentaYConsumoRestaurante.php); [CambiarEstadoMesa](../../app/Interactors/Restaurante/Mesas/CambiarEstadoMesa.php); [CancelarReservaMesa](../../app/Interactors/Restaurante/Mesas/CancelarReservaMesa.php); [ConfirmarLlegadaReservaMesa](../../app/Interactors/Restaurante/Mesas/ConfirmarLlegadaReservaMesa.php); [SepararMesas](../../app/Interactors/Restaurante/Mesas/SepararMesas.php); [Cuenta](../../app/Repository/Models/Cuentas/Cuenta.php); [Espacio](../../app/Repository/Models/Espacios/Espacio.php); [SolicitudLimpieza](../../app/Repository/Models/Limpieza/SolicitudLimpieza.php); [Reserva](../../app/Repository/Models/Reservas/Reserva.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php); [RestauranteRepositorioInterface](../../app/Repository/Persistencia/Restaurante/RestauranteRepositorioInterface.php); [ObtenerMapaMesasQuery](../../app/Repository/Queries/Restaurante/Mesas/ObtenerMapaMesasQuery.php); [ObtenerReservasRestauranteQuery](../../app/Repository/Queries/Restaurante/Mesas/ObtenerReservasRestauranteQuery.php); [ObtenerComandasMesaConDetalleQuery](../../app/Repository/Queries/Restaurante/Pedidos/ObtenerComandasMesaConDetalleQuery.php); [MonedaHelper](../../app/Support/Barcode/Support/MonedaHelper.php)
+
+## MateriaPrimaCocina
+
+**Fuente:** [app/Filament/Pages/Restaurante/MateriaPrimaCocina.php](../../app/Filament/Pages/Restaurante/MateriaPrimaCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function mount(): void
+public function form(Schema $schema): Schema
+public function resumenPreparacion(): array
+public function guardar(): void
+public function table(Table $table): Table
+public static function shouldRegisterNavigation(): bool
+public function obtenerStockCocinaListado(): Collection
+public function obtenerHistorialTransformacionesListado(): Collection
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [UbicacionCocina](../../app/Enums/Restaurante/UbicacionCocina.php); [MontoMonedaColumn](../../app/Filament/Shared/Columns/MontoMonedaColumn.php); [ProductoSelect](../../app/Filament/Shared/Forms/ProductoSelect.php); [ProductoVarianteSelect](../../app/Filament/Shared/Forms/ProductoVarianteSelect.php); [SeleccionLotesForm](../../app/Filament/Shared/Schemas/Restaurante/SeleccionLotesForm.php); [TransformarMateriaPrimaCocina](../../app/Interactors/Restaurante/Cocina/TransformarMateriaPrimaCocina.php); [Ubicacion](../../app/Repository/Models/Catalogos/Ubicacion.php); [TransformacionMateriaPrima](../../app/Repository/Models/Restaurante/TransformacionMateriaPrima.php); [Stock](../../app/Repository/Models/Shared/Stock.php); [User](../../app/Repository/Models/User.php); [ControlOperacionCocinaQuery](../../app/Repository/Queries/Restaurante/Cocina/ControlOperacionCocinaQuery.php); [ObtenerHistorialTransformacionesCocina](../../app/Repository/Queries/Restaurante/Cocina/ObtenerHistorialTransformacionesCocina.php)
+
+## PantallaPedidos
+
+**Fuente:** [app/Filament/Pages/Restaurante/PantallaPedidos.php](../../app/Filament/Pages/Restaurante/PantallaPedidos.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function shouldRegisterNavigation(): bool
+public function boot(
+        ObtenerPedidosPantallaQuery $pantallaQuery,
+        MarcarItemServido $marcarItemServido,
+        MarcarItemPedidoListo $marcarItemListo,
+        AnularItemPedido $anularItemPedido,
+    ): void
+public function mount(): void
+public function cargarPedidos(): void
+public function tiempoTranscurrido(Pedido $pedido): string
+public function marcarItemListo(int $itemId): void
+public function marcarItemServido(int $itemId): void
+public function anularItemPedido(int $itemId): void
+public function cobrarCuentaAction(): Action
+public function iniciarCobroPedido(int $pedidoId): void
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [CobrarCuentaAction](../../app/Filament/Shared/Actions/Cuentas/CobrarCuentaAction.php); [AnularItemPedido](../../app/Interactors/Restaurante/Cocina/AnularItemPedido.php); [MarcarItemPedidoListo](../../app/Interactors/Restaurante/Cocina/MarcarItemPedidoListo.php); [MarcarItemServido](../../app/Interactors/Restaurante/Cocina/MarcarItemServido.php); [AbrirCuentaYConsumoRestaurante](../../app/Interactors/Restaurante/Cuentas/AbrirCuentaYConsumoRestaurante.php); [Cuenta](../../app/Repository/Models/Cuentas/Cuenta.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php); [User](../../app/Repository/Models/User.php); [ObtenerPedidosPantallaQuery](../../app/Repository/Queries/Restaurante/Pedidos/ObtenerPedidosPantallaQuery.php)
+
+## RecepcionesCocina
+
+**Fuente:** [app/Filament/Pages/Restaurante/RecepcionesCocina.php](../../app/Filament/Pages/Restaurante/RecepcionesCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function canAccess(): bool
+public function table(Table $table): Table
+```
+
+**Dependencias de aplicación:** [RecibirDespachoCocina](../../app/Interactors/Restaurante/Cocina/RecibirDespachoCocina.php); [DespachoCocina](../../app/Repository/Models/Restaurante/DespachoCocina.php); [ObtenerRecepcionesCocina](../../app/Repository/Queries/Restaurante/Cocina/ObtenerRecepcionesCocina.php)
+
+## ReportesRestaurante
+
+**Fuente:** [app/Filament/Pages/Restaurante/ReportesRestaurante.php](../../app/Filament/Pages/Restaurante/ReportesRestaurante.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function boot(
+        ObtenerReportesRestauranteQuery $reportesQuery,
+        GenerarReporteRestaurante $generarReporte,
+    ): void
+public function mount(): void
+public function cargarReportes(): void
+public function table(Table $table): Table
+public static function canAccess(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php); [EstadoBadgeColumn](../../app/Filament/Shared/Columns/EstadoBadgeColumn.php); [FechaStandardColumn](../../app/Filament/Shared/Columns/FechaStandardColumn.php); [MontoMonedaColumn](../../app/Filament/Shared/Columns/MontoMonedaColumn.php); [GenerarReporteRestaurante](../../app/Interactors/Restaurante/Reportes/GenerarReporteRestaurante.php); [User](../../app/Repository/Models/User.php); [ObtenerReportesRestauranteQuery](../../app/Repository/Queries/Restaurante/Reportes/ObtenerReportesRestauranteQuery.php)
+
+## CreatePedido
+
+**Fuente:** [app/Filament/Resources/Restaurante/PedidoResource/Pages/CreatePedido.php](../../app/Filament/Resources/Restaurante/PedidoResource/Pages/CreatePedido.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function mount(): void
+```
+
+**Dependencias de aplicación:** [PedidoResource](../../app/Filament/Resources/Restaurante/PedidoResource/PedidoResource.php); [RegistrarClienteRapidoAction](../../app/Filament/Shared/Actions/Restaurante/RegistrarClienteRapidoAction.php); [AbrirPedidoMesa](../../app/Interactors/Restaurante/Pedidos/AbrirPedidoMesa.php); [EnviarPedidoACocina](../../app/Interactors/Restaurante/Pedidos/EnviarPedidoACocina.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php); [User](../../app/Repository/Models/User.php); [RestauranteRepositorioInterface](../../app/Repository/Persistencia/Restaurante/RestauranteRepositorioInterface.php); [ObtenerColaboradorPorUsuarioQuery](../../app/Repository/Queries/Restaurante/Mesas/ObtenerColaboradorPorUsuarioQuery.php)
+
+## EditPedido
+
+**Fuente:** [app/Filament/Resources/Restaurante/PedidoResource/Pages/EditPedido.php](../../app/Filament/Resources/Restaurante/PedidoResource/Pages/EditPedido.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
+
+**Dependencias de aplicación:** [EstadoCuenta](../../app/Enums/Cuentas/EstadoCuenta.php); [EstadoItemPedido](../../app/Enums/Restaurante/EstadoItemPedido.php); [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php); [PantallaPedidos](../../app/Filament/Pages/Restaurante/PantallaPedidos.php); [PedidoResource](../../app/Filament/Resources/Restaurante/PedidoResource/PedidoResource.php); [CobrarCuentaAction](../../app/Filament/Shared/Actions/Cuentas/CobrarCuentaAction.php); [PagarPedidoAction](../../app/Filament/Shared/Actions/Restaurante/PagarPedidoAction.php); [RegistrarClienteRapidoAction](../../app/Filament/Shared/Actions/Restaurante/RegistrarClienteRapidoAction.php); [TransferirPedidoACuenta](../../app/Interactors/Cuentas/Gestion/TransferirPedidoACuenta.php); [ReenviarItemsPendientesACocina](../../app/Interactors/Restaurante/Cocina/ReenviarItemsPendientesACocina.php); [AbrirCuentaYConsumoRestaurante](../../app/Interactors/Restaurante/Cuentas/AbrirCuentaYConsumoRestaurante.php); [EnviarPedidoACocina](../../app/Interactors/Restaurante/Pedidos/EnviarPedidoACocina.php); [RecalcularTotalesPedido](../../app/Interactors/Restaurante/Pedidos/RecalcularTotalesPedido.php); [ResolverFaltanteStockPedido](../../app/Interactors/Restaurante/Pedidos/ResolverFaltanteStockPedido.php); [SepararPedido](../../app/Interactors/Restaurante/Pedidos/SepararPedido.php); [ProductoVariante](../../app/Repository/Models/Catalogos/ProductoVariante.php); [Cuenta](../../app/Repository/Models/Cuentas/Cuenta.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php); [Plato](../../app/Repository/Models/Restaurante/Plato.php); [MonedaHelper](../../app/Support/Barcode/Support/MonedaHelper.php)
+
+## ListPedidos
+
+**Fuente:** [app/Filament/Resources/Restaurante/PedidoResource/Pages/ListPedidos.php](../../app/Filament/Resources/Restaurante/PedidoResource/Pages/ListPedidos.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function getTabs(): array
+```
+
+**Dependencias de aplicación:** [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php); [PedidoResource](../../app/Filament/Resources/Restaurante/PedidoResource/PedidoResource.php); [ContarPedidosPorEstadoQuery](../../app/Repository/Queries/Restaurante/Pedidos/ContarPedidosPorEstadoQuery.php)
+
+## PedidoResource
+
+**Fuente:** [app/Filament/Resources/Restaurante/PedidoResource/PedidoResource.php](../../app/Filament/Resources/Restaurante/PedidoResource/PedidoResource.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function form(Schema $schema): Schema
 public static function table(Table $table): Table
-{
-    return $table
-        ->actions([
-            Action::make('cerrar')
-                ->action(function (Pedido $pedido) {
-                    app(CerrarPedidoMesa::class)->ejecutar($pedido->id);
-                }),
-        ]);
-}
+public static function getRelations(): array
+public static function getPages(): array
+public static function shouldRegisterNavigation(): bool
+public static function canViewAny(): bool
 ```
 
-### Ejemplo Incorrecto
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [CreatePedido](../../app/Filament/Resources/Restaurante/PedidoResource/Pages/CreatePedido.php); [EditPedido](../../app/Filament/Resources/Restaurante/PedidoResource/Pages/EditPedido.php); [ListPedidos](../../app/Filament/Resources/Restaurante/PedidoResource/Pages/ListPedidos.php); [PedidoForm](../../app/Filament/Resources/Restaurante/PedidoResource/Schemas/PedidoForm.php); [PedidoTable](../../app/Filament/Resources/Restaurante/PedidoResource/Tables/PedidoTable.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php)
+
+## PedidoForm
+
+**Fuente:** [app/Filament/Resources/Restaurante/PedidoResource/Schemas/PedidoForm.php](../../app/Filament/Resources/Restaurante/PedidoResource/Schemas/PedidoForm.php)
+
+**Operaciones públicas declaradas:**
 
 ```php
-// NO HACER ESTO EN FILAMENT
-Action::make('cerrar')
-    ->action(function (Pedido $pedido) {
-        $pedido->update(['estado' => 'pagado']);
-        $pedido->mesa->update(['estado' => 'limpieza']);
-        // Lógica de negocio en Filament
-    });
+public static function configure(Schema $schema): Schema
 ```
 
-## Componentes Personalizados
+**Dependencias de aplicación:** [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php); [ProductoResource](../../app/Filament/Resources/Catalogos/Productos/ProductoResource.php); [PlatoResource](../../app/Filament/Resources/Restaurante/PlatoResource/PlatoResource.php); [SelectorCuenta](../../app/Filament/Shared/Forms/SelectorCuenta.php); [Cliente](../../app/Repository/Models/Clientes/Cliente.php); [Cuenta](../../app/Repository/Models/Cuentas/Cuenta.php); [Persona](../../app/Repository/Models/Personas/Persona.php); [ObtenerMonedaPredeterminadaQuery](../../app/Repository/Queries/Monedas/ObtenerMonedaPredeterminadaQuery.php); [BuscarClientesRapidoQuery](../../app/Repository/Queries/Restaurante/Pedidos/BuscarClientesRapidoQuery.php); [ObtenerDatosPedidoFormQuery](../../app/Repository/Queries/Restaurante/Pedidos/ObtenerDatosPedidoFormQuery.php); [ObtenerStockDisponibleRestauranteQuery](../../app/Repository/Queries/Restaurante/Stock/ObtenerStockDisponibleRestauranteQuery.php); [MonedaHelper](../../app/Support/Barcode/Support/MonedaHelper.php)
 
-### Badge de Estado
+## PedidoTable
+
+**Fuente:** [app/Filament/Resources/Restaurante/PedidoResource/Tables/PedidoTable.php](../../app/Filament/Resources/Restaurante/PedidoResource/Tables/PedidoTable.php)
+
+**Operaciones públicas declaradas:**
 
 ```php
-Badge::make('estado')
-    ->color(fn ($state) => $state->getColor())
-    ->icon(fn ($state) => $state->getIcon());
+public static function configure(Table $table): Table
 ```
 
-### Select de Categorías
+**Dependencias de aplicación:** [EstadoCuenta](../../app/Enums/Cuentas/EstadoCuenta.php); [EstadoItemPedido](../../app/Enums/Restaurante/EstadoItemPedido.php); [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php); [CobrarCuentaAction](../../app/Filament/Shared/Actions/Cuentas/CobrarCuentaAction.php); [FinalizarPedidoPagadoAction](../../app/Filament/Shared/Actions/Restaurante/FinalizarPedidoPagadoAction.php); [PagarPedidoAction](../../app/Filament/Shared/Actions/Restaurante/PagarPedidoAction.php); [EstadoBadgeColumn](../../app/Filament/Shared/Columns/EstadoBadgeColumn.php); [FechaStandardColumn](../../app/Filament/Shared/Columns/FechaStandardColumn.php); [MontoMonedaColumn](../../app/Filament/Shared/Columns/MontoMonedaColumn.php); [FiltroEstado](../../app/Filament/Shared/Filters/FiltroEstado.php); [AnularTodosItemsActivos](../../app/Interactors/Restaurante/Cocina/AnularTodosItemsActivos.php); [MarcarTodosItemsServidos](../../app/Interactors/Restaurante/Cocina/MarcarTodosItemsServidos.php); [ReenviarItemsPendientesACocina](../../app/Interactors/Restaurante/Cocina/ReenviarItemsPendientesACocina.php); [CancelarPedido](../../app/Interactors/Restaurante/Pedidos/CancelarPedido.php); [CargarPedidoACuenta](../../app/Interactors/Restaurante/Pedidos/CargarPedidoACuenta.php); [EnviarPedidoACocina](../../app/Interactors/Restaurante/Pedidos/EnviarPedidoACocina.php); [SepararPedido](../../app/Interactors/Restaurante/Pedidos/SepararPedido.php); [Cuenta](../../app/Repository/Models/Cuentas/Cuenta.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php); [RestauranteRepositorioInterface](../../app/Repository/Persistencia/Restaurante/RestauranteRepositorioInterface.php); [MonedaHelper](../../app/Support/Barcode/Support/MonedaHelper.php)
+
+## CreatePlato
+
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/Pages/CreatePlato.php](../../app/Filament/Resources/Restaurante/PlatoResource/Pages/CreatePlato.php)
+
+**Operaciones públicas declaradas:**
 
 ```php
-Select::make('categoria_id')
-    ->options(CategoriaPlato::options())
-    ->default(CategoriaPlato::General->value);
+// Métodos heredados/configuración; consultar la fuente.
 ```
 
-### FileUpload de Imágenes
+**Dependencias de aplicación:** [PlatoResource](../../app/Filament/Resources/Restaurante/PlatoResource/PlatoResource.php)
+
+## EditPlato
+
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/Pages/EditPlato.php](../../app/Filament/Resources/Restaurante/PlatoResource/Pages/EditPlato.php)
+
+**Operaciones públicas declaradas:**
 
 ```php
-FileUpload::make('imagenes')
-    ->multiple()
-    ->maxFiles(3)
-    ->directory('restaurante/platos')
-    ->reorderable();
+// Métodos heredados/configuración; consultar la fuente.
 ```
 
-## Vistas Blade
+**Dependencias de aplicación:** [PlatoResource](../../app/Filament/Resources/Restaurante/PlatoResource/PlatoResource.php)
 
-### Comanda Térmica
+## ListPlatos
 
-**Ubicación**: `resources/views/restaurante/comanda.blade.php`
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/Pages/ListPlatos.php](../../app/Filament/Resources/Restaurante/PlatoResource/Pages/ListPlatos.php)
 
-**Descripción**: Ticket térmico de 80mm para impresión de comandas.
+**Operaciones públicas declaradas:**
 
-**Características**:
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
 
-- Formato para impresora térmica
-- Auto-imprime al cargar (`window.print()`)
-- Muestra: código, mesa, fecha/hora, items, total
-- Excluye items cancelados
+**Dependencias de aplicación:** [PlatoResource](../../app/Filament/Resources/Restaurante/PlatoResource/PlatoResource.php)
 
-**Ruta**: `GET /admin/restaurante/pedidos/{pedido}/comanda`
+## ViewPlato
 
----
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/Pages/ViewPlato.php](../../app/Filament/Resources/Restaurante/PlatoResource/Pages/ViewPlato.php)
 
-## Estilos y UX
+**Operaciones públicas declaradas:**
 
-### Colres de Estados
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
 
-- **Disponible**: Verde (success)
-- **Ocupado**: Rojo (danger)
-- **Limpieza**: Amarillo (warning)
-- **Reservado**: Azul (info)
-- **Mantenimiento**: Gris (gray)
+**Dependencias de aplicación:** [PlatoResource](../../app/Filament/Resources/Restaurante/PlatoResource/PlatoResource.php)
 
-### Iconos
+## PlatoResource
 
-- **Mesa**: heroicon-o-table-cells
-- **Pedido**: heroicon-o-receipt
-- **Cocina**: heroicon-o-fire
-- **Comanda**: heroicon-o-printer
-- **Reporte**: heroicon-o-chart-bar
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/PlatoResource.php](../../app/Filament/Resources/Restaurante/PlatoResource/PlatoResource.php)
 
-### Responsive
+**Operaciones públicas declaradas:**
 
-- Todas las páginas son responsive
-- Mapa de mesas adapta a tamaño de pantalla
-- Tablas con scroll horizontal en móviles
+```php
+public static function form(Schema $schema): Schema
+public static function infolist(Schema $schema): Schema
+public static function table(Table $table): Table
+public static function getRelations(): array
+public static function getEloquentQuery(): Builder
+public static function getPages(): array
+public static function shouldRegisterNavigation(): bool
+public static function canViewAny(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [RecetaRelationManager](../../app/Filament/Resources/Restaurante/PlatoResource/RelationManagers/RecetaRelationManager.php); [PlatoForm](../../app/Filament/Resources/Restaurante/PlatoResource/Schemas/PlatoForm.php); [PlatoInfolist](../../app/Filament/Resources/Restaurante/PlatoResource/Schemas/PlatoInfolist.php); [PlatoTable](../../app/Filament/Resources/Restaurante/PlatoResource/Tables/PlatoTable.php); [PoliticasRelationManager](../../app/Filament/Shared/RelationManagers/PoliticasRelationManager.php); [PreciosRelationManager](../../app/Filament/Shared/RelationManagers/PreciosRelationManager.php); [Plato](../../app/Repository/Models/Restaurante/Plato.php)
+
+## RecetaRelationManager
+
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/RelationManagers/RecetaRelationManager.php](../../app/Filament/Resources/Restaurante/PlatoResource/RelationManagers/RecetaRelationManager.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function form(Schema $schema): Schema
+public function table(Table $table): Table
+```
+
+**Dependencias de aplicación:** [ProductoKit](../../app/Repository/Models/Inventario/ProductoKit.php); [Plato](../../app/Repository/Models/Restaurante/Plato.php); [ObtenerVariantesRecetaQuery](../../app/Repository/Queries/Restaurante/Platos/ObtenerVariantesRecetaQuery.php)
+
+## PlatoForm
+
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/Schemas/PlatoForm.php](../../app/Filament/Resources/Restaurante/PlatoResource/Schemas/PlatoForm.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function configure(Schema $schema): Schema
+```
+
+**Dependencias de aplicación:** [GenerarCodigoPlato](../../app/Actions/Restaurante/Platos/GenerarCodigoPlato.php); [AreaCocina](../../app/Enums/Restaurante/AreaCocina.php); [EstadoGeneral](../../app/Enums/Shared/EstadoGeneral.php); [SincronizarGaleriaPlatoImagenes](../../app/Interactors/Restaurante/Platos/SincronizarGaleriaPlatoImagenes.php); [ObtenerCatalogoPlatoQuery](../../app/Repository/Queries/Restaurante/Platos/ObtenerCatalogoPlatoQuery.php)
+
+## PlatoInfolist
+
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/Schemas/PlatoInfolist.php](../../app/Filament/Resources/Restaurante/PlatoResource/Schemas/PlatoInfolist.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function configure(Schema $schema): Schema
+```
+
+**Dependencias de aplicación:** [EstadoGeneral](../../app/Enums/Shared/EstadoGeneral.php)
+
+## PlatoTable
+
+**Fuente:** [app/Filament/Resources/Restaurante/PlatoResource/Tables/PlatoTable.php](../../app/Filament/Resources/Restaurante/PlatoResource/Tables/PlatoTable.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function configure(Table $table): Table
+```
+
+**Dependencias de aplicación:** [CalcularCostoPlato](../../app/BusinessLogic/Restaurante/Platos/CalcularCostoPlato.php); [CatalogoTipo](../../app/Enums/Catalogos/CatalogoTipo.php); [AreaCocina](../../app/Enums/Restaurante/AreaCocina.php); [EstadoGeneral](../../app/Enums/Shared/EstadoGeneral.php); [EstadoBadgeColumn](../../app/Filament/Shared/Columns/EstadoBadgeColumn.php); [FechaStandardColumn](../../app/Filament/Shared/Columns/FechaStandardColumn.php); [FiltroCategoria](../../app/Filament/Shared/Filters/FiltroCategoria.php); [Plato](../../app/Repository/Models/Restaurante/Plato.php)
+
+## CreateProcesoCocina
+
+**Fuente:** [app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/CreateProcesoCocina.php](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/CreateProcesoCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
+
+**Dependencias de aplicación:** [ProcesoCocinaResource](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/ProcesoCocinaResource.php); [ProcesarProcesoCocina](../../app/Interactors/Restaurante/Cocina/ProcesarProcesoCocina.php)
+
+## EditProcesoCocina
+
+**Fuente:** [app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/EditProcesoCocina.php](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/EditProcesoCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
+
+**Dependencias de aplicación:** [SeleccionLotes](../../app/BusinessLogic/Restaurante/Cocina/SeleccionLotes.php); [ProcesoCocinaResource](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/ProcesoCocinaResource.php); [ReporteCostosCocinaAction](../../app/Filament/Shared/Actions/Restaurante/ReporteCostosCocinaAction.php); [SeleccionLotesForm](../../app/Filament/Shared/Schemas/Restaurante/SeleccionLotesForm.php); [ConfirmarProduccionCocina](../../app/Interactors/Restaurante/Cocina/ConfirmarProduccionCocina.php); [ProcesarProcesoCocina](../../app/Interactors/Restaurante/Cocina/ProcesarProcesoCocina.php); [ProductoVariante](../../app/Repository/Models/Catalogos/ProductoVariante.php); [ProcesoCocina](../../app/Repository/Models/Restaurante/ProcesoCocina.php); [ControlOperacionCocinaQuery](../../app/Repository/Queries/Restaurante/Cocina/ControlOperacionCocinaQuery.php); [GuiaRecetaCocinaQuery](../../app/Repository/Queries/Restaurante/Cocina/GuiaRecetaCocinaQuery.php)
+
+## ListProcesosCocina
+
+**Fuente:** [app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/ListProcesosCocina.php](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/ListProcesosCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
+
+**Dependencias de aplicación:** [ProcesoCocinaResource](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/ProcesoCocinaResource.php)
+
+## ProcesoCocinaResource
+
+**Fuente:** [app/Filament/Resources/Restaurante/ProcesoCocinaResource/ProcesoCocinaResource.php](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/ProcesoCocinaResource.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function form(Schema $schema): Schema
+public static function table(Table $table): Table
+public static function getRelations(): array
+public static function getPages(): array
+public static function shouldRegisterNavigation(): bool
+public static function canViewAny(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [CreateProcesoCocina](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/CreateProcesoCocina.php); [EditProcesoCocina](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/EditProcesoCocina.php); [ListProcesosCocina](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Pages/ListProcesosCocina.php); [ProcesoCocinaForm](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Schemas/ProcesoCocinaForm.php); [ProcesoCocinaTable](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Tables/ProcesoCocinaTable.php); [ProcesoCocina](../../app/Repository/Models/Restaurante/ProcesoCocina.php)
+
+## ProcesoCocinaForm
+
+**Fuente:** [app/Filament/Resources/Restaurante/ProcesoCocinaResource/Schemas/ProcesoCocinaForm.php](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Schemas/ProcesoCocinaForm.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function configure(Schema $schema): Schema
+```
+
+**Dependencias de aplicación:** [Plato](../../app/Repository/Models/Restaurante/Plato.php); [ProcesoCocina](../../app/Repository/Models/Restaurante/ProcesoCocina.php); [GuiaRecetaCocinaQuery](../../app/Repository/Queries/Restaurante/Cocina/GuiaRecetaCocinaQuery.php); [ObtenerDatosProcesoCocinaQuery](../../app/Repository/Queries/Restaurante/Cocina/ObtenerDatosProcesoCocinaQuery.php)
+
+## ProcesoCocinaTable
+
+**Fuente:** [app/Filament/Resources/Restaurante/ProcesoCocinaResource/Tables/ProcesoCocinaTable.php](../../app/Filament/Resources/Restaurante/ProcesoCocinaResource/Tables/ProcesoCocinaTable.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function configure(Table $table): Table
+```
+
+**Dependencias de aplicación:** [ReporteCostosCocinaAction](../../app/Filament/Shared/Actions/Restaurante/ReporteCostosCocinaAction.php); [FechaStandardColumn](../../app/Filament/Shared/Columns/FechaStandardColumn.php); [MontoMonedaColumn](../../app/Filament/Shared/Columns/MontoMonedaColumn.php); [ProcesoCocina](../../app/Repository/Models/Restaurante/ProcesoCocina.php)
+
+## CreateZonaDelivery
+
+**Fuente:** [app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/CreateZonaDelivery.php](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/CreateZonaDelivery.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
+
+**Dependencias de aplicación:** [ZonaDeliveryResource](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/ZonaDeliveryResource.php)
+
+## EditZonaDelivery
+
+**Fuente:** [app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/EditZonaDelivery.php](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/EditZonaDelivery.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
+
+**Dependencias de aplicación:** [ZonaDeliveryResource](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/ZonaDeliveryResource.php)
+
+## ListZonasDelivery
+
+**Fuente:** [app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/ListZonasDelivery.php](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/ListZonasDelivery.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+// Métodos heredados/configuración; consultar la fuente.
+```
+
+**Dependencias de aplicación:** [ZonaDeliveryResource](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/ZonaDeliveryResource.php)
+
+## ZonaDeliveryForm
+
+**Fuente:** [app/Filament/Resources/Restaurante/ZonaDeliveryResource/Schemas/ZonaDeliveryForm.php](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Schemas/ZonaDeliveryForm.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function configure(Schema $schema): Schema
+```
+
+**Dependencias de aplicación:** [MonedaHelper](../../app/Support/Barcode/Support/MonedaHelper.php)
+
+## ZonaDeliveryTable
+
+**Fuente:** [app/Filament/Resources/Restaurante/ZonaDeliveryResource/Tables/ZonaDeliveryTable.php](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Tables/ZonaDeliveryTable.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function configure(Table $table): Table
+```
+
+**Dependencias de aplicación:** [ZonaDelivery](../../app/Repository/Models/Restaurante/ZonaDelivery.php)
+
+## ZonaDeliveryResource
+
+**Fuente:** [app/Filament/Resources/Restaurante/ZonaDeliveryResource/ZonaDeliveryResource.php](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/ZonaDeliveryResource.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function form(Schema $schema): Schema
+public static function table(Table $table): Table
+public static function getPages(): array
+public static function shouldRegisterNavigation(): bool
+public static function canViewAny(): bool
+```
+
+**Dependencias de aplicación:** [VerificarRestauranteActivo](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php); [CreateZonaDelivery](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/CreateZonaDelivery.php); [EditZonaDelivery](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/EditZonaDelivery.php); [ListZonasDelivery](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Pages/ListZonasDelivery.php); [ZonaDeliveryForm](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Schemas/ZonaDeliveryForm.php); [ZonaDeliveryTable](../../app/Filament/Resources/Restaurante/ZonaDeliveryResource/Tables/ZonaDeliveryTable.php); [ZonaDelivery](../../app/Repository/Models/Restaurante/ZonaDelivery.php)

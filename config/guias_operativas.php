@@ -363,25 +363,6 @@ return [
                 ],
             ],
         ],
-        'App\\Filament\\Clusters\\FacturacionConfig\\FacturacionConfigCluster' => [
-            'id' => 'facturacion-inicio',
-            'titulo' => 'Facturación y caja',
-            'pasos' => [
-                [
-                    'titulo' => 'Facturación y caja',
-                    'descripcion' => 'Todos los procesos financieros se encuentran en este acceso. Durante el recorrido revisas los controles; al cerrar puedes trabajar en ellos.',
-                ],
-                [
-                    'selector' => '[data-guia="facturacion-accesos"]',
-                    'titulo' => 'Elige el área',
-                    'descripcion' => 'Cobros y documentos, caja y cierres, fondos y bancos y configuración fiscal. Solo se muestran tus opciones autorizadas.',
-                ],
-                [
-                    'titulo' => 'Antes de confirmar',
-                    'descripcion' => 'Empieza por tu turno para operar efectivo, por cuentas para revisar deuda o por comprobantes para validar transferencias.',
-                ],
-            ],
-        ],
         'App\\Filament\\Pages\\Tesoreria\\MiTurnoCaja' => [
             'id' => 'caja-turno',
             'titulo' => 'Operar tu turno de caja',
@@ -996,8 +977,8 @@ return [
                 ],
             ],
         ],
-        'App\\Filament\\Resources\\Facturacion\\FacturaResource\\FacturaResource' => [
-            'id' => 'facturas',
+        'App\\Filament\\Resources\\Cuentas\\VentaResource\\VentaResource' => [
+            'id' => 'documentos-fiscales',
             'titulo' => 'Documentos fiscales',
             'pasos' => [
                 [
@@ -1020,135 +1001,18 @@ return [
                     'descripcion' => 'Revisa el registro y su historial antes de continuar.',
                 ],
                 [
-                    'selector' => '.fi-sc-form, form[wire\\:submit="save"], form[wire\\:submit="create"], [data-guia="preparacion-formulario"]',
+                    'selector' => '.fi-sc-form, form[wire\\:submit=\"save\"], form[wire\\:submit=\"create\"], [data-guia=\"preparacion-formulario\"]',
                     'titulo' => 'Completa y revisa',
                     'descripcion' => 'Recorre los campos del formulario, conserva las unidades y verifica las validaciones antes de guardar.',
                 ],
                 [
                     'selector' => '.fi-section',
                     'titulo' => 'Detalle del documento',
-                    'descripcion' => 'Comprueba los datos del registro y las relaciones que corresponden a la operación.',
-                ],
-                [
-                    'titulo' => 'Antes de confirmar',
-                    'descripcion' => 'Emisión, impresión y anulación son acciones distintas. Conserva el consecutivo y el documento original; explica la anulación cuando esté autorizada.',
-                ],
-            ],
-        ],
-        'App\\Filament\\Resources\\Cuentas\\VentaResource\\VentaResource' => [
-            'id' => 'ventas',
-            'titulo' => 'Ventas cerradas',
-            'pasos' => [
-                [
-                    'titulo' => 'Ventas cerradas',
-                    'descripcion' => 'Revisa la operación cerrada y su vínculo con la cuenta. Durante el recorrido revisas los controles; al cerrar puedes trabajar en ellos.',
-                ],
-                [
-                    'selector' => '.fi-header-actions-ctn > .fi-ac',
-                    'titulo' => 'Acciones del proceso',
-                    'descripcion' => 'Crear, confirmar, emitir o anular solo aparece cuando tu permiso y el estado del registro lo permiten.',
-                ],
-                [
-                    'selector' => '.fi-ta-header-toolbar',
-                    'titulo' => 'Encuentra el registro',
-                    'descripcion' => 'Busca y filtra antes de abrir el documento.',
-                ],
-                [
-                    'selector' => '.fi-ta',
-                    'titulo' => 'Registros y estados',
-                    'descripcion' => 'Revisa el registro y su historial antes de continuar.',
-                ],
-                [
-                    'selector' => '.fi-sc-form, form[wire\\:submit="save"], form[wire\\:submit="create"], [data-guia="preparacion-formulario"]',
-                    'titulo' => 'Completa y revisa',
-                    'descripcion' => 'Recorre los campos del formulario, conserva las unidades y verifica las validaciones antes de guardar.',
-                ],
-                [
-                    'selector' => '.fi-section',
-                    'titulo' => 'Detalle del documento',
-                    'descripcion' => 'Comprueba los datos del registro y las relaciones que corresponden a la operación.',
+                    'descripcion' => 'Comprueba los datos del registro y las relaciones que corresponden a la operaci�n.',
                 ],
                 [
                     'titulo' => 'Antes de confirmar',
                     'descripcion' => 'Comprueba importes, pagos y factura vinculada. Una venta y una factura no son el mismo registro.',
-                ],
-            ],
-        ],
-        'App\\Filament\\Resources\\Facturacion\\FacturaSerieResource\\FacturaSerieResource' => [
-            'id' => 'series-fiscales',
-            'titulo' => 'Series y consecutivos',
-            'pasos' => [
-                [
-                    'titulo' => 'Series y consecutivos',
-                    'descripcion' => 'Revisa la serie que corresponde a cada emisión. Durante el recorrido revisas los controles; al cerrar puedes trabajar en ellos.',
-                ],
-                [
-                    'selector' => '.fi-header-actions-ctn > .fi-ac',
-                    'titulo' => 'Acciones del proceso',
-                    'descripcion' => 'Crear, confirmar, emitir o anular solo aparece cuando tu permiso y el estado del registro lo permiten.',
-                ],
-                [
-                    'selector' => '.fi-ta-header-toolbar',
-                    'titulo' => 'Encuentra el registro',
-                    'descripcion' => 'Busca y filtra antes de abrir el documento.',
-                ],
-                [
-                    'selector' => '.fi-ta',
-                    'titulo' => 'Registros y estados',
-                    'descripcion' => 'Revisa el registro y su historial antes de continuar.',
-                ],
-                [
-                    'selector' => '.fi-sc-form, form[wire\\:submit="save"], form[wire\\:submit="create"], [data-guia="preparacion-formulario"]',
-                    'titulo' => 'Completa y revisa',
-                    'descripcion' => 'Recorre los campos del formulario, conserva las unidades y verifica las validaciones antes de guardar.',
-                ],
-                [
-                    'selector' => '.fi-section',
-                    'titulo' => 'Detalle del documento',
-                    'descripcion' => 'Comprueba los datos del registro y las relaciones que corresponden a la operación.',
-                ],
-                [
-                    'titulo' => 'Antes de confirmar',
-                    'descripcion' => 'Comprueba vigencia y rango autorizado antes de emitir; no reutilices un consecutivo anulado.',
-                ],
-            ],
-        ],
-        'App\\Filament\\Resources\\Facturacion\\FacturaAutorizacionDgiResource\\FacturaAutorizacionDgiResource' => [
-            'id' => 'autorizaciones-fiscales',
-            'titulo' => 'Autorizaciones DGI',
-            'pasos' => [
-                [
-                    'titulo' => 'Autorizaciones DGI',
-                    'descripcion' => 'Registra los datos oficiales de autorización y su vigencia. Durante el recorrido revisas los controles; al cerrar puedes trabajar en ellos.',
-                ],
-                [
-                    'selector' => '.fi-header-actions-ctn > .fi-ac',
-                    'titulo' => 'Acciones del proceso',
-                    'descripcion' => 'Crear, confirmar, emitir o anular solo aparece cuando tu permiso y el estado del registro lo permiten.',
-                ],
-                [
-                    'selector' => '.fi-ta-header-toolbar',
-                    'titulo' => 'Encuentra el registro',
-                    'descripcion' => 'Busca y filtra antes de abrir el documento.',
-                ],
-                [
-                    'selector' => '.fi-ta',
-                    'titulo' => 'Registros y estados',
-                    'descripcion' => 'Revisa el registro y su historial antes de continuar.',
-                ],
-                [
-                    'selector' => '.fi-sc-form, form[wire\\:submit="save"], form[wire\\:submit="create"], [data-guia="preparacion-formulario"]',
-                    'titulo' => 'Completa y revisa',
-                    'descripcion' => 'Recorre los campos del formulario, conserva las unidades y verifica las validaciones antes de guardar.',
-                ],
-                [
-                    'selector' => '.fi-section',
-                    'titulo' => 'Detalle del documento',
-                    'descripcion' => 'Comprueba los datos del registro y las relaciones que corresponden a la operación.',
-                ],
-                [
-                    'titulo' => 'Antes de confirmar',
-                    'descripcion' => 'Contrasta número, serie, rango y fechas con la autorización oficial.',
                 ],
             ],
         ],
@@ -1520,6 +1384,46 @@ return [
                     'titulo' => 'Antes de confirmar',
                     'descripcion' => 'Distingue prendas enviadas, devueltas y pérdidas; conserva la referencia de cada movimiento.',
                 ],
+            ],
+        ],
+        'App\\Filament\\Resources\\Habitaciones\\HabitacionResource\\HabitacionResource' => [
+            'id' => 'habitaciones-catalogo',
+            'titulo' => 'Administrar el catálogo de habitaciones',
+            'pasos' => [
+                ['selector' => '.fi-ta', 'titulo' => 'Revisa el inventario', 'descripcion' => 'Comprueba número, tipo, capacidad y estado de cada habitación antes de modificarla.'],
+                ['selector' => '.fi-sc-form', 'titulo' => 'Datos y tarifas', 'descripcion' => 'Actualiza la tarifa base, el tipo y la descripción. Mantén la moneda consistente con el resto del catálogo.'],
+                ['selector' => '.fi-header-actions-ctn', 'titulo' => 'Estado operativo', 'descripcion' => 'Cambia el estado solo cuando la habitación esté realmente disponible, en mantenimiento o fuera de servicio.'],
+                ['titulo' => 'Antes de guardar', 'descripcion' => 'Verifica que los cambios no afecten reservas activas y conserva la trazabilidad de cada ajuste.'],
+            ],
+        ],
+        'App\\Filament\\Resources\\Servicios\\Servicios\\ServicioResource' => [
+            'id' => 'servicios-catalogo',
+            'titulo' => 'Configurar servicios y precios',
+            'pasos' => [
+                ['selector' => '.fi-ta', 'titulo' => 'Localiza el servicio', 'descripcion' => 'Busca por código o nombre y revisa si está activo y visible en la web.'],
+                ['selector' => '.fi-sc-form', 'titulo' => 'Datos generales', 'descripcion' => 'Define nombre, categoría, duración y descripción. El código se genera de forma secuencial.'],
+                ['selector' => '.fi-sc-form', 'titulo' => 'Precios vigentes', 'descripcion' => 'Registra un solo precio vigente por moneda. Desactiva el anterior antes de crear uno nuevo con la misma moneda.'],
+                ['titulo' => 'Publica y verifica', 'descripcion' => 'Activa la visibilidad web solo cuando el precio y la disponibilidad estén confirmados.'],
+            ],
+        ],
+        'App\\Filament\\Resources\\Limpieza\\SolicitudLimpiezaResource\\SolicitudLimpiezaResource' => [
+            'id' => 'limpieza-solicitudes',
+            'titulo' => 'Gestionar solicitudes de limpieza',
+            'pasos' => [
+                ['selector' => '.fi-ta', 'titulo' => 'Bandeja de solicitudes', 'descripcion' => 'Filtra por habitación, tipo y estado para priorizar los servicios pendientes del turno.'],
+                ['selector' => '.fi-header-actions-ctn > .fi-ac', 'titulo' => 'Crear y asignar', 'descripcion' => 'Registra la solicitud y asígnala al colaborador disponible; valida el turno antes de confirmar.'],
+                ['selector' => '.fi-sc-form', 'titulo' => 'Detalle del servicio', 'descripcion' => 'Comprueba habitación, prioridad y observaciones; adjunta evidencia cuando el protocolo lo exija.'],
+                ['titulo' => 'Al cerrar', 'descripcion' => 'Marca como completada solo cuando la habitación quede lista y verificada.'],
+            ],
+        ],
+        'App\\Filament\\Resources\\Inventario\\MovimientoStock\\MovimientoStockResource' => [
+            'id' => 'inventario-movimientos',
+            'titulo' => 'Controlar movimientos de inventario',
+            'pasos' => [
+                ['selector' => '.fi-ta', 'titulo' => 'Historial de movimientos', 'descripcion' => 'Revisa entradas, salidas y ajustes por producto con su documento de respaldo.'],
+                ['selector' => '.fi-header-actions-ctn > .fi-ac', 'titulo' => 'Registrar movimiento', 'descripcion' => 'Selecciona el tipo, el almacén y el producto; el sistema valida el stock disponible.'],
+                ['selector' => '.fi-sc-form', 'titulo' => 'Datos del movimiento', 'descripcion' => 'Confirma cantidad, unidad y referencia; no ajustes stock sin justificación registrada.'],
+                ['titulo' => 'Antes de guardar', 'descripcion' => 'Verifica que el movimiento cuadre con el documento y que no deje existencias negativas.'],
             ],
         ],
     ],

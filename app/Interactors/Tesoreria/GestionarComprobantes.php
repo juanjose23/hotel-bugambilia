@@ -67,17 +67,14 @@ final readonly class GestionarComprobantes
         }
     }
 
-    public function revisar(int $actor, int $id, string $decision, string $motivo, string $clave, ?int $extracto = null, bool $emitirFactura = false, ?int $serieId = null): void
+    public function revisar(int $actor, int $id, string $decision, string $motivo, string $clave, ?int $extracto = null): void
     {
         $this->autorizar->ejecutar($actor, 'Revisar:Comprobante');
-        if ($emitirFactura) {
-            $this->autorizar->ejecutar($actor, 'Create:Factura');
-        }
         $motivo = $this->validar->texto($motivo);
         if (! in_array($decision, ['aprobado', 'rechazado', 'aclaracion'], true)) {
             throw new DomainException('Selecciona aprobar, rechazar o pedir aclaración.');
         }
-        $this->operacion->ejecutar($actor, 'revisar_comprobante', $clave, [$id, $decision, $motivo, $extracto, $emitirFactura, $serieId], function (OperacionTesoreria $o) use ($actor, $id, $decision, $motivo, $extracto, $emitirFactura, $serieId): array {
+        $this->operacion->ejecutar($actor, 'revisar_comprobante', $clave, [$id, $decision, $motivo, $extracto], function (OperacionTesoreria $o) use ($actor, $id, $decision, $motivo, $extracto): array {
             // Las operaciones de reserva bloquean la reserva antes de su cuenta.
             $cuentaId = $this->repo->cuentaDeComprobante($id);
             $reservaId = $decision === 'aprobado' ? $this->repo->reservaDeCuenta($cuentaId) : null;
@@ -105,9 +102,7 @@ final readonly class GestionarComprobantes
                 $this->repo->crearConciliacion(['extracto_id' => $e->id, 'movimiento_id' => $m, 'usuario_id' => $actor]);
                 $cuenta->refresh();
                 if ((float) $cuenta->saldo <= 0 && $cuenta->estado->puedeCerrarse() && ! $cuenta->tieneEstanciaActiva()) {
-                    $this->cierre->ejecutar($cuenta, $actor, ['emitir_factura' => $emitirFactura, 'factura_serie_id' => $serieId]);
-                } elseif ($emitirFactura) {
-                    throw new DomainException('La cuenta debe estar liquidada y habilitada para cierre antes de emitir la factura.');
+                    $this->cierre->ejecutar($cuenta, $actor);
                 }
                 $reserva = $cuenta->reserva;
                 if ($reserva?->estado === EstadoReserva::PENDIENTE

@@ -145,7 +145,10 @@ export default [
             'resources/js/wayfinder/**',
         ],
     },
-    { files: ['scripts/**/*.mjs', '.husky/*.mjs'], languageOptions: { globals: globals.node } },
+    {
+        files: ['scripts/**/*.mjs', '.husky/*.mjs'],
+        languageOptions: { globals: globals.node },
+    },
     prettier, // Turn off all rules that might conflict with Prettier
     {
         plugins: {

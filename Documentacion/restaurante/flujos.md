@@ -1,5 +1,7 @@
 # Documentación de Flujos de Procesos: Módulo Restaurante
 
+> Actualización operativa 2026-12-02: [Restaurante, mesas, pedidos y entrega](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ---
 
 ## 1. Submódulo / Funcionalidad: Gestión de Platos
@@ -40,7 +42,7 @@
 
 ## 3. Submódulo / Funcionalidad: Cálculo de Costo de Plato
 
-- **Descripción de la Pantalla / Vista:** Interactor `CalcularCostoPlato` que calcula el costo total de un plato sumando los costos de sus ingredientes. El costo de cada ingrediente se obtiene del Stock en "Cocina Restaurante" → Lote → `costo_unitario`.
+- **Descripción de la Pantalla / Vista:** Regla de negocio `CalcularCostoPlato` (`BusinessLogic/Restaurante/Platos`) que calcula el costo total de un plato sumando los costos de sus ingredientes. El costo de cada ingrediente se obtiene del Stock en "Cocina Restaurante" → Lote → `costo_unitario`.
 - **Disparador (Trigger):** Invocado por otros procesos (pricing, reportes) o directamente desde código.
 - **Flujo Paso a Paso:**
     1. Se recibe el `producto_receta_id` del plato.
@@ -148,8 +150,7 @@
     7. El usuario hace clic en "Crear".
     8. ¿Se cumple con las validaciones?
         - Si es **No**, muestra errores en los campos correspondientes.
-        - Si es **Sí**, crea el pedido y dispara el `PedidoObserver`:
-            - `created`: Cambia estado de la mesa a `Ocupado`, crea solicitud de limpieza (prioridad normal).
+        - Si es **Sí**, crea el pedido. Al abrir comanda mediante `AbrirPedidoMesa`, la mesa pasa a `Ocupado` validando la transición de `EstadoEspacio`.
     9. El usuario puede imprimir la comanda desde `GET /admin/restaurante/pedidos/{pedido}/comanda`.
 
 ---
@@ -184,7 +185,7 @@
     2. El sistema carga los datos del mes actual por defecto.
     3. El usuario puede filtrar por rango de fechas (fecha inicio / fecha fin).
     4. El sistema consulta los pedidos en el rango seleccionado con relaciones `items.plato`, `mesa`.
-    5. Calcula KPIs: total pedidos, total facturado, pagados (estado `Pagado`), pendientes (abierto + preparación).
+    5. Calcula KPIs: total pedidos, total facturado, pagados (estado `PAGADO`), pendientes (`ABIERTO` + `EN_PREPARACION`).
     6. Genera ranking Top 10 platos por cantidad vendida.
     7. Agrupa ingresos por categoría del plato.
     8. Muestra la tabla completa de pedidos con código, mesa, mesero, estado (badge), total (C$), fecha.
@@ -212,7 +213,7 @@
 - **Disparador (Trigger):** Navegación del huésped al menú "Restaurante" desde el header del sitio.
 - **Flujo Paso a Paso:**
     1. El usuario navega a `/restaurante` desde el header del sitio público.
-    2. El sistema ejecuta `ObtenerRestauranteLanding::ejecutar()`.
+    2. El sistema ejecuta `ObtenerRestaurante::ejecutar()`.
     3. El Interactor busca el Espacio de tipo `restaurante` con ambientes y mesas.
     4. Consulta platos activos con `web = true`, incluyendo precios, imágenes y categoría.
     5. Organiza el menú por categorías usando `CategoriaPlato` enum.
@@ -221,18 +222,21 @@
 
 ---
 
-## 11. Submódulo / Funcionalidad: Observer de Pedido (Automático)
+## 11. Submódulo / Funcionalidad: Cambio Automático de Estado de Mesa
 
-- **Descripción de la Pantalla / Vista:** Proceso automático que gestiona el estado de las mesas y solicitudes de limpieza al crear o actualizar pedidos.
-- **Disparador (Trigger):** Automático al crear o actualizar un Pedido.
+- **Descripción de la Pantalla / Vista:** Proceso que gestiona el estado de las mesas y solicitudes de limpieza al abrir o cerrar comandos.
+- **Disparador (Trigger):** Automático al abrir o cerrar un Pedido.
 - **Flujo Paso a Paso:**
-    1. Al **crear** un Pedido (`PedidoObserver::created`):
-       a. Cambia el estado de la mesa a `Ocupado` (Enum `EstadoEspacio`).
-       b. Crea una solicitud de limpieza con prioridad `normal` via `RegistrarSolicitudLimpieza`.
-    2. Al **actualizar** un Pedido (`PedidoObserver::updated`):
-       a. Si el estado cambia a `Pagado` o `Cancelado`:
-        - Cambia el estado de la mesa a `Limpieza`.
-        - Crea una solicitud de limpieza con prioridad `urgente`.
+    1. Al **abrir** la comanda (`AbrirPedidoMesa`):
+       a. Valida que la mesa esté `Disponible` o `Reservado`.
+       b. Cambia el estado de la mesa a `Ocupado` (enum `EstadoEspacio`).
+       c. Crea el pedido en estado `ABIERTO`.
+    2. Al **cerrar** el pedido (`CerrarPedidoMesa`):
+       a. Procesa el cobro o el cargo a cuenta.
+       b. Si no quedan pedidos activos, cambia la mesa a `Sucio` (`MotivoTransicionMesa::CierrePedido`).
+       c. Registra una solicitud de limpieza vía `RegistrarSolicitudLimpieza`.
+
+> Nota: la lógica vive en los interactors `AbrirPedidoMesa` y `CerrarPedidoMesa`; no existe un `PedidoObserver`.
 
 ---
 
@@ -259,21 +263,21 @@
 
 #### `pedidos`
 
-| Columna      | Tipo          | Restricciones                      | Descripción                            |
-| ------------ | ------------- | ---------------------------------- | -------------------------------------- |
-| `id`         | bigint        | PK, auto                           | Identificador único                    |
-| `codigo`     | varchar(20)   | UNIQUE                             | Código del pedido                      |
-| `mesa_id`    | bigint        | FK → espacios, CASCADE ON DELETE   | Mesa asignada                          |
-| `mesero_id`  | bigint        | FK → colaboradores, NULL ON DELETE | Mesero asignado                        |
-| `cliente_id` | bigint        | FK → personas, NULL ON DELETE      | Cliente asociado                       |
-| `estado`     | varchar(30)   | DEFAULT 'abierto'                  | Estado del pedido (ver `EstadoPedido`) |
-| `total`      | decimal(10,2) | DEFAULT 0                          | Total del pedido                       |
-| `abierto_en` | timestamp     | NULLABLE                           | Hora de apertura                       |
-| `cerrado_en` | timestamp     | NULLABLE                           | Hora de cierre                         |
-| `notas`      | text          | NULLABLE                           | Observaciones del pedido               |
-| `created_at` | timestamp     |                                    | Fecha de creación                      |
-| `updated_at` | timestamp     |                                    | Fecha de actualización                 |
-| `deleted_at` | timestamp     | NULLABLE                           | Soft deletes                           |
+| Columna      | Tipo              | Restricciones                      | Descripción                            |
+| ------------ | ----------------- | ---------------------------------- | -------------------------------------- |
+| `id`         | bigint            | PK, auto                           | Identificador único                    |
+| `codigo`     | varchar(20)       | UNIQUE                             | Código del pedido                      |
+| `mesa_id`    | bigint            | FK → espacios, CASCADE ON DELETE   | Mesa asignada                          |
+| `mesero_id`  | bigint            | FK → colaboradores, NULL ON DELETE | Mesero asignado                        |
+| `cliente_id` | bigint            | FK → personas, NULL ON DELETE      | Cliente asociado                       |
+| `estado`     | smallint unsigned | DEFAULT 1                          | Estado del pedido (ver `EstadoPedido`) |
+| `total`      | decimal(10,2)     | DEFAULT 0                          | Total del pedido                       |
+| `abierto_en` | timestamp         | NULLABLE                           | Hora de apertura                       |
+| `cerrado_en` | timestamp         | NULLABLE                           | Hora de cierre                         |
+| `notas`      | text              | NULLABLE                           | Observaciones del pedido               |
+| `created_at` | timestamp         |                                    | Fecha de creación                      |
+| `updated_at` | timestamp         |                                    | Fecha de actualización                 |
+| `deleted_at` | timestamp         | NULLABLE                           | Soft deletes                           |
 
 **Índices:** `mesa_id`, `estado`
 
@@ -349,16 +353,17 @@
 
 ### Enums
 
-#### `EstadoPedido` (string backed)
+#### `EstadoPedido` (int backed)
 
-| Case          | Value         | Label          | Color Badge |
-| ------------- | ------------- | -------------- | ----------- |
-| `Abierto`     | `abierto`     | Abierto        | warning     |
-| `Preparacion` | `preparacion` | En Preparación | info        |
-| `Listo`       | `listo`       | Listo          | success     |
-| `Servido`     | `servido`     | Servido        | primary     |
-| `Pagado`      | `pagado`      | Pagado         | gray        |
-| `Cancelado`   | `cancelado`   | Cancelado      | danger      |
+| Case                   | Value | Label                | Color Badge |
+| ---------------------- | ----- | -------------------- | ----------- |
+| `ABIERTO`              | `1`   | Abierto              | warning     |
+| `EN_PREPARACION`       | `2`   | En Preparación       | info        |
+| `LISTO`                | `3`   | Listo                | success     |
+| `SERVIDO`              | `4`   | Servido              | primary     |
+| `PAGADO`               | `5`   | Pagado               | gray        |
+| `CARGADO_A_HABITACION` | `6`   | Cargado a habitación | info        |
+| `CANCELADO`            | `7`   | Cancelado            | danger      |
 
 #### `CategoriaPlato` (string backed)
 
@@ -382,16 +387,22 @@ app/
 │   ├── PedidoItem.php               ← Modelo (tabla pedido_items)
 │   ├── ProcesoCocina.php            ← Modelo (tabla procesos_cocina)
 │   └── ProcesoItem.php              ← Modelo (tabla proceso_items)
-├── Repository/Observers/Restaurante/
-│   └── PedidoObserver.php           ← Observer: mesa + limpieza
 ├── Interactors/Restaurante/
-│   ├── GenerarCodigoPlato.php       ← Genera PLT-XXXX
-│   ├── RegistrarProcesoCocina.php   ← Crea proceso desde receta
-│   ├── ConsumirIngredientesPedido.php ← Consume stock al cocinar
-│   ├── CalcularCostoPlato.php       ← Costo desde Stock → Lote
-│   └── SincronizarGaleriaPlatoImagenes.php ← Sync imágenes
-├── Interactors/Landing/
-│   └── ObtenerRestauranteLanding.php ← Datos para web pública
+│   ├── ObtenerRestaurante.php       ← Datos para web pública
+│   ├── Platos/
+│   │   ├── GenerarCodigoPlato.php   ← Genera PLT-XXXX
+│   │   └── SincronizarGaleriaPlatoImagenes.php ← Sync imágenes
+│   ├── Cocina/
+│   │   ├── RegistrarProcesoCocina.php ← Crea proceso desde receta
+│   │   ├── ProcesarProcesoCocina.php
+│   │   ├── ConsumirIngredientesPedido.php ← Consume stock al cocinar
+│   │   └── TransformarMateriaPrimaCocina.php
+│   └── Pedidos/
+│       ├── AbrirPedidoMesa.php      ← Mesa a Ocupado
+│       ├── CerrarPedidoMesa.php     ← Mesa a Sucio + limpieza
+│       └── BloquearItemsPorFaltaStock.php
+├── BusinessLogic/Restaurante/
+│   └── Platos/CalcularCostoPlato.php ← Costo desde Stock → Lote
 ├── Enums/Restaurante/
 │   ├── EstadoPedido.php             ← Enum estados de pedido
 │   └── CategoriaPlato.php           ← Enum categorías del menú
@@ -513,6 +524,6 @@ app/
     5. Al abrir comanda (`AbrirPedidoMesa`):
         - Valida el estado de la mesa (`Disponible`).
         - Valida que tenga activo físico (`ValidarEspacioOperativoConActivo`).
-        - Crea el pedido en estado `ABIERTO` y actualiza la mesa a `Ocupada`.
+        - Crea el pedido en estado `ABIERTO` y actualiza la mesa a `Ocupado`.
 
 > Para más detalles sobre la jerarquía y asignación de activos físicos, consultar la documentación en [doc/habitaciones/espacios.md](../habitaciones/espacios.md).

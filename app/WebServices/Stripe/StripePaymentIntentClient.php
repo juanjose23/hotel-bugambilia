@@ -74,6 +74,10 @@ final readonly class StripePaymentIntentClient
         ?string $customerId = null,
         ?string $description = null,
     ): array {
+        if (! config('services.stripe.enabled')) {
+            throw new DomainException('Stripe no está habilitado para nuevos pagos.');
+        }
+
         $secret = config('services.stripe.secret');
 
         if (! is_string($secret) || trim($secret) === '') {

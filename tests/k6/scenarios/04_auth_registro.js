@@ -14,7 +14,10 @@ export default function () {
 
     group('04. Autenticación y Registro', () => {
         // 1. Cargar formulario de login
-        let resLogin = http.get(`${BASE_URL}/login`, { headers, tags: { name: 'GET /login' } });
+        let resLogin = http.get(`${BASE_URL}/login`, {
+            headers,
+            tags: { name: 'GET /login' },
+        });
         check(resLogin, {
             'Página de Login carga 200': (r) => r.status === 200,
         });
@@ -22,9 +25,13 @@ export default function () {
         sleep(1);
 
         // 2. Cargar formulario de registro público
-        let resRegistro = http.get(`${BASE_URL}/registro`, { headers, tags: { name: 'GET /registro' } });
+        let resRegistro = http.get(`${BASE_URL}/registro`, {
+            headers,
+            tags: { name: 'GET /registro' },
+        });
         check(resRegistro, {
-            'Página de Registro responde (200/302)': (r) => r.status === 200 || r.status === 302,
+            'Página de Registro responde (200/302)': (r) =>
+                r.status === 200 || r.status === 302,
         });
 
         sleep(1);

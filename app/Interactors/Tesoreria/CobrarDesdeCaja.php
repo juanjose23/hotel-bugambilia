@@ -31,9 +31,6 @@ final readonly class CobrarDesdeCaja
             $huella = hash('sha256', json_encode([$actorId, $cuentaId, $centavos, $factura, $serieId], JSON_THROW_ON_ERROR));
             $actor = $this->cajas->usuario($actorId);
             Gate::forUser($actor)->authorize('Operar:Caja');
-            if ($factura) {
-                Gate::forUser($actor)->authorize('Create:Factura');
-            }
             $cuenta = $this->cuentas->bloquear($cuentaId);
             $previa = $this->cajas->operacionCobro($clave);
             if ($previa !== null) {
@@ -50,7 +47,7 @@ final readonly class CobrarDesdeCaja
             $cuenta = $this->cuentas->refrescar($cuenta);
             $venta = null;
             if ((float) $cuenta->saldo <= 0 && ! $cuenta->tieneEstanciaActiva()) {
-                $venta = $this->cierre->ejecutar($cuenta, $actorId, ['emitir_factura' => $factura, 'factura_serie_id' => $serieId]);
+                $venta = $this->cierre->ejecutar($cuenta, $actorId);
             }
 
             $this->cajas->guardarOperacionCobro(['clave' => $clave, 'cuenta_id' => $cuentaId, 'usuario_id' => $actorId, 'pago_cuenta_id' => $pago->id, 'venta_id' => $venta?->id, 'huella_peticion' => $huella]);

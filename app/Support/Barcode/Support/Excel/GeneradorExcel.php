@@ -93,11 +93,29 @@ final class GeneradorExcel
 
         $writer = new XlsxWriter($opciones);
 
-        $writer->openToBrowser('reporte.xlsx');
-
-        $this->escribirFilas($writer, $coleccion, $columnas, $hoja);
-
-        $writer->close();
+        $directorio = storage_path('app/temp-reportes');
+        if (! is_dir($directorio)) {
+            mkdir($directorio, 0755, true);
+        }
+        $ruta = tempnam($directorio, 'excel-');
+        if ($ruta === false) {
+            throw new \RuntimeException('No se pudo preparar el archivo Excel.');
+        }
+        try {
+            $writer->openToFile($ruta);
+            try {
+                $this->escribirFilas($writer, $coleccion, $columnas, $hoja);
+            } finally {
+                $writer->close();
+            }
+            if (readfile($ruta) === false) {
+                throw new \RuntimeException('No se pudo transmitir el archivo Excel.');
+            }
+        } finally {
+            if (is_file($ruta)) {
+                unlink($ruta);
+            }
+        }
     }
 
     /**

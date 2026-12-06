@@ -33,17 +33,17 @@ Scheduler / Worker / Artisan Command
 
 Los jobs están programados en `routes/console.php` y se gestionan mediante el scheduler de Laravel (`php artisan schedule:run`).
 
-| #   | Job / Comando                           | Frecuencia / Horario                             | Propósito Principal                                                 | Comando Manual CLI                              |
-| --- | --------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------- | ----------------------------------------------- |
-| 1   | `ProcesarNoShowsRestauranteJob`         | Cada 15 min (`everyfifteenminutes`)              | Expira reservas de restaurante con +30 min de atraso y libera mesas | `php artisan restaurante:procesar-noshows`      |
-| 2   | `EnviarRecordatoriosReservasJob`        | Cada 5 min (`everyfiveminutes`)                  | Notifica reservaciones de hotel y restaurante próximas a ingresar   | N/A                                             |
-| 3   | `VerificarCaducidadesJob`               | Diaria 06:00 AM (`jobs.inventario_caducidades`)  | Alerta sobre productos próximos a vencer y marca lotes caducados    | `php artisan inventario:verificar-caducidades`  |
-| 4   | `VerificarMantenimientosPreventivosJob` | Diaria 06:00 AM (`jobs.mtto_preventivo`)         | Genera órdenes de mantenimiento preventivo para activos             | `php artisan mantenimiento:procesar-todos`      |
-| 5   | `NotificarMantenimientosJob`            | Diaria 07:00 AM (`jobs.mtto_notificar_proximos`) | Envía alertas de mantenimientos programados                         | `php artisan mantenimiento:procesar-todos`      |
-| 6   | `SincronizarEstadoActivoJob`            | Diaria 06:40 AM (`jobs.mtto_sincronizar`)        | Restaura estado de activos cuyo mantenimiento finalizó              | `php artisan mantenimiento:procesar-todos`      |
-| 7   | `VerificarGarantiasJob`                 | Diaria 06:15 AM (`jobs.mtto_garantias`)          | Advierte sobre garantías de activos por vencer en < 30 días         | `php artisan mantenimiento:procesar-todos`      |
-| 8   | `limpieza:materializar-ejecuciones`     | Cada Hora (`hourly`)                             | Crea hojas de trabajo de limpieza para el turno correspondiente     | `php artisan limpieza:materializar-ejecuciones` |
-| 9   | `limpieza:enviar-recordatorios`         | Diaria 12:00 PM (`12:00`)                        | Recordatorio de habitaciones pendientes de limpieza                 | `php artisan limpieza:enviar-recordatorios`     |
+| #   | Job / Comando                           | Frecuencia / Horario                                      | Propósito Principal                                                 | Comando Manual CLI                              |
+| --- | --------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------- |
+| 1   | `ProcesarNoShowsRestauranteJob`         | Cada 15 min (`everyfifteenminutes`)                       | Expira reservas de restaurante con +30 min de atraso y libera mesas | `php artisan restaurante:procesar-noshows`      |
+| 2   | `EnviarRecordatoriosReservasJob`        | Cada 5 min (`everyfiveminutes`)                           | Notifica reservaciones de hotel y restaurante próximas a ingresar   | N/A                                             |
+| 3   | `VerificarCaducidadesJob`               | Diaria 06:00 AM (`jobs.inventario_caducidades`)           | Alerta sobre productos próximos a vencer y marca lotes caducados    | `php artisan inventario:verificar-caducidades`  |
+| 4   | `VerificarMantenimientosPreventivosJob` | Diaria 06:00 AM (`jobs.mtto_preventivo`)                  | Genera órdenes de mantenimiento preventivo para activos             | `php artisan mantenimiento:procesar-todos`      |
+| 5   | `NotificarMantenimientosJob`            | Diaria 07:00 AM (`jobs.mtto_notificar_proximos`)          | Envía alertas de mantenimientos programados                         | `php artisan mantenimiento:procesar-todos`      |
+| 6   | `SincronizarEstadoActivoJob`            | Diaria 06:40 AM (`jobs.mtto_sincronizar`)                 | Restaura estado de activos cuyo mantenimiento finalizó              | `php artisan mantenimiento:procesar-todos`      |
+| 7   | `VerificarGarantiasJob`                 | Diaria 06:15 AM (`jobs.mtto_garantias`)                   | Advierte sobre garantías de activos por vencer en < 30 días         | `php artisan mantenimiento:procesar-todos`      |
+| 8   | `limpieza:materializar-ejecuciones`     | Diaria 00:05 (`jobs.limpieza_materializar`, configurable) | Crea hojas de trabajo de limpieza para el turno correspondiente     | `php artisan limpieza:materializar-ejecuciones` |
+| 9   | `limpieza:enviar-recordatorios`         | Diaria 12:00 PM (`12:00`)                                 | Recordatorio de habitaciones pendientes de limpieza                 | `php artisan limpieza:enviar-recordatorios`     |
 
 ---
 
@@ -79,3 +79,7 @@ php artisan inventario:verificar-caducidades
 # Procesar todos los jobs de mantenimiento y garantías de activos
 php artisan mantenimiento:procesar-todos
 ```
+
+## Inventario vigente y excepciones
+
+[Tabla completa de las 12 tareas y su configuración](operacion.md). Incluye limpieza de reservas no confirmadas, aviso de salidas próximas y limpieza de reportes temporales. Los horarios de esta guía son valores predeterminados, no evidencia de ejecución del entorno.

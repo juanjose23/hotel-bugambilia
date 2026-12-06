@@ -1,5 +1,7 @@
 # Documentacion de Flujos de Procesos: Modulo Facturacion
 
+> Actualización operativa 2026-12-02: [Facturación fiscal y pasarelas](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submodulo / Funcionalidad: Configuracion de Series Fiscales
 
 - **Descripcion de la Pantalla / Vista:** Recursos Filament para administrar series, autorizaciones DGI y folios fiscales. Las pantallas principales son `FacturaSerieResource`, `FacturaAutorizacionDgiResource` y `FacturaFolioResource`.
@@ -37,12 +39,13 @@
 - **Disparador (Trigger):** Solicitud del administrador con motivo de anulacion.
 - **Flujo Paso a Paso:**
     1. El usuario solicita anular una factura e indica el motivo.
-    2. `AnularFacturaFiscal` valida que el motivo no este vacio.
+    2. `AnularFacturaFiscal` valida que el motivo tenga al menos diez caracteres después de quitar espacios de los extremos.
     3. El sistema bloquea la factura y sus folios dentro de una transaccion.
     4. Si la factura ya esta anulada, retorna sin duplicar efectos.
     5. Si la factura no esta emitida, detiene la operacion.
     6. Actualiza la factura a estado `Anulada`, guarda motivo, fecha y usuario.
     7. Actualiza sus folios a estado `Anulado`.
+    8. Despacha `FacturaFiscalAnulada`; el listener síncrono emite una nota de crédito única con snapshot y reversión de importes dentro de la misma transacción. Si falla, se revierte también la anulación.
 
 ---
 
@@ -57,7 +60,7 @@
     4. Al confirmarse el pago, `ConfirmarPagoPasarela` bloquea la transaccion.
     5. Registra un `PagoCuenta` aplicado en la cuenta vinculada.
     6. Marca la transaccion como `Capturada`.
-    7. Crea o actualiza `PagoConciliacion` como `Conciliada`, comparando monto esperado contra monto recibido.
+    7. Crea o actualiza `PagoConciliacion` como `Pendiente`: monto esperado igual a la captura, monto recibido inicial cero, diferencia negativa del esperado y sin fecha/usuario de conciliación. La liquidación bancaria se registra posteriormente mediante `GestionarConciliacion::liquidarPasarela`.
 
 ---
 
@@ -69,13 +72,13 @@
     1. El cliente crea una reserva publica.
     2. `ReservaController` normaliza el canal de pago a `stripe` cuando corresponde.
     3. `CrearReserva` deja la reserva en estado `Pendiente` si el cobro sera por pasarela.
-    4. `CrearIntentoPagoStripeReserva` calcula el monto faltante segun `ValidarPoliticaPagoReserva`.
+    4. `CrearIntentoPagoStripe` calcula el monto faltante segun `ValidarPoliticaPagoReserva`.
     5. El sistema crea un PaymentIntent en Stripe mediante `StripePaymentIntentClient`.
     6. Se registra una `PagoTransaccion` pendiente con referencia al PaymentIntent.
     7. El frontend recibe `client_secret`, `publishable_key`, monto, moneda y transaccion.
     8. Cuando Stripe envia `payment_intent.succeeded`, el webhook valida la firma con `VerificarFirmaWebhookStripe`.
-    9. `ConfirmarPagoStripeReserva` vincula la transaccion a la cuenta de la reserva si aun no lo estaba.
-    10. Se confirma el pago, se registra el pago en cuenta, se concilia la transaccion y la reserva queda `Confirmada`.
+    9. `ConfirmarPagoStripe` vincula la transaccion a la cuenta de la reserva si aun no lo estaba.
+    10. Se confirma la captura y se registra el pago en cuenta; la reserva se confirma según su política. La conciliación bancaria permanece `Pendiente` hasta verificar el abono neto y la comisión en tesorería.
     11. Si el pago falla o se cancela, el webhook marca la transaccion como `Fallida`.
 
 ---
@@ -105,19 +108,19 @@ app/
 │   ├── EstadoFolioFactura.php
 │   ├── EstadoTransaccionPago.php
 │   ├── EstadoConciliacionPago.php
-│   ├── TipoFactura.php
-│   └── TipoDocumentoAjuste.php
+│   └── TipoFactura.php
 ├── BusinessLogic/Facturacion/
-│   └── VerificarFirmaWebhookStripe.php
+│   └── Stripe/VerificarFirmaWebhookStripe.php
 ├── Interactors/Facturacion/
 │   ├── EmitirFacturaDesdeVenta.php
 │   ├── ReservarFolioFactura.php
 │   ├── AnularFacturaFiscal.php
-│   ├── CrearIntentoPagoStripeReserva.php
-│   ├── ConfirmarPagoStripeReserva.php
-│   ├── ReembolsarPagoStripeReserva.php
 │   ├── RegistrarTransaccionPasarela.php
-│   └── ConfirmarPagoPasarela.php
+│   ├── ConfirmarPagoPasarela.php
+│   └── Stripe/
+│       ├── CrearIntentoPagoStripe.php
+│       ├── ConfirmarPagoStripe.php
+│       └── ReembolsarPagoStripeReserva.php
 ├── Repository/Models/Facturacion/
 │   ├── Factura.php
 │   ├── FacturaDetalle.php
@@ -135,9 +138,9 @@ app/
 │   ├── PasarelaPagoResource/
 │   ├── PagoTransaccionResource/
 │   └── PagoConciliacionResource/
-├── Http/Controllers/Pagos/
+├── Http/Controllers/WebServices/Stripe/
 │   └── StripeReservaPaymentController.php
-└── Services/Stripe/
+└── WebServices/Stripe/
     └── StripePaymentIntentClient.php
 ```
 
@@ -150,7 +153,6 @@ app/
 | `factura_folios`             | Control de correlativos reservados, emitidos o anulados.        |
 | `facturas`                   | Cabecera fiscal emitida desde una venta.                        |
 | `factura_detalles`           | Lineas fiscales derivadas de los detalles de venta.             |
-| `documentos_ajuste_fiscales` | Documentos de ajuste fiscal asociados a facturas.               |
 | `pasarelas_pago`             | Configuracion administrativa y metadata de proveedores de pago. |
 | `pago_transacciones`         | Intentos, capturas y fallos de pasarela.                        |
 | `pago_conciliaciones`        | Resultado de conciliacion entre pasarela y pago aplicado.       |
@@ -160,7 +162,7 @@ app/
 - Una venta solo puede tener una factura emitida activa.
 - Los folios se reservan dentro de una transaccion y avanzan el `siguiente_numero` de la serie.
 - No se emite factura si no hay serie activa o autorizacion DGI vigente.
-- Una factura emitida solo se anula con motivo.
+- Una factura emitida sólo se anula con motivo de al menos diez caracteres. `AnularFacturaFiscal` anula factura/folios y emite una nota de crédito vinculada mediante evento síncrono. La devolución de dinero se tramita por separado.
 - Las transacciones de pasarela usan `idempotency_key` para evitar duplicados.
 - Una transaccion capturada no se procesa dos veces.
 - El webhook de Stripe debe pasar verificacion de firma antes de confirmar pagos.
@@ -186,3 +188,7 @@ STRIPE_MODE
 - Se conecto el reembolso real de Stripe al cancelar reservas pagadas por pasarela.
 - Se agregaron recursos Filament para consultar facturas, pasarelas, transacciones y conciliaciones.
 - Se conecto el pago de reserva con cuenta, transaccion, conciliacion y estado de reserva.
+
+## Reversión documental y permisos actualizados
+
+[Implementación de prioridades altas](../auditoria/implementacion-prioridades-altas-2026-12-02.md). La nota utiliza numeración interna NC y conserva los importes originales; no consume otro folio de factura. Las descargas administrativas de factura/nota exigen lectura de la factura.

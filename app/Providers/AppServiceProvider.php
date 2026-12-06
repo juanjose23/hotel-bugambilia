@@ -2,10 +2,6 @@
 
 namespace App\Providers;
 
-use App\Events\Shared\ReporteGenerado;
-use App\Events\Shared\ReporteIniciado;
-use App\Listeners\Shared\EnviarNotificacionReporteGenerado;
-use App\Listeners\Shared\EnviarNotificacionReporteIniciado;
 use App\Notifications\Reservas\Contracts\UrlNotificadorInterface as UrlNotificadorReservasInterface;
 use App\Notifications\Reservas\UrlNotificador as UrlNotificadorReservas;
 use App\Repository\Models\Activos\ActivoMantenimiento;
@@ -106,7 +102,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
@@ -344,16 +339,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
 
-        // Notificación de reportes generados en segundo plano (Job).
-        Event::listen(
-            ReporteIniciado::class,
-            EnviarNotificacionReporteIniciado::class,
-        );
-
-        Event::listen(
-            ReporteGenerado::class,
-            EnviarNotificacionReporteGenerado::class,
-        );
+        // Los listeners de reportes usan el descubrimiento automático de Laravel.
 
         View::composer('reports.*', function ($view) {
             $view->with('usuario', auth()->user() ? auth()->user()->name : 'Sistema');

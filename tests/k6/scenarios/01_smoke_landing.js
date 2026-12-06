@@ -14,16 +14,24 @@ export default function () {
 
     group('01. Portal Público - Home y Catálogos', () => {
         // 1. Home
-        let resHome = http.get(`${BASE_URL}/`, { headers, tags: { name: 'GET /' } });
+        let resHome = http.get(`${BASE_URL}/`, {
+            headers,
+            tags: { name: 'GET /' },
+        });
         check(resHome, {
             'Home status es 200': (r) => r.status === 200,
-            'Home contiene hotel o bugambilia': (r) => r.body && (r.body.includes('Bugambilias') || r.body.includes('hotel')),
+            'Home contiene hotel o bugambilia': (r) =>
+                r.body &&
+                (r.body.includes('Bugambilias') || r.body.includes('hotel')),
         });
 
         sleep(1);
 
         // 2. Servicios
-        let resServicios = http.get(`${BASE_URL}/servicios`, { headers, tags: { name: 'GET /servicios' } });
+        let resServicios = http.get(`${BASE_URL}/servicios`, {
+            headers,
+            tags: { name: 'GET /servicios' },
+        });
         check(resServicios, {
             'Servicios status es 200': (r) => r.status === 200,
         });
@@ -31,7 +39,10 @@ export default function () {
         sleep(1);
 
         // 3. Habitaciones
-        let resHabitaciones = http.get(`${BASE_URL}/habitaciones`, { headers, tags: { name: 'GET /habitaciones' } });
+        let resHabitaciones = http.get(`${BASE_URL}/habitaciones`, {
+            headers,
+            tags: { name: 'GET /habitaciones' },
+        });
         check(resHabitaciones, {
             'Habitaciones status es 200': (r) => r.status === 200,
         });
@@ -39,7 +50,10 @@ export default function () {
         sleep(1);
 
         // 4. Restaurante
-        let resRestaurante = http.get(`${BASE_URL}/restaurante`, { headers, tags: { name: 'GET /restaurante' } });
+        let resRestaurante = http.get(`${BASE_URL}/restaurante`, {
+            headers,
+            tags: { name: 'GET /restaurante' },
+        });
         check(resRestaurante, {
             'Restaurante status es 200': (r) => r.status === 200,
         });

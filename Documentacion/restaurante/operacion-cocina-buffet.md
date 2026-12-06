@@ -1,5 +1,7 @@
 # Operación de cocina, bebidas y buffet
 
+> Actualización operativa 2026-12-02: [Cocina, materias primas y buffet](../cocina/operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 Corte: 28 de octubre de 2026. Describe las correcciones y funciones implementadas; su activación en otro entorno requiere las migraciones y configuración correspondientes.
 
 ## 1. Preparación inicial

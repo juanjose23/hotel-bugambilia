@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Cuentas\VentaResource\Schemas;
 
-use App\Enums\Facturacion\TipoFactura;
 use App\Enums\Shared\EstadoGeneral;
 use App\Filament\Shared\Forms\SelectorCliente;
 use App\Repository\Models\Catalogos\Producto;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Servicios\Servicio;
 use App\Repository\Models\Shared\Precio;
@@ -16,7 +14,6 @@ use App\Repository\Queries\Monedas\ObtenerMonedaPredeterminadaQuery;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -151,32 +148,10 @@ final class VentaDirectaForm
                         ]),
                 ]),
 
-            Section::make('Facturación Fiscal DGI (Opcional)')
-                ->icon(Heroicon::DocumentCheck)
-                ->collapsed()
-                ->columns(3)
-                ->schema([
-                    Toggle::make('emitir_factura')
-                        ->label('¿Emitir Factura Fiscal DGI de inmediato?')
-                        ->helperText('Si se marca, el sistema reservará folio y emitirá la factura oficial con la venta.')
-                        ->columnSpanFull()
-                        ->live(),
+            TextInput::make('referencia_talonario')
+                ->label('Referencia del talonario')
+                ->maxLength(100),
 
-                    Select::make('factura_serie_id')
-                        ->label('Serie Fiscal DGI')
-                        ->options(fn (): array => FacturaSerie::query()->where('activa', true)->pluck('codigo', 'id')->all())
-                        ->visible(fn ($get): bool => (bool) $get('emitir_factura'))
-                        ->required(fn ($get): bool => (bool) $get('emitir_factura')),
-
-                    Select::make('tipo_factura')
-                        ->label('Tipo de Factura')
-                        ->options([
-                            TipoFactura::Contado->value => TipoFactura::Contado->getLabel(),
-                            TipoFactura::Credito->value => TipoFactura::Credito->getLabel(),
-                        ])
-                        ->default(TipoFactura::Contado->value)
-                        ->visible(fn ($get): bool => (bool) $get('emitir_factura')),
-                ]),
         ]);
     }
 }

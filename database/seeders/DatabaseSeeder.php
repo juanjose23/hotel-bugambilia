@@ -15,7 +15,6 @@ use Database\Seeders\Colaboradores\ColaboradorSaludSeeder;
 use Database\Seeders\Compras\ComprasSeeder;
 use Database\Seeders\Configuracion\CatalogoSeeder;
 use Database\Seeders\Configuracion\CatalogoTipoSeeder;
-use Database\Seeders\Configuracion\FacturaFiscalSeeder;
 use Database\Seeders\Configuracion\MonedaSeeder;
 use Database\Seeders\Configuracion\PaisSeeder;
 use Database\Seeders\Configuracion\UbicacionSeeder;
@@ -51,7 +50,6 @@ class DatabaseSeeder extends Seeder
         $this->call(PasarelaPagoSeeder::class);
 
         // ─── CONFIGURACIÓN FISCAL DGI (NICARAGUA) Y CAJAS OPERATIVAS ───
-        $this->call(FacturaFiscalSeeder::class);
         $this->call(CajasInicialesSeeder::class);
 
         // ─── 02. GOBERNANZA & PERSONAL (COLABORADORES) ───

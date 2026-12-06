@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Queries\Cuentas;
 
 use App\Enums\Cuentas\EstadoVenta;
-use App\Enums\Facturacion\EstadoFactura;
 use App\Repository\Models\Cuentas\Venta;
-use Illuminate\Database\Eloquent\Builder;
 
 final class ObtenerEstadisticasVentasQuery
 {
@@ -30,8 +28,6 @@ final class ObtenerEstadisticasVentasQuery
      *         todas: int,
      *         emitidas: int,
      *         anuladas: int,
-     *         con_factura: int,
-     *         sin_factura: int,
      *     }
      * }
      */
@@ -108,13 +104,6 @@ final class ObtenerEstadisticasVentasQuery
             'todas' => $totalVentas,
             'emitidas' => Venta::query()->where('estado', EstadoVenta::Emitida)->count(),
             'anuladas' => Venta::query()->where('estado', EstadoVenta::Anulada)->count(),
-            'con_factura' => Venta::query()
-                ->whereHas('facturas', fn (Builder $q) => $q->where('estado', EstadoFactura::Emitida))
-                ->count(),
-            'sin_factura' => Venta::query()
-                ->where('estado', EstadoVenta::Emitida)
-                ->whereDoesntHave('facturas', fn (Builder $q) => $q->where('estado', EstadoFactura::Emitida))
-                ->count(),
         ];
 
         return [

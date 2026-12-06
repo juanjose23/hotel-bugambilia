@@ -20,6 +20,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -123,7 +124,7 @@ trait TieneFormularioPrecios
 
     public function getUniquePrecioVigenteRule(): Closure
     {
-        return fn (Get $get, $component): Closure => function (string $attribute, $value, Closure $fail) use ($get, $component) {
+        return fn (Get $get, Component $component): Closure => function (string $attribute, $value, Closure $fail) use ($get, $component) {
             $estado = $this->enteroFormularioPrecio($get('estado'));
             $esOferta = (bool) $get('es_oferta');
 
@@ -146,7 +147,7 @@ trait TieneFormularioPrecios
             }
 
             $record = $component->getRecord();
-            $excludeId = ($record && $record->exists) ? $record->getKey() : null;
+            $excludeId = ($record instanceof Model && $record->exists) ? $record->getKey() : null;
             $parentKey = $parentRecord->getKey();
 
             $duplicado = $this->verificarPrecioDuplicado->ejecutar(

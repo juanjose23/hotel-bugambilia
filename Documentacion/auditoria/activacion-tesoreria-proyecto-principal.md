@@ -22,13 +22,13 @@ Usa tu cuenta habitual del hotel. Estas direcciones corresponden al proyecto pri
 
 ## Roles preparados
 
-| Perfil | Funciones nuevas |
-|---|---|
+| Perfil                                                                   | Funciones nuevas                                                                                       |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Recepcionista, encargado de recepción, encargado de restaurante y cajero | Apertura y operación de turno, cobros, cierre, entrega de efectivo y solicitudes de fondo o devolución |
-| Supervisor de recepción y supervisor de caja | Revisión de diferencias, devoluciones y entrega de fondos, además de operaciones de caja |
-| Administración, gerencia, contabilidad y tesorería | Administración de fondos y bancos, caja chica, comprobantes, conciliación y control financiero |
-| Responsable de caja chica | Solicitudes de vales de su fondo |
-| Auditor financiero | Consulta y exportación, sin autorización para operar dinero |
+| Supervisor de recepción y supervisor de caja                             | Revisión de diferencias, devoluciones y entrega de fondos, además de operaciones de caja               |
+| Administración, gerencia, contabilidad y tesorería                       | Administración de fondos y bancos, caja chica, comprobantes, conciliación y control financiero         |
+| Responsable de caja chica                                                | Solicitudes de vales de su fondo                                                                       |
+| Auditor financiero                                                       | Consulta y exportación, sin autorización para operar dinero                                            |
 
 Los superadministradores existentes conservan acceso administrativo. No se crearon usuarios ni se cambiaron contraseñas o indicadores de acceso al panel.
 

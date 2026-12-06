@@ -8,7 +8,6 @@ use App\Enums\Facturacion\EstadoTransaccionPago;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Cuentas\Venta;
-use App\Repository\Models\Facturacion\Factura;
 use App\Repository\Models\Facturacion\PagoTransaccion;
 use App\Repository\Models\Facturacion\PasarelaPago;
 use App\Repository\Models\Monedas\Moneda;
@@ -41,7 +40,6 @@ final readonly class RegistrarTransaccionPasarela
         ?Cuenta $cuenta = null,
         ?Reserva $reserva = null,
         ?Venta $venta = null,
-        ?Factura $factura = null,
         ?PagoCuenta $pagoCuenta = null,
         EstadoTransaccionPago $estado = EstadoTransaccionPago::Pendiente,
         ?string $referenciaPasarela = null,
@@ -60,7 +58,6 @@ final readonly class RegistrarTransaccionPasarela
             $cuenta,
             $reserva,
             $venta,
-            $factura,
             $pagoCuenta,
             $estado,
             $referenciaPasarela,
@@ -86,11 +83,8 @@ final readonly class RegistrarTransaccionPasarela
             return $this->pagoTransaccionPersistencia->crear([
                 'pasarela_pago_id' => $pasarela->id,
                 'reserva_id' => $reserva?->id,
-                'cuenta_id' => $cuenta !== null
-                    ? $cuenta->id
-                    : ($venta !== null ? $venta->cuenta_id : ($factura !== null ? $factura->cuenta_id : null)),
-                'venta_id' => $venta !== null ? $venta->id : ($factura !== null ? $factura->venta_id : null),
-                'factura_id' => $factura?->id,
+                'cuenta_id' => $cuenta->id ?? $venta?->cuenta_id,
+                'venta_id' => $venta?->id,
                 'pago_cuenta_id' => $pagoCuenta?->id,
                 'referencia_interna' => 'PAY-'.$ahora->format('YmdHis').'-'.str()->upper(str()->random(6)),
                 'referencia_pasarela' => $referenciaPasarela,

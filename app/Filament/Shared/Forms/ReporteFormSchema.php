@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Shared\Forms;
 
+use App\Interactors\Reportes\Financiero\AutorizarReporteFinanciero;
 use App\Support\Barcode\Support\ReporteConfig;
 use Closure;
 use Filament\Forms\Components\DatePicker;
@@ -36,7 +37,19 @@ final class ReporteFormSchema
         // 1. Selector principal de reporte analítico
         $schema[] = Select::make('reporte')
             ->label($labelReporte)
-            ->options(ReporteConfig::getSelectOptions($modulo))
+            ->options(function () use ($modulo): array {
+                $opciones = ReporteConfig::getSelectOptions($modulo);
+                if ($modulo === 'financiero') {
+                    $autorizar = app(AutorizarReporteFinanciero::class);
+                    foreach (array_keys($opciones) as $reporte) {
+                        if (! $autorizar->puede(ReporteConfig::getCodigo($modulo, $reporte) ?? $reporte)) {
+                            unset($opciones[$reporte]);
+                        }
+                    }
+                }
+
+                return $opciones;
+            })
             ->required()
             ->live()
             ->native(false)
@@ -59,12 +72,14 @@ final class ReporteFormSchema
         // 4. Fechas estándar estandarizadas (inicio y fin)
         if ($incluirFechas) {
             $fechaInicio = DatePicker::make('fecha_inicio')
+                ->format('Y-m-d')
                 ->label('Fecha Inicio')
                 ->default(now()->startOfMonth()->format('Y-m-d'))
                 ->required()
                 ->native(false);
 
             $fechaFin = DatePicker::make('fecha_fin')
+                ->format('Y-m-d')
                 ->label('Fecha Fin')
                 ->default(now()->format('Y-m-d'))
                 ->required()

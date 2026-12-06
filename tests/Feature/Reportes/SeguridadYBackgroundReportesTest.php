@@ -199,8 +199,8 @@ describe('Despacho a segundo plano para reportes pesados / históricos', functio
         expect($notificaciones)->not->toBeEmpty();
 
         $titulos = $notificaciones->pluck('data.title')->all();
-        $tieneListo = collect($titulos)->contains(fn (mixed $t): bool => is_string($t) && str_contains($t, 'Listo'));
+        $tieneListo = collect($titulos)->filter(fn (mixed $t): bool => is_string($t) && str_contains(strtolower($t), 'listo'))->count();
 
-        expect($tieneListo)->toBeTrue();
+        expect($tieneListo)->toBe(1);
     });
 });

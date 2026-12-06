@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Cuentas\VentaResource\Pages;
 
 use App\Enums\Cuentas\EstadoVenta;
-use App\Enums\Facturacion\EstadoFactura;
 use App\Filament\Resources\Cuentas\VentaResource\VentaResource;
 use App\Filament\Resources\Cuentas\VentaResource\Widgets\VentaStatsOverview;
 use App\Repository\Models\Cuentas\Venta;
@@ -45,16 +44,6 @@ final class ListVentas extends ListRecords
                 ->badge(Venta::query()->where('estado', EstadoVenta::Emitida)->count())
                 ->badgeColor('success')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('estado', EstadoVenta::Emitida)),
-
-            'con_factura' => Tab::make('Facturadas DGI')
-                ->badge(Venta::query()->whereHas('facturas', fn (Builder $q): Builder => $q->where('estado', EstadoFactura::Emitida))->count())
-                ->badgeColor('info')
-                ->modifyQueryUsing(fn (Builder $query): Builder => $query->whereHas('facturas', fn (Builder $q): Builder => $q->where('estado', EstadoFactura::Emitida))),
-
-            'sin_factura' => Tab::make('Pendientes DGI')
-                ->badge(Venta::query()->where('estado', EstadoVenta::Emitida)->whereDoesntHave('facturas', fn (Builder $q): Builder => $q->where('estado', EstadoFactura::Emitida))->count())
-                ->badgeColor('warning')
-                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('estado', EstadoVenta::Emitida)->whereDoesntHave('facturas', fn (Builder $q): Builder => $q->where('estado', EstadoFactura::Emitida))),
 
             'anuladas' => Tab::make('Anuladas')
                 ->badge(Venta::query()->where('estado', EstadoVenta::Anulada)->count())

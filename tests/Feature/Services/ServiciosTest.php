@@ -8,7 +8,8 @@ use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Servicios\Servicio;
 use App\Repository\Models\Shared\Precio;
 use App\Repository\Queries\Shared\VerificarPrecioDuplicado;
-use Filament\Forms\Components\Component;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Utilities\Get;
 
 beforeEach(function () {
     $this->moneda = Moneda::create([
@@ -72,12 +73,13 @@ it('valida que no existan precios vigentes duplicados para el mismo servicio y m
     $ruleClosure = $relationManager->getUniquePrecioVigenteRule();
 
     // Mock $get and $component
-    $get = fn (string $field) => match ($field) {
+    $get = mock(Get::class);
+    $get->shouldReceive('__invoke')->andReturnUsing(fn (string $path, bool $isAbsolute = false): mixed => match ($path) {
         'estado' => 1,
         'es_oferta' => false,
         'moneda_id' => $this->moneda->id,
         default => null,
-    };
+    });
 
     $component = mock(Component::class);
     $component->shouldReceive('getRecord')->andReturn(null); // Creating new price
@@ -122,12 +124,13 @@ it('permite guardar al editar el mismo registro de precio activo', function () {
 
     $ruleClosure = $relationManager->getUniquePrecioVigenteRule();
 
-    $get = fn (string $field) => match ($field) {
+    $get = mock(Get::class);
+    $get->shouldReceive('__invoke')->andReturnUsing(fn (string $path, bool $isAbsolute = false): mixed => match ($path) {
         'estado' => 1,
         'es_oferta' => false,
         'moneda_id' => $this->moneda->id,
         default => null,
-    };
+    });
 
     $component = mock(Component::class);
     $component->shouldReceive('getRecord')->andReturn($precio1); // Editing the same price

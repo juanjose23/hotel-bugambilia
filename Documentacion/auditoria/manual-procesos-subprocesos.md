@@ -1,5 +1,7 @@
 # Manual de procesos y subprocesos del sistema Hotel Bugambilias
 
+> Complemento operativo 2026-12-02: [fichas vigentes por módulo](../README.md) y [alcance y brechas actuales](validacion-documental-2026-12-02.md). Este manual conserva su fecha y alcance originales; no debe usarse para declarar validación integral de la versión actual.
+
 Versión 1.0 · Corte documental: 28 de octubre de 2026 · Estado: borrador técnico para revisión y aprobación operativa.
 
 ## 1. Introducción y propósito
@@ -25,13 +27,13 @@ La columna «lógica completa» de la matriz utiliza «No determinada» cuando n
 
 ## 2. Mapa general de procesos
 
-| Macroproceso | Procesos incluidos | Resultado principal |
-| --- | --- | --- |
-| 1. Usuarios y accesos | ACC | Identidad autenticada y permisos aplicables |
-| 2. Operación y atención al cliente | CLI, HAB, RES, RST, SRV, PRO | Recursos ofrecidos, reservas, estancia y servicios atendidos |
-| 3. Gestión financiera y facturación | FIN, FAC | Cuentas, pagos, ventas y documentos conciliables |
-| 4. Recursos y administración interna | CAT, COM, INV, ACT, LIM, COL | Abastecimiento, existencias, bienes, limpieza y personal |
-| 5. Soporte técnico y persistencia | TEC | Evidencia, reportes y procedimientos de continuidad |
+| Macroproceso                         | Procesos incluidos           | Resultado principal                                          |
+| ------------------------------------ | ---------------------------- | ------------------------------------------------------------ |
+| 1. Usuarios y accesos                | ACC                          | Identidad autenticada y permisos aplicables                  |
+| 2. Operación y atención al cliente   | CLI, HAB, RES, RST, SRV, PRO | Recursos ofrecidos, reservas, estancia y servicios atendidos |
+| 3. Gestión financiera y facturación  | FIN, FAC                     | Cuentas, pagos, ventas y documentos conciliables             |
+| 4. Recursos y administración interna | CAT, COM, INV, ACT, LIM, COL | Abastecimiento, existencias, bienes, limpieza y personal     |
+| 5. Soporte técnico y persistencia    | TEC                          | Evidencia, reportes y procedimientos de continuidad          |
 
 Flujo operativo de referencia: catálogo de recursos → disponibilidad → reserva → estancia y consumos → cuenta → cobro → venta → factura. Compras abastece inventario; cocina y limpieza consumen recursos; activos soporta los espacios; accesos, auditoría y soporte son transversales. Algunos servicios y pedidos pueden originarse sin reserva de habitación.
 
@@ -759,57 +761,57 @@ Identificación: `PROC-XXX` identifica el proceso y `SUB-XXX-NN` su subproceso. 
 
 La aprobación integral queda a cargo de los responsables; la matriz no sustituye los resultados de pruebas ni certifica producción.
 
-| ID | Subproceso | ¿Lógica completa? | ¿Validación de errores? | Transacciones / seguridad | Observaciones y pendientes |
-| --- | --- | --- | --- | --- | --- |
-| SUB-ACC-01 | Registro e identidad | No determinada | Parcial / pendiente de prueba | Autenticación / permisos; no toda acción requiere transacción | Probar duplicados, identidad conflictiva y altas simultáneas. |
-| SUB-ACC-02 | Inicio y cierre de sesión | No determinada | Sí, en escenarios probados | Autenticación / permisos; no toda acción requiere transacción | Verificar límite efectivo, expiración, cierre de sesión y éxito de Google en entorno de integración. |
-| SUB-ACC-03 | Roles, permisos y credenciales | No determinada | Parcial / pendiente de prueba | Autenticación / permisos; no toda acción requiere transacción | Validar una matriz de permisos por puesto, accesos directos y separación de funciones. |
-| SUB-CLI-01 | Perfil y acompañantes | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar acceso cruzado a datos de otro cliente y consentimiento de uso. |
-| SUB-CLI-02 | Reservas, pedidos y cuenta del cliente | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Comprobar pertenencia de cada recurso y concordancia con recepción y caja. |
-| SUB-HAB-01 | Alta y actualización de recursos | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Validar claves únicas, referencias y cambios sobre recursos con reservas. |
-| SUB-HAB-02 | Publicación y consulta | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Medir el listado de habitaciones sin paginación con volumen representativo. |
-| SUB-HAB-03 | Mesas y mobiliario operativo | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar que un recurso inoperativo no pueda reservarse ni utilizarse. |
-| SUB-RES-01 | Búsqueda y disponibilidad | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar reservas simultáneas del mismo recurso y límites exactos entre períodos. |
-| SUB-RES-02 | Creación de reserva y complementos | No determinada | Parcial / pendiente de prueba | Transacción observada | Validar atomicidad de adicionales, vencimiento del bloqueo y recuperación tras cobro externo fallido. |
-| SUB-RES-03 | Confirmación y avisos | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Comprobar idempotencia; un correo fallido requiere seguimiento o reintento, no implica que un pago externo pueda revertirse con una transacción SQL. |
-| SUB-RES-04 | Ingreso y cambios de estancia | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar cambio de habitación ocupada, capacidad y diferencias de tarifa. |
-| SUB-RES-05 | Salida, cancelación y no presentación | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar saldos impagos, cancelación repetida y conciliación de reembolsos. |
-| SUB-RST-01 | Menú, recetas y precios | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar vigencias superpuestas, receta incompleta y cambios de costos. |
-| SUB-RST-02 | Toma de pedido y mesas | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar repetición de envío, mesa no operativa y cambios concurrentes. |
-| SUB-RST-03 | Preparación, consumo y servicio | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Validar receta con sustituciones, anulación y reversión de todos los movimientos. |
-| SUB-RST-04 | Pedido público y zonas de entrega | No determinada | Sí, en escenarios probados | Seguridad por verificar; transacción no determinada | Probar recorrido público completo y fallos externos; una lista vacía de zonas activas no debe habilitar tarifas alternativas. |
-| SUB-SRV-01 | Catálogo y tarifas de servicios | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar vigencias de tarifa y acceso a servicios desactivados. |
-| SUB-SRV-02 | Solicitud durante estancia | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar cupos, servicio repetido, autorización y cargo correcto. |
-| SUB-PRO-01 | Definición de promociones y paquetes | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar fechas inválidas, componentes desactivados y composición incompatible. |
-| SUB-PRO-02 | Aplicación de beneficios y políticas | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar acumulación, repetición, límites y reversión ante cancelación. |
-| SUB-FIN-01 | Apertura y cargos de cuenta | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Comprobar monedas, redondeos, descuentos y asociación a estancia. |
-| SUB-FIN-02 | Cobro y cierre de cuenta | No determinada | Sí, en escenarios probados | Transacción observada; bloqueo observado | Extender pruebas a abonos, pagos divididos, reintentos externos y cierres desde todos los canales. |
-| SUB-FIN-03 | Intento y confirmación por Stripe | No determinada | Sí, en escenarios probados | Seguridad por verificar; transacción no determinada | Validar credenciales de prueba, firma inválida, eventos repetidos y eventos fuera de orden en integración externa. |
-| SUB-FIN-04 | Anulación y reembolso | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Comprobar devolución parcial, fallo de proveedor y reintento sin duplicación. |
-| SUB-FAC-01 | Series, autorizaciones y folios | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar vigencias y permisos; los datos configurados no acreditan cumplimiento fiscal legal. |
-| SUB-FAC-02 | Emisión de factura | No determinada | Sí, en escenarios probados | Transacción observada; bloqueo observado | Probar todas las monedas, notas y variantes de documento. |
-| SUB-FAC-03 | Anulación y consulta documental | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Validar autorización, inmutabilidad histórica y tratamiento fiscal aplicable. |
-| SUB-CAT-01 | Tipos y entradas de catálogo | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar duplicados y uso de valores desactivados en operaciones históricas. |
-| SUB-CAT-02 | Monedas y tasas de cambio | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar tasa faltante, cambio de moneda base y conservación de la tasa histórica. |
-| SUB-COM-01 | Solicitud y cotizaciones | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Validar segregación solicitante-aprobador y criterios de comparación. |
-| SUB-COM-02 | Orden y recepción | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar recepción parcial, exceso recibido y atomicidad recepción-stock. |
-| SUB-COM-03 | Devoluciones y seguimiento | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Comprobar cantidades ya consumidas y conciliación con proveedor. |
-| SUB-INV-01 | Productos, variantes y composición | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar compatibilidad de unidades y composición sin ciclos. |
-| SUB-INV-02 | Consumo y movimientos | No determinada | Sí, en escenarios probados | Transacción observada; bloqueo observado | Extender concurrencia a lotes compartidos por varias bodegas y otras rutas de consumo. |
-| SUB-INV-03 | Lotes, caducidad y cuarentena | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar ejecución efectiva del scheduler y exclusión de lotes no disponibles. |
-| SUB-INV-04 | Traslados, conteo y conciliación | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar operaciones simultáneas, repetición de importaciones y autorización de ajustes. |
-| SUB-ACT-01 | Registro e individualización | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar unicidad y relación con la recepción de compra. |
-| SUB-ACT-02 | Asignación y mantenimiento | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar activo en mantenimiento, pérdida de ubicación y doble asignación. |
-| SUB-ACT-03 | Garantía, depreciación y baja | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar método de depreciación con contabilidad y autorización de bajas. |
-| SUB-LIM-01 | Turnos, horarios y asignación | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Probar materialización simultánea y disponibilidad del personal. |
-| SUB-LIM-02 | Ejecución, checklist y reposición | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar autorización del asignado, faltantes y cierre con checklist incompleto. |
-| SUB-LIM-03 | Lavandería y abastecimiento | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Ejecutar el recorrido completo y conciliar consumo físico con sistema. |
-| SUB-COL-01 | Alta y datos del colaborador | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Validar acceso restringido y consistencia persona-usuario-colaborador. |
-| SUB-COL-02 | Historial salarial | No determinada | Parcial / pendiente de prueba | Transacción observada | Probar períodos superpuestos y permisos; esto no acredita un sistema completo de nómina. |
-| SUB-TEC-01 | Reportes y exportaciones | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Validar permisos, token del visor, datos masivos y presentación de cada reporte. |
-| SUB-TEC-02 | Tareas programadas y colas | No determinada | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada | Verificar supervisión, reintentos, alertas y ausencia de duplicación. |
-| SUB-TEC-03 | Auditoría y registros seguros | No determinada | Sí, en escenarios probados | Seguridad por verificar; transacción no determinada | Definir política de logs y verificar cobertura y retención de copias externas. |
-| SUB-TEC-04 | Migraciones, respaldos y recuperación | No determinada | Sí, en escenarios probados | Entorno aislado validado; recuperación no acreditada | No se acreditó respaldo automático ni restauración integral; probar RTO menor de una hora y RPO menor de 24 horas como objetivos, no resultados. |
+| ID         | Subproceso                             | ¿Lógica completa? | ¿Validación de errores?       | Transacciones / seguridad                                     | Observaciones y pendientes                                                                                                                           |
+| ---------- | -------------------------------------- | ----------------- | ----------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SUB-ACC-01 | Registro e identidad                   | No determinada    | Parcial / pendiente de prueba | Autenticación / permisos; no toda acción requiere transacción | Probar duplicados, identidad conflictiva y altas simultáneas.                                                                                        |
+| SUB-ACC-02 | Inicio y cierre de sesión              | No determinada    | Sí, en escenarios probados    | Autenticación / permisos; no toda acción requiere transacción | Verificar límite efectivo, expiración, cierre de sesión y éxito de Google en entorno de integración.                                                 |
+| SUB-ACC-03 | Roles, permisos y credenciales         | No determinada    | Parcial / pendiente de prueba | Autenticación / permisos; no toda acción requiere transacción | Validar una matriz de permisos por puesto, accesos directos y separación de funciones.                                                               |
+| SUB-CLI-01 | Perfil y acompañantes                  | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar acceso cruzado a datos de otro cliente y consentimiento de uso.                                                                               |
+| SUB-CLI-02 | Reservas, pedidos y cuenta del cliente | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Comprobar pertenencia de cada recurso y concordancia con recepción y caja.                                                                           |
+| SUB-HAB-01 | Alta y actualización de recursos       | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Validar claves únicas, referencias y cambios sobre recursos con reservas.                                                                            |
+| SUB-HAB-02 | Publicación y consulta                 | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Medir el listado de habitaciones sin paginación con volumen representativo.                                                                          |
+| SUB-HAB-03 | Mesas y mobiliario operativo           | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar que un recurso inoperativo no pueda reservarse ni utilizarse.                                                                                 |
+| SUB-RES-01 | Búsqueda y disponibilidad              | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar reservas simultáneas del mismo recurso y límites exactos entre períodos.                                                                      |
+| SUB-RES-02 | Creación de reserva y complementos     | No determinada    | Parcial / pendiente de prueba | Transacción observada                                         | Validar atomicidad de adicionales, vencimiento del bloqueo y recuperación tras cobro externo fallido.                                                |
+| SUB-RES-03 | Confirmación y avisos                  | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Comprobar idempotencia; un correo fallido requiere seguimiento o reintento, no implica que un pago externo pueda revertirse con una transacción SQL. |
+| SUB-RES-04 | Ingreso y cambios de estancia          | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar cambio de habitación ocupada, capacidad y diferencias de tarifa.                                                                              |
+| SUB-RES-05 | Salida, cancelación y no presentación  | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar saldos impagos, cancelación repetida y conciliación de reembolsos.                                                                            |
+| SUB-RST-01 | Menú, recetas y precios                | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar vigencias superpuestas, receta incompleta y cambios de costos.                                                                                |
+| SUB-RST-02 | Toma de pedido y mesas                 | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar repetición de envío, mesa no operativa y cambios concurrentes.                                                                                |
+| SUB-RST-03 | Preparación, consumo y servicio        | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Validar receta con sustituciones, anulación y reversión de todos los movimientos.                                                                    |
+| SUB-RST-04 | Pedido público y zonas de entrega      | No determinada    | Sí, en escenarios probados    | Seguridad por verificar; transacción no determinada           | Probar recorrido público completo y fallos externos; una lista vacía de zonas activas no debe habilitar tarifas alternativas.                        |
+| SUB-SRV-01 | Catálogo y tarifas de servicios        | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar vigencias de tarifa y acceso a servicios desactivados.                                                                                        |
+| SUB-SRV-02 | Solicitud durante estancia             | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar cupos, servicio repetido, autorización y cargo correcto.                                                                                      |
+| SUB-PRO-01 | Definición de promociones y paquetes   | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar fechas inválidas, componentes desactivados y composición incompatible.                                                                        |
+| SUB-PRO-02 | Aplicación de beneficios y políticas   | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar acumulación, repetición, límites y reversión ante cancelación.                                                                             |
+| SUB-FIN-01 | Apertura y cargos de cuenta            | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Comprobar monedas, redondeos, descuentos y asociación a estancia.                                                                                    |
+| SUB-FIN-02 | Cobro y cierre de cuenta               | No determinada    | Sí, en escenarios probados    | Transacción observada; bloqueo observado                      | Extender pruebas a abonos, pagos divididos, reintentos externos y cierres desde todos los canales.                                                   |
+| SUB-FIN-03 | Intento y confirmación por Stripe      | No determinada    | Sí, en escenarios probados    | Seguridad por verificar; transacción no determinada           | Validar credenciales de prueba, firma inválida, eventos repetidos y eventos fuera de orden en integración externa.                                   |
+| SUB-FIN-04 | Anulación y reembolso                  | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Comprobar devolución parcial, fallo de proveedor y reintento sin duplicación.                                                                        |
+| SUB-FAC-01 | Series, autorizaciones y folios        | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar vigencias y permisos; los datos configurados no acreditan cumplimiento fiscal legal.                                                       |
+| SUB-FAC-02 | Emisión de factura                     | No determinada    | Sí, en escenarios probados    | Transacción observada; bloqueo observado                      | Probar todas las monedas, notas y variantes de documento.                                                                                            |
+| SUB-FAC-03 | Anulación y consulta documental        | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Validar autorización, inmutabilidad histórica y tratamiento fiscal aplicable.                                                                        |
+| SUB-CAT-01 | Tipos y entradas de catálogo           | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar duplicados y uso de valores desactivados en operaciones históricas.                                                                        |
+| SUB-CAT-02 | Monedas y tasas de cambio              | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar tasa faltante, cambio de moneda base y conservación de la tasa histórica.                                                                     |
+| SUB-COM-01 | Solicitud y cotizaciones               | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Validar segregación solicitante-aprobador y criterios de comparación.                                                                                |
+| SUB-COM-02 | Orden y recepción                      | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar recepción parcial, exceso recibido y atomicidad recepción-stock.                                                                              |
+| SUB-COM-03 | Devoluciones y seguimiento             | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Comprobar cantidades ya consumidas y conciliación con proveedor.                                                                                     |
+| SUB-INV-01 | Productos, variantes y composición     | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar compatibilidad de unidades y composición sin ciclos.                                                                                       |
+| SUB-INV-02 | Consumo y movimientos                  | No determinada    | Sí, en escenarios probados    | Transacción observada; bloqueo observado                      | Extender concurrencia a lotes compartidos por varias bodegas y otras rutas de consumo.                                                               |
+| SUB-INV-03 | Lotes, caducidad y cuarentena          | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar ejecución efectiva del scheduler y exclusión de lotes no disponibles.                                                                      |
+| SUB-INV-04 | Traslados, conteo y conciliación       | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar operaciones simultáneas, repetición de importaciones y autorización de ajustes.                                                               |
+| SUB-ACT-01 | Registro e individualización           | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar unicidad y relación con la recepción de compra.                                                                                            |
+| SUB-ACT-02 | Asignación y mantenimiento             | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar activo en mantenimiento, pérdida de ubicación y doble asignación.                                                                             |
+| SUB-ACT-03 | Garantía, depreciación y baja          | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar método de depreciación con contabilidad y autorización de bajas.                                                                           |
+| SUB-LIM-01 | Turnos, horarios y asignación          | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Probar materialización simultánea y disponibilidad del personal.                                                                                     |
+| SUB-LIM-02 | Ejecución, checklist y reposición      | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar autorización del asignado, faltantes y cierre con checklist incompleto.                                                                    |
+| SUB-LIM-03 | Lavandería y abastecimiento            | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Ejecutar el recorrido completo y conciliar consumo físico con sistema.                                                                               |
+| SUB-COL-01 | Alta y datos del colaborador           | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Validar acceso restringido y consistencia persona-usuario-colaborador.                                                                               |
+| SUB-COL-02 | Historial salarial                     | No determinada    | Parcial / pendiente de prueba | Transacción observada                                         | Probar períodos superpuestos y permisos; esto no acredita un sistema completo de nómina.                                                             |
+| SUB-TEC-01 | Reportes y exportaciones               | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Validar permisos, token del visor, datos masivos y presentación de cada reporte.                                                                     |
+| SUB-TEC-02 | Tareas programadas y colas             | No determinada    | Parcial / pendiente de prueba | Seguridad por verificar; transacción no determinada           | Verificar supervisión, reintentos, alertas y ausencia de duplicación.                                                                                |
+| SUB-TEC-03 | Auditoría y registros seguros          | No determinada    | Sí, en escenarios probados    | Seguridad por verificar; transacción no determinada           | Definir política de logs y verificar cobertura y retención de copias externas.                                                                       |
+| SUB-TEC-04 | Migraciones, respaldos y recuperación  | No determinada    | Sí, en escenarios probados    | Entorno aislado validado; recuperación no acreditada          | No se acreditó respaldo automático ni restauración integral; probar RTO menor de una hora y RPO menor de 24 horas como objetivos, no resultados.     |
 
 ## 5. Controles transversales y tratamiento de fallos
 
@@ -831,16 +833,16 @@ Para cerrar cada subproceso, su responsable debe registrar: código SUB, caso ej
 
 ## 7. Plan de cierre documental y operativo
 
-| Prioridad | Actividad | Responsable funcional | Evidencia de cierre |
-| --- | --- | --- | --- |
-| Alta | Aprobar permisos por puesto y probar acceso a datos de terceros | Administración / seguridad | Matriz de permisos y resultados negativos de autorización |
-| Alta | Completar integración Stripe y reembolsos con entorno de prueba externo | Desarrollo / caja | Eventos firmados, repetidos, fallidos y conciliación comprobada |
-| Alta | Probar recuperación integral desde respaldo aislado | Soporte técnico | Restauración verificada y tiempos medidos frente a RNF-11 |
-| Alta | Validar disponibilidad simultánea y liberación de reservas | Recepción / desarrollo | Prueba de mismo recurso y período sin sobreventa |
-| Media | Ampliar concurrencia a lotes compartidos, abonos y otros canales | Almacén / caja / desarrollo | Consistencia de stock y saldo en esos escenarios |
-| Media | Ejecutar recorridos completos de compras, activos, limpieza y personal | Responsables de módulo | Actas por código de subproceso |
-| Media | Medir reportes, listados y rendimiento con volumen realista | Soporte / desarrollo | Medidas reproducibles y acciones de optimización justificadas |
-| Media | Formalizar retención y depuración de logs y copias externas | Administración técnica | Política aprobada y evidencia de aplicación |
+| Prioridad | Actividad                                                               | Responsable funcional       | Evidencia de cierre                                             |
+| --------- | ----------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------- |
+| Alta      | Aprobar permisos por puesto y probar acceso a datos de terceros         | Administración / seguridad  | Matriz de permisos y resultados negativos de autorización       |
+| Alta      | Completar integración Stripe y reembolsos con entorno de prueba externo | Desarrollo / caja           | Eventos firmados, repetidos, fallidos y conciliación comprobada |
+| Alta      | Probar recuperación integral desde respaldo aislado                     | Soporte técnico             | Restauración verificada y tiempos medidos frente a RNF-11       |
+| Alta      | Validar disponibilidad simultánea y liberación de reservas              | Recepción / desarrollo      | Prueba de mismo recurso y período sin sobreventa                |
+| Media     | Ampliar concurrencia a lotes compartidos, abonos y otros canales        | Almacén / caja / desarrollo | Consistencia de stock y saldo en esos escenarios                |
+| Media     | Ejecutar recorridos completos de compras, activos, limpieza y personal  | Responsables de módulo      | Actas por código de subproceso                                  |
+| Media     | Medir reportes, listados y rendimiento con volumen realista             | Soporte / desarrollo        | Medidas reproducibles y acciones de optimización justificadas   |
+| Media     | Formalizar retención y depuración de logs y copias externas             | Administración técnica      | Política aprobada y evidencia de aplicación                     |
 
 ## 8. Control y actualización del manual
 
@@ -848,9 +850,9 @@ Responsable de custodia propuesto: administración del sistema. Revisores: recep
 
 Actualizar este manual al modificar un caso de uso, permisos, estados, relaciones de datos, integración externa o procedimiento de recuperación. Conservar versión, fecha, responsable y motivo del cambio. El respaldo diario con retención mínima de 30 días señalado en RNF-11 corresponde a respaldos; no debe interpretarse automáticamente como política de retención de logs.
 
-| Versión | Fecha | Cambio | Aprobación |
-| --- | --- | --- | --- |
-| 1.0 | 2026-10-28 | Inventario inicial de procesos y matriz con evidencia disponible | Pendiente de responsables operativos |
+| Versión | Fecha      | Cambio                                                           | Aprobación                           |
+| ------- | ---------- | ---------------------------------------------------------------- | ------------------------------------ |
+| 1.0     | 2026-10-28 | Inventario inicial de procesos y matriz con evidencia disponible | Pendiente de responsables operativos |
 
 > Actualización de evidencia: consultar la [revisión específica de cocina](revision-submodulo-cocina.md). Se reprodujeron inconsistencias en consumo, transformaciones, lotes y cargos; los estados del manual general no sustituyen ese diagnóstico.
 

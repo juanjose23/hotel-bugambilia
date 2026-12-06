@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace App\Filament\Shared\Concerns;
 
-use App\BusinessLogic\Shared\Reportes\DecidirModoReporte;
-use App\BusinessLogic\Shared\Reportes\ReporteDispatcher;
+use App\Enums\Reportes\FormatoReporte;
 use App\Filament\Shared\Forms\ReporteFormSchema;
-use App\Jobs\GenerarReporteJob;
+use App\Interactors\Reportes\Financiero\AutorizarReporteFinanciero;
+use App\Interactors\Reportes\GenerarArchivoReporte;
+use App\Interactors\Reportes\SolicitarGeneracionReporte;
 use App\Repository\Models\User;
 use App\Support\Barcode\Support\ReporteConfig;
-use Barryvdh\DomPDF\PDF;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
-use Filament\Notifications\DatabaseNotification;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 trait ManejaPaginaReporte
 {
@@ -28,6 +26,8 @@ trait ManejaPaginaReporte
     public string $pageSize = 'letter';
 
     public string $orientation = 'portrait';
+
+    public ?string $reporteEnProcesoUrl = null;
 
     public ?string $reporteListoUrl = null;
 
@@ -170,111 +170,44 @@ trait ManejaPaginaReporte
      *
      * @param  array<string, mixed>  $params
      */
-    public function procesarDescargaReporte(string $modulo, string $reporte, array $params): ?string
+    public function procesarDescargaReporte(string $modulo, string $reporte, array $params, FormatoReporte $formato = FormatoReporte::Pdf): ?string
     {
         $codigo = ReporteConfig::getCodigo($modulo, $reporte) ?? $reporte;
-
+        if (app(AutorizarReporteFinanciero::class)->esFinanciero($codigo)) {
+            app(AutorizarReporteFinanciero::class)->ejecutar($codigo);
+        }
+        $this->reporteListoUrl = null;
+        $this->reporteListoNombre = null;
+        $this->reporteEnProcesoUrl = null;
         try {
             $params['pageSize'] = $this->pageSize;
             $params['orientation'] = $this->orientation;
-            $titulo = ReporteConfig::getReportes()[$modulo][$reporte]['titulo'] ?? $codigo;
-
-            // Decidir si debe ir a segundo plano por rango extenso o petición explícita
-            $decisor = app(DecidirModoReporte::class);
-            if (! isset($params['directo']) && ! isset($params['forzar_directo']) && $decisor->debeIrABackground($params)) {
-                $usuarioId = (int) (auth()->id() ?? 0);
-                GenerarReporteJob::dispatch($codigo, $params, $usuarioId);
-
-                $dias = $decisor->diasDeRango($params);
-                $diasMsg = $dias !== null ? " ({$dias} días de consulta)" : '';
-
-                Notification::make("reporte-bg-init-{$codigo}")
-                    ->title('⏳ Generando reporte en segundo plano')
-                    ->body("El {$codigo} ({$titulo}) comprende un rango extenso{$diasMsg}. Se está generando en segundo plano y recibirás una notificación en el panel cuando el PDF esté listo.")
-                    ->info()
-                    ->duration(10000)
-                    ->send();
-
-                $this->dispatch('close-pending-tab');
-
-                return null;
+            $solicitud = app(SolicitarGeneracionReporte::class)->ejecutar($codigo, $params, $formato);
+            $pendiente = $solicitud->token !== null;
+            $token = $solicitud->token ?? app(GenerarArchivoReporte::class)->ejecutar($solicitud->codigo, $solicitud->parametros, (int) auth()->id(), $formato);
+            $url = route('admin.reportes.visor', ['token' => $token]);
+            if ($pendiente) {
+                $this->reporteEnProcesoUrl = $url;
+            } else {
+                $this->reporteListoUrl = $url;
+                $this->reporteListoNombre = $codigo;
             }
-
-            $params['directo'] = 1;
-
-            // 1. Generar el archivo PDF directamente con el Dispatcher de dominio
-            $token = (string) Str::uuid();
-            $tempDir = storage_path('app/temp-reportes');
-            if (! is_dir($tempDir)) {
-                mkdir($tempDir, 0755, true);
-            }
-
-            $dispatcher = app(ReporteDispatcher::class);
-            $pdfResult = $dispatcher->generar($codigo, $params);
-            $pdfContent = $pdfResult instanceof PDF ? $pdfResult->output() : $pdfResult->getContent();
-
-            if (empty($pdfContent)) {
-                throw new \RuntimeException('El reporte no produjo contenido PDF.');
-            }
-
-            $safeFilename = "{$codigo}-".Str::slug($titulo).'.pdf';
-            file_put_contents("{$tempDir}/{$token}.pdf", $pdfContent);
-
-            $ttlConfig = config('reportes.token_ttl_minutos');
-            $ttlMinutos = is_int($ttlConfig) ? $ttlConfig : 30;
-            $expiresAt = now()->addMinutes($ttlMinutos);
-
-            cache()->put("reporte_meta_{$token}", [
-                'filename' => $safeFilename,
-                'titulo' => $titulo,
-                'codigo' => $codigo,
-                'user_id' => auth()->id(),
-                'created_at' => now()->timestamp,
-                'expires_at' => $expiresAt->timestamp,
-            ], $expiresAt);
-
-            $visorUrl = route('admin.reportes.visor', ['token' => $token]);
-            $this->reporteListoUrl = $visorUrl;
-            $this->reporteListoNombre = "{$codigo} — {$titulo}";
-
-            $notif = Notification::make("reporte-{$codigo}")
-                ->title('📄 Reporte listo para visualizar')
-                ->body("El {$codigo} ({$titulo}) se ha generado exitosamente.")
-                ->success()
-                ->duration(10000)
-                ->actions([
-                    Action::make('abrir')
-                        ->label('Abrir Documento PDF')
-                        ->icon('heroicon-o-arrow-top-right-on-square')
-                        ->button()
-                        ->color('primary')
-                        ->url($visorUrl, shouldOpenInNewTab: true),
-                ]);
-
+            $notif = Notification::make()->title($pendiente ? 'Generando reporte en segundo plano' : 'Reporte listo')
+                ->body($pendiente ? 'Puedes continuar trabajando. Recibirás una notificación al terminar.' : 'El archivo ya está disponible.')
+                ->actions([Action::make('abrir')->label($pendiente ? 'Ver progreso' : 'Abrir reporte')->url($url, shouldOpenInNewTab: true)]);
+            $pendiente ? $notif->info() : $notif->success();
             $notif->send();
-
-            /** @var User|null $usuario */
             $usuario = auth()->user();
-            if ($usuario instanceof User) {
-                $usuario->notifications()
-                    ->where('data->body', 'like', "%{$codigo}%")
-                    ->delete();
-
-                $usuario->notifyNow(new DatabaseNotification($notif->getDatabaseMessage()));
+            if (! $pendiente && $usuario instanceof User) {
+                $notif->sendToDatabase($usuario);
             }
+            $this->dispatch('open-new-tab', url: $url);
 
-            $this->dispatch('open-new-tab', url: $visorUrl);
-
-            return $visorUrl;
+            return $pendiente ? null : $url;
         } catch (\Throwable $e) {
-            Log::error('Error en procesarDescargaReporte: '.$e->getMessage(), ['exception' => $e]);
+            Log::error('Error al solicitar reporte', ['exception' => $e]);
             $this->dispatch('close-pending-tab');
-
-            Notification::make()
-                ->title('Error al generar reporte')
-                ->body($e->getMessage())
-                ->danger()
-                ->send();
+            Notification::make()->title('No se pudo solicitar el reporte')->body('Revisa los filtros y vuelve a intentarlo.')->danger()->send();
 
             return null;
         }
@@ -316,7 +249,7 @@ trait ManejaPaginaReporte
             return null;
         }
 
-        $params = array_filter([
+        $params = array_filter($data + [
             'fecha_inicio' => $data['fecha_inicio'] ?? $data['fecha_desde'] ?? null,
             'fecha_fin' => $data['fecha_fin'] ?? $data['fecha_hasta'] ?? null,
             'fecha_desde' => $data['fecha_desde'] ?? $data['fecha_inicio'] ?? null,
@@ -370,7 +303,7 @@ trait ManejaPaginaReporte
             return null;
         }
 
-        $params = array_filter([
+        $params = array_filter($data + [
             'fecha_inicio' => $data['fecha_inicio'] ?? $data['fecha_desde'] ?? null,
             'fecha_fin' => $data['fecha_fin'] ?? $data['fecha_hasta'] ?? null,
             'fecha_desde' => $data['fecha_desde'] ?? $data['fecha_inicio'] ?? null,
@@ -379,45 +312,6 @@ trait ManejaPaginaReporte
             'tipo' => $data['tipo'] ?? null,
         ], fn ($val) => $val !== null && $val !== '');
 
-        try {
-            $url = ReporteConfig::getUrl($this->getModuloReportes(), $reporte, $params, 'excel');
-            $codigo = ReporteConfig::getCodigo($this->getModuloReportes(), $reporte) ?? $reporte;
-
-            $notif = Notification::make()
-                ->title('Archivo Excel generado')
-                ->body("El reporte {$codigo} se ha exportado exitosamente.")
-                ->success()
-                ->duration(10000)
-                ->actions([
-                    Action::make('descargar')
-                        ->label('Descargar Hoja de Cálculo')
-                        ->icon('heroicon-o-arrow-down-tray')
-                        ->button()
-                        ->color('success')
-                        ->url($url, shouldOpenInNewTab: true),
-                ]);
-
-            $notif->send();
-
-            /** @var User|null $usuario */
-            $usuario = auth()->user();
-            if ($usuario instanceof User) {
-                $notif->sendToDatabase($usuario);
-            }
-
-            $this->dispatch('open-new-tab', url: $url);
-
-            return $url;
-        } catch (\Throwable $e) {
-            $this->dispatch('close-pending-tab');
-
-            Notification::make()
-                ->title('Error al exportar Excel')
-                ->body($e->getMessage())
-                ->danger()
-                ->send();
-
-            return null;
-        }
+        return $this->procesarDescargaReporte($this->getModuloReportes(), $reporte, $params, FormatoReporte::Excel);
     }
 }

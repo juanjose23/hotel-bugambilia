@@ -1,5 +1,7 @@
 # Documentación de Flujos de Procesos: Módulo Clientes / Usuarios
 
+> Actualización operativa 2026-12-02: [Clientes y portal](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submódulo / Funcionalidad: Registro Público de Cliente
 
 - **Descripción de la Pantalla / Vista:** Página `/registro` con formulario público. Toggle para seleccionar tipo: Persona Natural o Empresa (Persona Jurídica). Campos dinámicos según el tipo. Identificación opcional (cédula, pasaporte, NIT, RUC).
@@ -11,7 +13,7 @@
         - **Jurídica**: Razón Social, Tipo ID (NIT/RUC), Número ID, Email, Teléfono, Contraseña.
     3. El usuario completa los campos y acepta los términos.
     4. El sistema envía el formulario a `POST /registro`.
-    5. El `AutenticacionController::registrar()` valida condicionalmente según `tipo_persona`.
+    5. El `AuthController::registrar()` valida condicionalmente según `tipo_persona`.
     6. El `RegistrarCliente` interactor orquesta:
         - `ResolverIdentidadPersona`: busca coincidencias por identificación (normalizada: quita guiones, puntos).
         - Si encuentra → `CompararDatosPersona` (levenshtein ≤ 2) clasifica como vincular, actualizar o conflicto.
@@ -82,11 +84,12 @@ app/
 │   ├── ResolverIdentidadPersona.php         ← Búsqueda normalizada por ID
 │   └── CompararDatosPersona.php             ← Comparación con Levenshtein
 ├── Interactors/Usuarios/
-│   ├── RegistrarCliente.php                 ← Orquestador principal
-│   ├── RegistrarClienteNuevo.php            ← Crea Persona + Cliente + User
-│   └── VincularPersonaExistenteAUser.php    ← Vincula User a Persona existente
-├── Http/Controllers/
-│   └── AutenticacionController.php          ← Login, Registro, Cambio contraseña
+│   ├── Clientes/RegistrarCliente.php            ← Orquestador principal
+│   ├── Clientes/RegistrarClienteNuevo.php       ← Crea Persona + Cliente + User
+│   ├── Identidad/VincularPersonaExistenteAUser.php ← Vincula User a Persona existente
+│   └── Identidad/ResolverConflictoIdentidad.php
+├── Http/Controllers/Auth/
+│   └── AuthController.php                   ← Login, Registro, Cambio contraseña
 ├── Http/Middleware/
 │   ├── RequerirAdmin.php                    ← Bloquea no-admin de /admin
 │   └── RequerirCambioContrasena.php         ← Fuerza cambio de contraseña temporal

@@ -14,7 +14,6 @@ return new class extends Migration
         'pedidos',
         'cuentas',
         'ventas',
-        'facturas',
     ];
 
     public function up(): void

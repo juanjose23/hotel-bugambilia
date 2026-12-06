@@ -20,7 +20,6 @@ final readonly class ObtenerRestaurante
      *     ambientes: array<int, array<string, mixed>>,
      *     mesas: array<int, array<string, mixed>>,
      *     menu: array<int, array<string, mixed>>,
-     *     departamentos_delivery: list<array{codigo: string, nombre: string, activo: bool, costo_envio: float, municipios: list<string>}>
      * }
      */
     public function execute(): array
@@ -34,7 +33,6 @@ final readonly class ObtenerRestaurante
      *     ambientes: array<int, array<string, mixed>>,
      *     mesas: array<int, array<string, mixed>>,
      *     menu: array<int, array<string, mixed>>,
-     *     departamentos_delivery: list<array{codigo: string, nombre: string, activo: bool, costo_envio: float, municipios: list<string>}>
      * }
      */
     public function ejecutar(): array

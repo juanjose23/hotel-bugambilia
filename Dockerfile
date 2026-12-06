@@ -40,8 +40,8 @@ RUN cp .env.example .env \
 FROM oven/bun:1-debian AS frontend
 WORKDIR /build
 ENV HUSKY=0
-COPY package.json package-lock.json ./
-RUN bun install --frozen-lockfile --ignore-scripts || bun install --ignore-scripts
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --ignore-scripts
 COPY resources ./resources
 COPY app ./app
 COPY public ./public

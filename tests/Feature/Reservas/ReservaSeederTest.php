@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Enums\Cuentas\EstadoCuenta;
 use App\Enums\Estancias\EstadoEstancia;
-use App\Enums\Facturacion\EstadoFactura;
 use App\Enums\Reservas\EstadoReserva;
 use App\Enums\Reservas\TipoReserva;
 use App\Repository\Models\Clientes\Cliente;
@@ -13,12 +12,11 @@ use App\Repository\Models\Cuentas\CuentaDetalle;
 use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Models\Estancias\Estancia;
-use App\Repository\Models\Facturacion\Factura;
 use App\Repository\Models\Personas\Persona;
 use App\Repository\Models\Reservas\Reserva;
 use Database\Seeders\DatabaseSeeder;
 
-test('reserva seeder siembra ciclo de vida completo con mas de 220 reservas multidominio, clientes corporativos, borradores de facturacion y DGI', function (): void {
+test('reserva seeder siembra ciclo de vida completo con mas de 220 reservas multidominio, clientes corporativos y ventas', function (): void {
     $this->seed(DatabaseSeeder::class);
 
     // 1. Verificar total de reservas sembradas (al menos 220)
@@ -63,15 +61,9 @@ test('reserva seeder siembra ciclo de vida completo con mas de 220 reservas mult
 
     // 6. Verificar Ventas, Cobros y Facturación Fiscal DGI en todos sus estados
     $ventas = Venta::query()->get();
-    $facturasEmitidas = Factura::query()->with(['autorizacionDgi', 'detalles'])->where('estado', EstadoFactura::Emitida)->get();
-    $facturasBorrador = Factura::query()->where('estado', EstadoFactura::Borrador)->get();
-    $facturasAnuladas = Factura::query()->where('estado', EstadoFactura::Anulada)->get();
     $pagos = PagoCuenta::query()->get();
 
     expect($ventas->count())->toBeGreaterThanOrEqual(150)
-        ->and($facturasEmitidas->count())->toBeGreaterThanOrEqual(140)
-        ->and($facturasBorrador->count())->toBeGreaterThanOrEqual(5)
-        ->and($facturasAnuladas->count())->toBeGreaterThanOrEqual(5)
         ->and($pagos->count())->toBeGreaterThanOrEqual(200);
 
     // 7. Verificar cargos a la habitación (room charges de restaurante en folios)
@@ -85,12 +77,4 @@ test('reserva seeder siembra ciclo de vida completo con mas de 220 reservas mult
     expect($empresasB2B)->toBeGreaterThanOrEqual(10)
         ->and($turistas)->toBeGreaterThanOrEqual(3);
 
-    // 9. Verificar estructura de una factura DGI emitida
-    $facturaEjemplo = $facturasEmitidas->first();
-    expect($facturaEjemplo)->not->toBeNull()
-        ->and($facturaEjemplo?->numero)->not->toBeEmpty()
-        ->and($facturaEjemplo?->autorizacionDgi?->numero_autorizacion)->not->toBeEmpty()
-        ->and((float) $facturaEjemplo?->total)->toBeGreaterThan(0)
-        ->and((float) $facturaEjemplo?->iva_total)->toBeGreaterThan(0)
-        ->and($facturaEjemplo?->detalles->count())->toBeGreaterThanOrEqual(1);
 });

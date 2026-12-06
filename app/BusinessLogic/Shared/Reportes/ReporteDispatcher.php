@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\BusinessLogic\Shared\Reportes;
 
 use App\Actions\Limpieza\Reportes\GenerarReporteOperacionHoteleraAction;
+use App\Enums\Reportes\FormatoReporte;
 use App\Interactors\Activos\Reportes\GenerarReporteActivo;
 use App\Interactors\Catalogos\Productos\GenerarReporteProductos;
 use App\Interactors\Compras\Reportes\GenerarReporteCompra;
@@ -34,10 +35,8 @@ final class ReporteDispatcher
 
     private const FINANCIERO_MAP = [
         'HTB-FIN-001' => 'cuentasCobrarPdf',
-        'HTB-FIN-002' => 'facturacionVentasPdf',
         'HTB-FIN-003' => 'resumenEjecutivoPdf',
         'cuentas_cobrar' => 'cuentasCobrarPdf',
-        'facturacion_ventas' => 'facturacionVentasPdf',
         'resumen_ejecutivo' => 'resumenEjecutivoPdf',
     ];
 
@@ -154,6 +153,64 @@ final class ReporteDispatcher
         'HTB-SER-001' => 'historicoPreciosPdf',
         'historico_precios' => 'historicoPreciosPdf',
     ];
+
+    public static function normalizarCodigo(string $codigo): string
+    {
+        if (in_array($codigo, ['HTB-CP001', 'HTB-CP002', 'HTB-CP003'], true)) {
+            return $codigo;
+        }
+        // Alias ambiguos de activos requieren mantener el significado del documento.
+        $especiales = ['ficha_espacio' => 'HTB-ACT-014', 'espacios_asignados' => 'HTB-ACT-015'];
+        if (isset($especiales[$codigo])) {
+            return $especiales[$codigo];
+        }
+        foreach ([self::FINANCIERO_MAP, self::RESERVAS_MAP, self::COMPRAS_MAP, self::INVENTARIO_MAP, self::ACTIVOS_MAP, self::SERVICIOS_MAP, self::LIMPIEZA_MAP] as $mapa) {
+            if (isset($mapa[$codigo])) {
+                if (str_starts_with($codigo, 'HTB-')) {
+                    return $codigo;
+                }
+                foreach ($mapa as $clave => $metodo) {
+                    if (str_starts_with($clave, 'HTB-') && $metodo === $mapa[$codigo]) {
+                        return $clave;
+                    }
+                }
+            }
+        }
+        throw new InvalidArgumentException('Código de reporte no soportado.');
+    }
+
+    private const EXCEL_MAP = [
+        'HTB-INV-001' => 'stockPorProductoExcel', 'HTB-INV-002' => 'movimientosExcel',
+        'HTB-INV-004' => 'cuarentenaExcel', 'HTB-INV-005' => 'proximosVencerExcel',
+        'HTB-INV-006' => 'mermasExcel', 'HTB-INV-007' => 'valorizacionExcel',
+        'HTB-INV-008' => 'rotacionExcel', 'HTB-INV-009' => 'stockMinimoExcel',
+        'HTB-INV-010' => 'ajustesExcel', 'HTB-INV-012' => 'vencidosExcel', 'HTB-INV-013' => 'costoVentasExcel',
+        'HTB-ACT-001' => 'inventarioGeneralExcel', 'HTB-SER-001' => 'historicoPreciosExcel',
+    ];
+
+    public static function soportaFormato(string $codigo, FormatoReporte $formato): bool
+    {
+        $codigo = self::normalizarCodigo($codigo);
+
+        return $formato === FormatoReporte::Pdf || isset(self::EXCEL_MAP[$codigo]);
+    }
+
+    /** @param array<string, mixed> $params */
+    public function generarExcel(string $codigo, array $params): StreamedResponse
+    {
+        $codigo = self::normalizarCodigo($codigo);
+        $metodo = self::EXCEL_MAP[$codigo] ?? throw new InvalidArgumentException('Formato Excel no disponible.');
+        $resultado = match (true) {
+            str_starts_with($codigo, 'HTB-INV-') => $this->inventario->executeExcel($metodo, $params),
+            str_starts_with($codigo, 'HTB-ACT-') => $this->activos->execute($metodo, $params),
+            default => $this->servicios->ejecutar($metodo, $params),
+        };
+        if (! $resultado instanceof StreamedResponse) {
+            throw new \UnexpectedValueException('El reporte no produjo un archivo Excel.');
+        }
+
+        return $resultado;
+    }
 
     public function __construct(
         private GenerarReporteFinanciero $financiero,
@@ -300,7 +357,6 @@ final class ReporteDispatcher
             ],
             'Financiero' => [
                 'HTB-FIN-001' => 'Cuentas por Cobrar',
-                'HTB-FIN-002' => 'Facturación y Ventas',
                 'HTB-FIN-003' => 'Resumen Ejecutivo',
             ],
             'Reservas' => [

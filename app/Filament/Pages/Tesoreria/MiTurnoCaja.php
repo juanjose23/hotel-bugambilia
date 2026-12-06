@@ -17,9 +17,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -108,11 +106,9 @@ final class MiTurnoCaja extends Page implements HasTable
                 Hidden::make('clave')->default(fn (): string => Str::uuid()->toString())->required(),
                 Select::make('cuenta_id')->extraAttributes(['data-guia' => 'cobro-cuenta'])->label('Cuenta con saldo pendiente')->options(fn (): array => app(OperacionCajaQuery::class)->cuentas())->searchable()->required(),
                 TextInput::make('recibido')->extraAttributes(['data-guia' => 'cobro-recibido'])->label('Efectivo recibido')->helperText('En la moneda indicada en la cuenta. Se registran por separado lo recibido y el vuelto.')->numeric()->minValue(.01)->step(.01)->required(),
-                Toggle::make('factura')->extraAttributes(['data-guia' => 'cobro-factura'])->label('Emitir factura al liquidar')->default(false)->live()->visible(fn (): bool => auth()->user()?->can('Create:Factura') ?? false),
-                Select::make('serie_id')->extraAttributes(['data-guia' => 'cobro-serie'])->label('Serie de factura')->options(fn (): array => app(OperacionCajaQuery::class)->series())->visible(fn (Get $get): bool => (bool) $get('factura'))->required(fn (Get $get): bool => (bool) $get('factura')),
             ])->action(function (array $data): void {
-                /** @var array{clave:string,cuenta_id:int,recibido:float,factura?:bool,serie_id?:int|null} $data */
-                $this->operar(fn () => app(CobrarDesdeCaja::class)->ejecutar($this->actorId(), (int) $data['cuenta_id'], (float) $data['recibido'], (bool) ($data['factura'] ?? false), isset($data['serie_id']) ? (int) $data['serie_id'] : null, $data['clave']), 'Cobro registrado en cuenta y caja');
+                /** @var array{clave:string,cuenta_id:int,recibido:float} $data */
+                $this->operar(fn () => app(CobrarDesdeCaja::class)->ejecutar($this->actorId(), (int) $data['cuenta_id'], (float) $data['recibido'], false, null, $data['clave']), 'Cobro registrado en cuenta y caja');
             }),
             $this->accionMovimiento('ingreso', 'Registrar ingreso'), $this->accionMovimiento('egreso', 'Registrar egreso'),
             Action::make('cerrar')->extraModalFooterActions([VerGuiaAction::make('caja-cierre')])->label('Arqueo y cierre')->color('warning')->icon('heroicon-o-lock-closed')->visible(fn (): bool => $this->turnoAbierto() && (auth()->user()?->can('Cerrar:Caja') ?? false))

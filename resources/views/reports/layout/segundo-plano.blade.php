@@ -125,6 +125,9 @@
             background: rgba(255, 255, 255, 0.1);
         }
     </style>
+    @if(isset($urlEstado) && in_array($estado ?? 'pendiente', ['pendiente', 'procesando'], true))
+        <meta http-equiv="refresh" content="3;url={{ $urlEstado }}">
+    @endif
 </head>
 <body>
     <div class="card">
@@ -136,7 +139,7 @@
 
         <span class="badge">Procesamiento en Segundo Plano</span>
 
-        <h1>Generando Reporte</h1>
+        <h1>{{ ($estado ?? 'pendiente') === 'listo' ? 'Reporte listo' : (($estado ?? '') === 'fallido' ? 'No se pudo generar el reporte' : 'Generando reporte') }}</h1>
         @if(!empty($codigo))
             <span class="code-tag">{{ $codigo }}</span>
         @endif
@@ -145,15 +148,20 @@
             {{ $mensaje ?? 'El reporte contiene un volumen alto de datos y se está procesando en segundo plano para garantizar la estabilidad y rapidez del sistema.' }}
         </p>
 
+        @if(in_array($estado ?? 'pendiente', ['pendiente', 'procesando'], true))
         <div class="notice-box">
             <span style="font-size: 18px;">🔔</span>
             <div>
                 <strong>Aviso automático en el panel:</strong><br>
-                Recibirás una notificación en la <strong>campana de notificaciones</strong> de tu panel en cuanto el archivo PDF esté listo para descargar.
+                Recibirás una notificación en la <strong>campana de notificaciones</strong> de tu panel en cuanto el archivo esté listo para descargar.
             </div>
         </div>
 
+        @endif
         <div class="actions">
+            @if(!empty($urlDescarga))
+                <a href="{{ $urlDescarga }}" class="btn btn-primary">Descargar reporte</a>
+            @endif
             <button onclick="window.close();" class="btn btn-secondary">Cerrar Pestaña</button>
             <a href="{{ url('/admin') }}" class="btn btn-primary">Ir al Panel Principal</a>
         </div>

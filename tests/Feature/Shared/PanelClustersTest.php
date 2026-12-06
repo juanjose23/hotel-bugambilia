@@ -18,10 +18,6 @@ use App\Filament\Resources\Catalogos\Ubicaciones\UbicacionResource;
 use App\Filament\Resources\Cuentas\CargoFacturacionResource\CargoFacturacionResource;
 use App\Filament\Resources\Cuentas\CuentaResource;
 use App\Filament\Resources\Cuentas\VentaResource\VentaResource;
-use App\Filament\Resources\Facturacion\FacturaAutorizacionDgiResource\FacturaAutorizacionDgiResource;
-use App\Filament\Resources\Facturacion\FacturaFolioResource\FacturaFolioResource;
-use App\Filament\Resources\Facturacion\FacturaResource\FacturaResource;
-use App\Filament\Resources\Facturacion\FacturaSerieResource\FacturaSerieResource;
 use App\Filament\Resources\Facturacion\PagoConciliacionResource\PagoConciliacionResource;
 use App\Filament\Resources\Facturacion\PagoTransaccionResource\PagoTransaccionResource;
 use App\Filament\Resources\Facturacion\PasarelaPagoResource\PasarelaPagoResource;
@@ -52,7 +48,6 @@ final class PanelClustersTest extends TestCase
     public function test_recursos_estan_asignados_al_cluster_de_facturacion(): void
     {
         $this->assertEquals(FacturacionCluster::class, CuentaResource::getCluster());
-        $this->assertEquals(FacturacionCluster::class, FacturaResource::getCluster());
         $this->assertEquals(FacturacionCluster::class, VentaResource::getCluster());
         $this->assertEquals(FacturacionCluster::class, PagoTransaccionResource::getCluster());
     }
@@ -62,11 +57,8 @@ final class PanelClustersTest extends TestCase
         $this->assertEquals(TesoreriaCluster::class, PagoConciliacionResource::getCluster());
     }
 
-    public function test_recursos_estan_asignados_al_cluster_de_configuracion_fiscal(): void
+    public function test_recursos_estan_asignados_al_cluster_de_configuracion_de_cobros(): void
     {
-        $this->assertEquals(FacturacionConfigCluster::class, FacturaSerieResource::getCluster());
-        $this->assertEquals(FacturacionConfigCluster::class, FacturaFolioResource::getCluster());
-        $this->assertEquals(FacturacionConfigCluster::class, FacturaAutorizacionDgiResource::getCluster());
         $this->assertEquals(FacturacionConfigCluster::class, PasarelaPagoResource::getCluster());
         $this->assertEquals(FacturacionConfigCluster::class, CargoFacturacionResource::getCluster());
     }

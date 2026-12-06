@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Inventario;
 
+use App\Enums\Reportes\FormatoReporte;
 use App\Http\Controllers\ReporteController;
 use App\Interactors\Inventario\Reportes\GenerarReporteInventario;
 use App\Repository\Models\Inventario\Lote;
@@ -31,9 +32,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function stockPorProductoExcel(Request $request): StreamedResponse
+    public function stockPorProductoExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('stockPorProductoExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-001', $request->all(), fn () => $this->generarReporteInventario->executeExcel('stockPorProductoExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function movimientosPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -49,9 +50,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function movimientosExcel(Request $request): StreamedResponse
+    public function movimientosExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('movimientosExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-002', $request->all(), fn () => $this->generarReporteInventario->executeExcel('movimientosExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function cuarentenaPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -67,9 +68,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function cuarentenaExcel(Request $request): StreamedResponse
+    public function cuarentenaExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('cuarentenaExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-004', $request->all(), fn () => $this->generarReporteInventario->executeExcel('cuarentenaExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function proximosVencerPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -85,9 +86,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function proximosVencerExcel(Request $request): StreamedResponse
+    public function proximosVencerExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('proximosVencerExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-005', $request->all(), fn () => $this->generarReporteInventario->executeExcel('proximosVencerExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function mermasPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -103,9 +104,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function mermasExcel(Request $request): StreamedResponse
+    public function mermasExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('mermasExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-006', $request->all(), fn () => $this->generarReporteInventario->executeExcel('mermasExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function valorizacionPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -121,9 +122,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function valorizacionExcel(Request $request): StreamedResponse
+    public function valorizacionExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('valorizacionExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-007', $request->all(), fn () => $this->generarReporteInventario->executeExcel('valorizacionExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function rotacionPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -139,9 +140,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function rotacionExcel(Request $request): StreamedResponse
+    public function rotacionExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('rotacionExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-008', $request->all(), fn () => $this->generarReporteInventario->executeExcel('rotacionExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function trazabilidadLotePdf(Request $request, Lote $lote): Response|StreamedResponse|JsonResponse
@@ -174,14 +175,14 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function vencidosExcel(Request $request): StreamedResponse
+    public function vencidosExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('vencidosExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-012', $request->all(), fn () => $this->generarReporteInventario->executeExcel('vencidosExcel', $request->all()), FormatoReporte::Excel);
     }
 
-    public function mermasTotalesExcel(Request $request): StreamedResponse
+    public function mermasTotalesExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('mermasExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-006', $request->all(), fn () => $this->generarReporteInventario->executeExcel('mermasExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function stockMinimoPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -197,9 +198,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function stockMinimoExcel(Request $request): StreamedResponse
+    public function stockMinimoExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('stockMinimoExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-009', $request->all(), fn () => $this->generarReporteInventario->executeExcel('stockMinimoExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function ajustesPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -215,9 +216,9 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function ajustesExcel(Request $request): StreamedResponse
+    public function ajustesExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('ajustesExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-010', $request->all(), fn () => $this->generarReporteInventario->executeExcel('ajustesExcel', $request->all()), FormatoReporte::Excel);
     }
 
     public function costoVentasPdf(Request $request): Response|StreamedResponse|JsonResponse
@@ -233,8 +234,8 @@ final class ReporteInventarioController extends ReporteController
         );
     }
 
-    public function costoVentasExcel(Request $request): StreamedResponse
+    public function costoVentasExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        return $this->generarReporteInventario->executeExcel('costoVentasExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-INV-013', $request->all(), fn () => $this->generarReporteInventario->executeExcel('costoVentasExcel', $request->all()), FormatoReporte::Excel);
     }
 }

@@ -9,9 +9,6 @@ use App\Enums\Cuentas\EstadoPago;
 use App\Enums\Cuentas\EstadoVenta;
 use App\Enums\Cuentas\MetodoPago;
 use App\Enums\Cuentas\TipoCuenta;
-use App\Enums\Facturacion\EstadoFactura;
-use App\Enums\Facturacion\EstadoFolioFactura;
-use App\Enums\Facturacion\TipoFactura;
 use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReserva;
@@ -27,11 +24,6 @@ use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Models\Cuentas\VentaDetalle;
 use App\Repository\Models\Espacios\Espacio;
-use App\Repository\Models\Facturacion\Factura;
-use App\Repository\Models\Facturacion\FacturaAutorizacionDgi;
-use App\Repository\Models\Facturacion\FacturaDetalle;
-use App\Repository\Models\Facturacion\FacturaFolio;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Models\Reservas\Reserva;
@@ -69,8 +61,6 @@ final class ReservaRestauranteSeeder extends Seeder
             return;
         }
 
-        $serieB = FacturaSerie::query()->where('codigo', 'B')->first() ?? FacturaSerie::query()->first();
-        $authB = $serieB ? FacturaAutorizacionDgi::query()->where('factura_serie_id', $serieB->id)->first() : null;
         $tasaCambio = 36.50;
 
         // Sembrar 20 reservas de restaurante (pasadas atendidas, activas hoy y futuras)
@@ -278,7 +268,7 @@ final class ReservaRestauranteSeeder extends Seeder
                         'datos_fiscales' => [
                             'ruc' => 'J031000000000',
                             'razon_social' => $reserva->nombre_cliente,
-                            'tipo_comprobante' => 'factura',
+                            'tipo_comprobante' => 'voucher',
                         ],
                         'creada_por' => $adminId,
                         'created_at' => $fechaReserva->copy()->addHours(2),
@@ -300,85 +290,6 @@ final class ReservaRestauranteSeeder extends Seeder
                     ]
                 );
 
-                if ($serieB && $authB) {
-                    $correlativo = (int) $serieB->siguiente_numero;
-                    $numeroFactura = $serieB->codigo.'-'.str_pad((string) $correlativo, 8, '0', STR_PAD_LEFT);
-
-                    $folio = FacturaFolio::query()->updateOrCreate(
-                        [
-                            'factura_serie_id' => $serieB->id,
-                            'numero_correlativo' => $correlativo,
-                        ],
-                        [
-                            'factura_autorizacion_dgi_id' => $authB->id,
-                            'numero' => $numeroFactura,
-                            'estado' => EstadoFolioFactura::Emitido,
-                            'emitido_at' => $fechaReserva->copy()->addHours(2),
-                        ]
-                    );
-
-                    $serieB->update(['siguiente_numero' => $correlativo + 1]);
-
-                    $factura = Factura::query()->updateOrCreate(
-                        [
-                            'venta_id' => $venta->id,
-                        ],
-                        [
-                            'factura_serie_id' => $serieB->id,
-                            'factura_autorizacion_dgi_id' => $authB->id,
-                            'cuenta_id' => $cuenta->id,
-                            'cliente_id' => $cliente->id,
-                            'tipo' => TipoFactura::Contado,
-                            'estado' => EstadoFactura::Emitida,
-                            'numero' => $numeroFactura,
-                            'numero_correlativo' => $correlativo,
-                            'fecha_emision' => $fechaReserva->copy()->addHours(2),
-                            'moneda_id' => $monedaUsd->id,
-                            'moneda_base_id' => $monedaNio->id,
-                            'tasa_cambio' => $tasaCambio,
-                            'subtotal' => $subtotal,
-                            'descuento_total' => 0.00,
-                            'iva_total' => $iva,
-                            'servicio_total' => 0.00,
-                            'propina_total' => $propina,
-                            'recargo_total' => 0.00,
-                            'total' => $total,
-                            'subtotal_base' => round($subtotal * $tasaCambio, 2),
-                            'iva_total_base' => round($iva * $tasaCambio, 2),
-                            'total_base' => round($total * $tasaCambio, 2),
-                            'datos_receptor' => [
-                                'nombre' => $reserva->nombre_cliente,
-                                'identificacion' => $cliente->persona->numero_identificacion ?? '001-010190-0001A',
-                                'email' => $reserva->email_cliente,
-                                'direccion' => 'Nicaragua',
-                            ],
-                            'numero_autorizacion_dgi' => $authB->numero_autorizacion,
-                            'rango_autorizado_desde' => (int) $authB->rango_desde,
-                            'rango_autorizado_hasta' => (int) $authB->rango_hasta,
-                            'hash_documento' => hash('sha256', $numeroFactura.'|'.$venta->id.'|'.$fechaReserva->toISOString()),
-                            'emitida_por' => $adminId,
-                        ]
-                    );
-
-                    $folio->update(['factura_id' => $factura->id]);
-
-                    FacturaDetalle::query()->updateOrCreate(
-                        [
-                            'factura_id' => $factura->id,
-                            'concepto' => "Servicio de Restaurante ({$comensales} personas) - {$mesa->nombre}",
-                        ],
-                        [
-                            'venta_detalle_id' => $ventaDetalle->id,
-                            'cantidad' => $comensales,
-                            'precio_unitario' => $consumoPorPersona,
-                            'subtotal' => $subtotal,
-                            'descuento' => 0.00,
-                            'iva_porcentaje' => 15.00,
-                            'iva' => $iva,
-                            'total_linea' => $subtotal,
-                        ]
-                    );
-                }
             } elseif ($esActivaHoy) {
                 $numeroCuenta = 'CTA-REST-'.str_pad((string) $i, 5, '0', STR_PAD_LEFT);
                 $cuenta = Cuenta::query()->updateOrCreate(

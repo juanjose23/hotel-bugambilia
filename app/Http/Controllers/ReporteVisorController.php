@@ -4,107 +4,68 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\Reportes\FormatoReporte;
+use App\Http\Controllers\Concerns\RespondeEstadoReporte;
+use App\Interactors\Reportes\AutorizarGeneracionReporte;
 use App\Repository\Models\User;
+use App\Repository\Persistencia\Reportes\ArchivoReportePersistencia;
+use App\Repository\Queries\Reportes\ArchivoReporteQuery;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ReporteVisorController extends Controller
 {
-    public function ver(string $token): Response
+    use RespondeEstadoReporte;
+
+    public function __construct(private readonly ArchivoReporteQuery $consulta, private readonly ArchivoReportePersistencia $archivos, private readonly AutorizarGeneracionReporte $autorizar) {}
+
+    public function ver(Request $request, string $token): Response|JsonResponse|StreamedResponse
     {
-        // 1. Validar formato seguro del token UUID
         if (! preg_match('/^[a-zA-Z0-9_-]{10,64}$/', $token)) {
-            return response()->view('errors.404', [
-                'codigo' => 400,
-                'badge' => 'Petición Inválida',
-                'titulo' => 'Identificador no válido',
-                'mensaje' => 'El enlace proporcionado no tiene una estructura de reporte válida.',
-            ], 400);
+            abort(400, 'Identificador de reporte no válido.');
+        }
+        $usuario = auth()->user();
+        abort_unless($usuario instanceof User, 403);
+        $meta = $this->consulta->metadatos($token);
+        if ($meta === null) {
+            $this->archivos->eliminar($token);
+
+            // Sin metadatos no hay acceso al archivo, aunque todavía exista físicamente.
+            return response()->view('errors.410', ['mensaje' => 'El enlace ya no está disponible. Solicita un nuevo reporte.'], 410);
+        }
+        $rol = config('filament-shield.super_admin.name', 'super_admin');
+        abort_unless($meta['user_id'] === $usuario->id || $usuario->is_admin === true || $usuario->hasRole(is_string($rol) ? $rol : 'super_admin'), 403);
+        $this->autorizar->ejecutar($meta['codigo'], $usuario);
+        $formato = FormatoReporte::tryFrom($meta['formato']);
+        abort_if($formato === null, 410);
+        $ruta = $this->consulta->ruta($token, $formato);
+        $ttl = config('reportes.token_ttl_minutos', 30);
+        $mtime = is_file($ruta) ? filemtime($ruta) : false;
+        if (($meta['expires_at'] !== null && now()->timestamp > $meta['expires_at']) || ($meta['estado'] === 'listo' && $mtime !== false && time() - $mtime > (is_int($ttl) ? $ttl : 30) * 60)) {
+            $this->archivos->eliminar($token);
+
+            return response()->view('errors.410', ['mensaje' => 'El enlace ha expirado. Solicita un nuevo reporte.'], 410);
+        }
+        if ($meta['estado'] !== 'listo' || ($request->expectsJson() && ! $request->boolean('descargar')) || ($formato === FormatoReporte::Excel && ! $request->boolean('descargar'))) {
+            return $this->responderEstadoReporte($request, $token, $meta['codigo'], $meta['estado']);
+        }
+        if (! is_file($ruta)) {
+            $this->archivos->eliminar($token);
+
+            return response()->view('errors.410', ['mensaje' => 'El archivo ya no está disponible. Solicita un nuevo reporte.'], 410);
         }
 
-        $filePath = storage_path("app/temp-reportes/{$token}.pdf");
-        $ttlConfig = config('reportes.token_ttl_minutos');
-        $ttlMinutos = is_int($ttlConfig) ? $ttlConfig : 30;
-        $ttlSegundos = $ttlMinutos * 60;
-
-        // 2. Obtener metadatos desde la caché
-        /** @var array{filename?: string, codigo?: string, titulo?: string, user_id?: int|null, expires_at?: int}|null $meta */
-        $meta = cache()->get("reporte_meta_{$token}");
-
-        // 3. Evaluar expiración física o de caché
-        $existeEnDisco = file_exists($filePath);
-        $mtime = $existeEnDisco ? (filemtime($filePath) ?: 0) : 0;
-        $antiguedadSegundos = $existeEnDisco ? (time() - $mtime) : 0;
-        $haExpirado = $meta === null
-            || (isset($meta['expires_at']) && now()->timestamp > $meta['expires_at'])
-            || ($existeEnDisco && $antiguedadSegundos > $ttlSegundos);
-
-        // Si expiró por tiempo (en caché o en disco)
-        if ($haExpirado) {
-            if ($existeEnDisco) {
-                @unlink($filePath);
+        return response()->stream(function () use ($ruta): void {
+            if (readfile($ruta) === false) {
+                throw new \RuntimeException('No se pudo leer el archivo del reporte.');
             }
-            cache()->forget("reporte_meta_{$token}");
-
-            return response()->view('errors.410', [
-                'mensaje' => 'El enlace de este reporte ha expirado y el documento temporal fue eliminado por seguridad. Por favor genere uno nuevo desde el panel de reportes.',
-            ], 410);
-        }
-
-        // Si el archivo físico ya no existe en disco en absoluto
-        if (! $existeEnDisco) {
-            cache()->forget("reporte_meta_{$token}");
-
-            return response()->view('errors.410', [
-                'mensaje' => 'El documento temporal ya no se encuentra disponible en el servidor. Por favor genere uno nuevo desde el panel de reportes.',
-            ], 410);
-        }
-
-        // 4. Validar autenticación y autorización de usuario
-        /** @var User|null $user */
-        $user = auth()->user();
-        if ($user === null) {
-            return response()->view('errors.403', [
-                'codigo' => 403,
-                'badge' => 'Autenticación Requerida',
-                'titulo' => 'Sesión Requerida',
-                'mensaje' => 'Debe iniciar sesión en el panel para visualizar este documento.',
-            ], 403);
-        }
-
-        $reportOwnerId = $meta['user_id'] ?? null;
-        if ($reportOwnerId !== null && $reportOwnerId !== $user->id) {
-            $roleConfig = config('filament-shield.super_admin.name');
-            $superAdminRole = is_string($roleConfig) ? $roleConfig : 'super_admin';
-            $esSuperAdmin = $user->hasRole($superAdminRole) || $user->is_admin === true;
-            if (! $esSuperAdmin) {
-                return response()->view('errors.403', [
-                    'codigo' => 403,
-                    'badge' => 'Acceso Denegado',
-                    'titulo' => 'Reporte No Autorizado',
-                    'mensaje' => 'No tiene permisos para visualizar este reporte generado por otro usuario.',
-                ], 403);
-            }
-        }
-
-        $filename = $meta['filename'] ?? "reporte-{$token}.pdf";
-        $content = file_get_contents($filePath);
-
-        if ($content === false) {
-            return response()->view('errors.404', [
-                'codigo' => 404,
-                'badge' => 'Error de Lectura',
-                'titulo' => 'Documento Inaccesible',
-                'mensaje' => 'No se pudo leer el archivo generado del reporte.',
-            ], 404);
-        }
-
-        return response($content, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$filename.'"',
-            'Content-Length' => (string) strlen($content),
-            'Cache-Control' => 'private, no-cache, no-store, must-revalidate',
-            'Pragma' => 'no-cache',
-            'Expires' => '0',
+        }, 200, [
+            'Content-Type' => $formato->mime(),
+            'Content-Disposition' => HeaderUtils::makeDisposition($formato === FormatoReporte::Excel || $request->boolean('descargar') ? 'attachment' : 'inline', basename($meta['filename']), 'reporte.'.$formato->extension()),
+            'Cache-Control' => 'private, no-store, max-age=0',
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'",
         ]);

@@ -10,7 +10,6 @@ use App\Filament\Shared\Schemas\Cuentas\CamposCobroPagoForm;
 use App\Filament\Shared\Schemas\Cuentas\ResumenCuentaInfolist;
 use App\Filament\Shared\Schemas\Cuentas\SeccionClienteFacturacionForm;
 use App\Interactors\Cuentas\Cobros\CobrarCuenta;
-use App\Repository\Models\Clientes\Cliente;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Persistencia\Cuentas\CuentaRepositorioInterface;
 use App\Support\Barcode\Support\MonedaHelper;
@@ -107,30 +106,8 @@ final class CobrarCuentaAction
                     }
                 }
 
-                $rucFiscal = null;
-                $razonSocialFiscal = null;
-
-                if ($clienteId !== null) {
-                    $cliente = Cliente::query()
-                        ->with(['persona.personaNatural', 'persona.personaJuridica'])
-                        ->find($clienteId);
-
-                    if ($cliente?->persona !== null) {
-                        $persona = $cliente->persona;
-                        $rucFiscal = $persona->personaJuridica !== null
-                            ? $persona->personaJuridica->numero_identificacion
-                            : $persona->personaNatural?->numero_identificacion;
-                        $razonSocialFiscal = $persona->personaJuridica !== null
-                            ? $persona->personaJuridica->razon_social
-                            : $persona->nombre_completo;
-                    }
-                }
-
                 return [
                     'cliente_id' => $clienteId,
-                    'tipo_comprobante' => 'voucher',
-                    'ruc_factura' => $rucFiscal,
-                    'razon_social_factura' => $razonSocialFiscal,
                     'forma_pago' => MetodoPago::EFECTIVO->value,
                     'moneda_pago_id' => $cuenta->moneda_id,
                     'moneda_vuelto_id' => $cuenta->moneda_id,
@@ -159,7 +136,7 @@ final class CobrarCuentaAction
                                     ResumenCuentaInfolist::make($cuenta),
                                 ]),
 
-                            Tab::make('Facturación')
+                            Tab::make('Cliente')
                                 ->visible(! $cuenta?->tieneEstanciaActiva())
                                 ->icon('heroicon-o-user')
                                 ->schema([
@@ -176,9 +153,6 @@ final class CobrarCuentaAction
                 }
 
                 Gate::authorize('registrarPago', $cuenta);
-                if (in_array($data['tipo_comprobante'] ?? null, ['factura', 'factura_empresarial'], true)) {
-                    Gate::authorize('Create:Factura');
-                }
 
                 $userId = auth()->id() !== null ? (int) auth()->id() : null;
 
@@ -186,8 +160,7 @@ final class CobrarCuentaAction
                     $resultado = app(CobrarCuenta::class)->ejecutar($cuenta, $userId, $data);
 
                     if ($resultado['cerrada']) {
-                        $tipoLabel = ($resultado['venta']?->facturas->isNotEmpty() ?? false) ? 'Factura fiscal' : 'Voucher';
-                        $bodyMsg = "Cuenta #{$resultado['cuenta']->numero_cuenta} — Se generó {$tipoLabel} automáticamente.";
+                        $bodyMsg = "Cuenta #{$resultado['cuenta']->numero_cuenta} — La venta quedó registrada.";
                         if ($resultado['vueltoTexto'] !== '') {
                             $bodyMsg .= " {$resultado['vueltoTexto']}.";
                         }
@@ -203,7 +176,7 @@ final class CobrarCuentaAction
                     } else {
                         $simboloCuenta = MonedaHelper::simbolo($resultado['cuenta']->moneda);
                         Notification::make()
-                            ->title($resultado['saldo'] <= 0 ? 'Saldo pagado; el folio sigue abierto' : 'Abono registrado')
+                            ->title($resultado['saldo'] <= 0 ? 'Saldo pagado; la cuenta sigue abierta' : 'Abono registrado')
                             ->body("Saldo restante: {$simboloCuenta} ".number_format($resultado['saldo'], 2))
                             ->warning()
                             ->send();

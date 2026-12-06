@@ -1,5 +1,7 @@
 # Documentación de Flujos de Procesos: Módulo Compras
 
+> Actualización operativa 2026-12-02: [Compras y proveedores](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submódulo / Funcionalidad: Solicitudes de Compra
 
 - **Descripción de la Pantalla / Vista:** Tabla con solicitudes de compra. Formulario con: código auto-generado, departamento, fecha, estado, y Repeater de items (producto, variante, cantidad, unidad, observaciones).
@@ -91,8 +93,8 @@
 app/
 ├── Repository/Models/Compras/
 │   ├── Solicitud.php, OrdenCompra.php, Cotizacion.php
-│   ├── RecepcionCompra.php, Devolucion.php
-│   └── CotizacionItem.php
+│   ├── RecepcionCompra.php, DevolucionCompra.php, DevolucionItem.php
+│   └── CotizacionItem.php, Proveedor.php
 ├── BusinessLogic/Compras/
 │   ├── ScoringCotizaciones.php              ← Algoritmo de puntuación
 │   ├── ResolverEstrategiaCompra.php         ← Estrategia de compra
@@ -106,5 +108,6 @@ app/
     ├── Cotizaciones/                        ← CRUD + selección de ganador
     ├── OrdenesCompra/                       ← CRUD + transiciones
     ├── Recepciones/                         ← CRUD + registro de lotes
-    └── Devoluciones/                        ← CRUD + ajuste de inventario
+    ├── DevolucionCompra/                    ← CRUD + ajuste de inventario
+    └── Proveedors/                          ← Proveedores y contactos
 ```

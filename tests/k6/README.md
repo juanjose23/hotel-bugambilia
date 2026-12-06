@@ -31,11 +31,14 @@ tests/k6/
 ## 🚀 Comandos de Ejecución
 
 Antes de ejecutar las pruebas, asegúrese de que el servidor web esté en funcionamiento:
+
 - **Con Laravel Herd:** El servidor responde directamente en `http://localhost` o `http://hotel-bugambilia.test` (puerto 80 estándar, **sin** `:8000`).
 - **Con Artisan:** `php artisan serve` (puerto 8000).
 
 ### 1. Opción Laravel / Pest Stressless (k6 para PHP):
+
 El proyecto cuenta con `pestphp/pest-plugin-stressless` (desarrollado por el equipo de Pest y motorizado por k6):
+
 ```bash
 # Probar el portal con Pest Stressless contra Herd
 npm run test:stress
@@ -47,13 +50,13 @@ vendor/bin/pest stress http://hotel-bugambilia.test --concurrency=5
 
 ### 2. Vía NPM Scripts con k6 nativo:
 
-| Comando | Escenario | Propósito |
-| :--- | :--- | :--- |
-| `npm run test:k6:smoke` | `01_smoke_landing.js` | Comprobación rápida de rutas públicas activas (5 VUs, 30s) |
-| `npm run test:k6:reserva` | `02_reserva_flow.js` | Carga sobre motor de reservas y disponibilidad (10 VUs, 45s) |
-| `npm run test:k6:restaurante` | `03_restaurante_pos.js` | Carga sobre menú y pedidos de restaurante (10 VUs, 45s) |
-| `npm run test:k6:auth` | `04_auth_registro.js` | Comprobación de formularios de acceso y registro (5 VUs, 30s) |
-| `npm run test:k6` | `05_regression_suite.js` | **Suite completa de regresión:** ramp-up hasta 50 VUs simultáneos |
+| Comando                       | Escenario                | Propósito                                                         |
+| :---------------------------- | :----------------------- | :---------------------------------------------------------------- |
+| `npm run test:k6:smoke`       | `01_smoke_landing.js`    | Comprobación rápida de rutas públicas activas (5 VUs, 30s)        |
+| `npm run test:k6:reserva`     | `02_reserva_flow.js`     | Carga sobre motor de reservas y disponibilidad (10 VUs, 45s)      |
+| `npm run test:k6:restaurante` | `03_restaurante_pos.js`  | Carga sobre menú y pedidos de restaurante (10 VUs, 45s)           |
+| `npm run test:k6:auth`        | `04_auth_registro.js`    | Comprobación de formularios de acceso y registro (5 VUs, 30s)     |
+| `npm run test:k6`             | `05_regression_suite.js` | **Suite completa de regresión:** ramp-up hasta 50 VUs simultáneos |
 
 ---
 

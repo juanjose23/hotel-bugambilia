@@ -1,11 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from '@inertiajs/react';
 import { useForm } from 'react-hook-form';
-import {
-    cambioReservaSchema
-
-} from '../schemas/cambioReservaSchema';
-import type {CambioReservaData} from '../schemas/cambioReservaSchema';
+import { cambioReservaSchema } from '../schemas/cambioReservaSchema';
+import type { CambioReservaData } from '../schemas/cambioReservaSchema';
 import type { PortalReservaDetalleCompleto } from '../types';
 export function useCambioReservaForm(reserva: PortalReservaDetalleCompleto) {
     const form = useForm<CambioReservaData>({

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Reservas;
 
+use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReserva;
@@ -41,7 +42,7 @@ class ReservaExcepcionSeeder extends Seeder
         }
 
         $clientes = Cliente::query()->with('persona')->get();
-        $habitaciones = Habitacion::query()->where('estado', 1)->get();
+        $habitaciones = Habitacion::query()->whereNotIn('estado', [EstadoEspacio::Inactivo, EstadoEspacio::Mantenimiento])->get();
 
         if ($clientes->isEmpty() || $habitaciones->isEmpty()) {
             return;

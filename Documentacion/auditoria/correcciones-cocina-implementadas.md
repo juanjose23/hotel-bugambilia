@@ -10,21 +10,21 @@ La guía funcional está en [operación de cocina y buffet](../restaurante/opera
 
 ## Correspondencia con los 13 hallazgos
 
-| Hallazgo | Cambio implementado | Evidencia principal |
-| --- | --- | --- |
-| COC-01: doble consumo | El envío es dueño del consumo; el listener solo documenta lo consumido. Bloqueo de pedido y comprobación de movimientos por partida. | Regresión de envío/reenvío y dos envíos simultáneos |
-| COC-02: cargo tras anulación | Se desactivan los detalles de cuenta originados por la partida y se recalcula el saldo. Se corrigió el fallback de subtotal histórico. | Regresión de cuenta en cero conservando consumo físico |
-| COC-03: productos repartidos | Disponibilidad y consumo comparten alcance; se recorren lotes, se registra cada movimiento y se rechaza insuficiencia. | Venta de 5 unidades repartidas en 2 y 3, sin existencias residuales |
-| COC-04: transformación vacía | Se valida toda la lista de resultados antes del descuento; una fila inválida rechaza la operación. | Regresión sin pérdida de origen |
-| COC-05: vencimientos | Se excluyen lotes no disponibles; se comprueba nuevamente su estado bloqueado. La salida no amplía vigencia. | Regresión de origen vencido y herencia de fecha |
-| COC-06: lotes mezclados | Índice por lote, nueva fila para cada resultado y actualización del saldo del lote consumido; traslados conservan su identidad. | Regresión de dos lotes separados y cantidades conciliadas |
-| COC-07: costos de formulario | El servidor toma el costo de lotes utilizados. Distribución y redondeo conservan el total sin importes negativos. | Regresión de costo cero manipulado y reparto de centavos |
-| COC-08: cantidades y unidades | Conversión declarada de masa, volumen y empaques; balance físico y registro de diferencia de rendimiento. | 1 a 100 en misma unidad rechazado, botella de 750 ml y caja de 24 unidades |
-| COC-09: merma en otro inventario | MermaCocina utiliza stocks de cocina y ajusta lote y movimiento con motivo. | Regresión de existencia física descontada |
-| COC-10: producción inconsistente | Borrador de costeo separado de confirmación física. La confirmación crea lote, consume receta por rendimiento y queda protegida. | Producción confirmada, repetición rechazada y rollback por ingrediente faltante |
-| COC-11: concurrencia | Bloqueo de pedido/partida, existencias, lote y solicitud; despachos registrados no se repiten. | Seis escenarios simultáneos y regresión de despacho repetido |
-| COC-12: bebidas parciales | Apertura por transformación, medidas y empaques, área BAR y bodegas por espacio. | Botella→ml, caja→latas, consumo desde bar y desde espacio configurado |
-| COC-13: buffet sin circuito | Alta por persona/evento/mixto; relación opcional con reserva; envíos, reposiciones, cierre medido, sobrantes separados, descarte y cargo único. | Pruebas de conciliación, moneda, repetición, acceso autorizado/denegado y concurrencia |
+| Hallazgo                         | Cambio implementado                                                                                                                             | Evidencia principal                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| COC-01: doble consumo            | El envío es dueño del consumo; el listener solo documenta lo consumido. Bloqueo de pedido y comprobación de movimientos por partida.            | Regresión de envío/reenvío y dos envíos simultáneos                                    |
+| COC-02: cargo tras anulación     | Se desactivan los detalles de cuenta originados por la partida y se recalcula el saldo. Se corrigió el fallback de subtotal histórico.          | Regresión de cuenta en cero conservando consumo físico                                 |
+| COC-03: productos repartidos     | Disponibilidad y consumo comparten alcance; se recorren lotes, se registra cada movimiento y se rechaza insuficiencia.                          | Venta de 5 unidades repartidas en 2 y 3, sin existencias residuales                    |
+| COC-04: transformación vacía     | Se valida toda la lista de resultados antes del descuento; una fila inválida rechaza la operación.                                              | Regresión sin pérdida de origen                                                        |
+| COC-05: vencimientos             | Se excluyen lotes no disponibles; se comprueba nuevamente su estado bloqueado. La salida no amplía vigencia.                                    | Regresión de origen vencido y herencia de fecha                                        |
+| COC-06: lotes mezclados          | Índice por lote, nueva fila para cada resultado y actualización del saldo del lote consumido; traslados conservan su identidad.                 | Regresión de dos lotes separados y cantidades conciliadas                              |
+| COC-07: costos de formulario     | El servidor toma el costo de lotes utilizados. Distribución y redondeo conservan el total sin importes negativos.                               | Regresión de costo cero manipulado y reparto de centavos                               |
+| COC-08: cantidades y unidades    | Conversión declarada de masa, volumen y empaques; balance físico y registro de diferencia de rendimiento.                                       | 1 a 100 en misma unidad rechazado, botella de 750 ml y caja de 24 unidades             |
+| COC-09: merma en otro inventario | MermaCocina utiliza stocks de cocina y ajusta lote y movimiento con motivo.                                                                     | Regresión de existencia física descontada                                              |
+| COC-10: producción inconsistente | Borrador de costeo separado de confirmación física. La confirmación crea lote, consume receta por rendimiento y queda protegida.                | Producción confirmada, repetición rechazada y rollback por ingrediente faltante        |
+| COC-11: concurrencia             | Bloqueo de pedido/partida, existencias, lote y solicitud; despachos registrados no se repiten.                                                  | Seis escenarios simultáneos y regresión de despacho repetido                           |
+| COC-12: bebidas parciales        | Apertura por transformación, medidas y empaques, área BAR y bodegas por espacio.                                                                | Botella→ml, caja→latas, consumo desde bar y desde espacio configurado                  |
+| COC-13: buffet sin circuito      | Alta por persona/evento/mixto; relación opcional con reserva; envíos, reposiciones, cierre medido, sobrantes separados, descarte y cargo único. | Pruebas de conciliación, moneda, repetición, acceso autorizado/denegado y concurrencia |
 
 ## Validación final
 

@@ -1,5 +1,7 @@
 # Documentación de Flujos de Procesos: Módulo Limpieza
 
+> Actualización operativa 2026-12-02: [Limpieza, carritos y lavandería](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submódulo / Funcionalidad: Turnos de Limpieza
 
 - **Descripción de la Pantalla / Vista:** Tabla con turnos registrados. Formulario con: nombre, líder, apoyo (colaboradores con permiso `Update:LimpiezaEjecucion`), carritos/bodegas (relación BelongsToMany), hora inicio/fin, estado.
@@ -28,9 +30,9 @@
 ## 3. Submódulo / Funcionalidad: Materialización Diaria de Ejecuciones
 
 - **Descripción de la Pantalla / Vista:** Comando Artisan programado que convierte horarios activos en ejecuciones del día.
-- **Disparador (Trigger):** `php artisan limpieza:materializar-ejecuciones` (programado cada hora vía scheduler).
+- **Disparador (Trigger):** `php artisan limpieza:materializar-ejecuciones` (programado diario a las 00:05 vía scheduler).
 - **Flujo Paso a Paso:**
-    1. El scheduler ejecuta el comando cada hora (`jobs.limpieza_materializar = hourly`).
+    1. El scheduler ejecuta el comando diario a las 00:05 (`jobs.limpieza_materializar`, configurable por `JOB_LIMPIEZA_MATERIALIZAR_AT`).
     2. El comando consulta `LimpiezaHorario` activos con `turno_id` no nulo.
     3. Filtra por frecuencia: diarias siempre, semanales solo si `dia_semana` coincide con el día actual.
     4. Para cada detalle, verifica si ya existe una ejecución para esa fecha + turno + limpiable.
@@ -78,8 +80,8 @@
         - `PersonalLimpiezaAsignado` → notifica asignación de personal.
         - `FaltanteReposicionDetectado` → notifica faltante al usuario específico.
     2. **Notificaciones programadas** (via Comandos Artisan):
-        - `limpieza:materializar-ejecuciones` → `NuevasAsignacionesLimpiezaDisponibles`.
-        - `limpieza:enviar-recordatorios` → `RecordatorioLimpiezaPendiente`.
+        - `limpieza:materializar-ejecuciones` → `NotificadorLimpieza::nuevasAsignaciones()`.
+        - `limpieza:enviar-recordatorios` → `NotificadorLimpieza::recordatorioPendiente()`.
     3. Todas las notificaciones usan `NotificadorLimpieza` → `NotificadorBase::sendToDatabase()`.
     4. El panel Filament tiene `->databaseNotifications()` con polling de 15s.
 
@@ -105,5 +107,7 @@ app/
 │   └── DestinatariosLimpieza.php            ← Resuelve destinatarios por rol
 └── Filament/Resources/Limpieza/
     ├── TurnoResource/                       ← CRUD de turnos
-    └── LimpiezaEjecucionResource/           ← CRUD de ejecuciones
+    ├── LimpiezaHorarioResource/             ← Planificación de horarios
+    ├── LimpiezaEjecucionResource/           ← CRUD de ejecuciones
+    └── SolicitudLimpiezaResource/           ← Solicitudes de limpieza
 ```
