@@ -16,7 +16,7 @@ export const options = {
         { duration: '15s', target: 10 }, // Ramp-up inicial
         { duration: '30s', target: 25 }, // Carga sostenida (regresión)
         { duration: '20s', target: 50 }, // Pico de estrés / concurrencia
-        { duration: '15s', target: 0 },  // Ramp-down
+        { duration: '15s', target: 0 }, // Ramp-down
     ],
     thresholds: {
         ...standardThresholds,
@@ -51,8 +51,10 @@ export default function () {
             transactionCounter.add(1);
 
             const isSuccess = check(res, {
-                [`${ep} responde con éxito (200/302)`]: (r) => r.status === 200 || r.status === 302,
-                [`${ep} responde en menos de 1500ms`]: (r) => r.timings.duration < 1500,
+                [`${ep} responde con éxito (200/302)`]: (r) =>
+                    r.status === 200 || r.status === 302,
+                [`${ep} responde en menos de 1500ms`]: (r) =>
+                    r.timings.duration < 1500,
             });
 
             if (!isSuccess) {

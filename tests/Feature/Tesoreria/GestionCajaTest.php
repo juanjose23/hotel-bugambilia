@@ -17,12 +17,11 @@ use App\Interactors\Tesoreria\GestionarCaja;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Cuentas\Venta;
-use App\Repository\Models\Facturacion\FacturaAutorizacionDgi;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Tesoreria\MovimientoCaja;
 use App\Repository\Models\Tesoreria\SesionCaja;
 use App\Repository\Models\User;
+use App\Repository\Persistencia\Ventas\VentaRepositorioInterface;
 use App\Repository\Queries\Tesoreria\OperacionCajaQuery;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -155,9 +154,12 @@ test('sin turno el cobro revierte pago y saldo', function () {
     expect(PagoCuenta::count())->toBe(0)->and((float) $this->cuenta->refresh()->total_pagado)->toBe(0.0)->and(MovimientoCaja::count())->toBe(0);
 });
 
-test('fallar emisión revierte pago movimientos venta y clave de cobro', function () {
+test('un fallo guardando la venta revierte el pago, los movimientos y la clave de cobro', function () {
     ($this->abrir)();
-    expect(fn () => app(CobrarDesdeCaja::class)->ejecutar($this->actor->id, $this->cuenta->id, 200.0, true, 999999, Str::uuid()->toString()))->toThrow(DomainException::class);
+    $this->mock(VentaRepositorioInterface::class)
+        ->shouldReceive('crear')->once()->andThrow(new DomainException('No se pudo guardar la venta.'));
+    expect(fn () => app(CobrarDesdeCaja::class)->ejecutar($this->actor->id, $this->cuenta->id, 200.0, false, null, Str::uuid()->toString()))
+        ->toThrow(DomainException::class, 'No se pudo guardar la venta.');
     expect(PagoCuenta::count())->toBe(0)->and(MovimientoCaja::count())->toBe(0)->and(Venta::count())->toBe(0)->and(DB::table('tes_operaciones_cobro')->count())->toBe(0)->and((float) $this->cuenta->refresh()->total_pagado)->toBe(0.0);
 });
 
@@ -167,11 +169,13 @@ test('efectivo en otra moneda se rechaza sin movimientos', function () {
     expect(PagoCuenta::count())->toBe(0)->and(MovimientoCaja::count())->toBe(0);
 });
 
-test('tarjeta no se mezcla con el efectivo físico', function () {
+test('tarjeta requiere turno abierto y no se mezcla con el efectivo fÃ­sico', function () {
+    expect(fn () => app(RegistrarPagoCuenta::class)->ejecutar($this->cuenta, MetodoPago::TARJETA_CREDITO, 40.0, monedaId: $this->moneda->id, usuarioId: $this->actor->id))
+        ->toThrow(DomainException::class, 'Abre tu turno de caja antes de registrar pagos.');
+    ($this->abrir)();
     app(RegistrarPagoCuenta::class)->ejecutar($this->cuenta, MetodoPago::TARJETA_CREDITO, 40.0, monedaId: $this->moneda->id, usuarioId: $this->actor->id);
     expect(PagoCuenta::count())->toBe(1)->and(MovimientoCaja::count())->toBe(0);
 });
-
 test('cierre cuadrado conserva saldos y bloquea nuevos movimientos', function () {
     $s = ($this->abrir)();
     $c = $this->gestion->cerrar($this->actor->id, $s->id, [['moneda_id' => $this->moneda->id, 'importe' => 500.0], ['moneda_id' => $this->otra->id, 'importe' => 20.0]]);
@@ -218,15 +222,13 @@ test('pantallas de cajas turno e historial cargan y permiten abrir desde interfa
     Livewire::test(HistorialCajas::class)->assertSuccessful();
 });
 
-test('cobro liquidado emite factura demo y consume un solo consecutivo', function () {
+test('cobro liquidado conserva una sola venta al reintentar', function () {
     ($this->abrir)();
-    $serie = FacturaSerie::create(['codigo' => 'DEMO-TEST', 'nombre' => 'Serie de prueba', 'prefijo_fiscal' => 'DEMO', 'caja_id' => $this->caja->id, 'siguiente_numero' => 1, 'activa' => true]);
-    FacturaAutorizacionDgi::create(['factura_serie_id' => $serie->id, 'numero_autorizacion' => 'DEMO-NO-VALIDA', 'ruc_emisor' => 'DEMO', 'razon_social_emisor' => 'Emisor ficticio', 'fecha_autorizacion' => today()->subDay(), 'vence_at' => today()->addMonth(), 'rango_desde' => 1, 'rango_hasta' => 99, 'activa' => true]);
     $key = Str::uuid()->toString();
     $c = app(CobrarDesdeCaja::class);
-    $a = $c->ejecutar($this->actor->id, $this->cuenta->id, 200.0, true, $serie->id, $key);
-    $b = $c->ejecutar($this->actor->id, $this->cuenta->id, 200.0, true, $serie->id, $key);
-    expect($a['venta']->id)->toBe($b['venta']->id)->and($a['venta']->facturas()->count())->toBe(1)->and($serie->refresh()->siguiente_numero)->toBe(2);
+    $a = $c->ejecutar($this->actor->id, $this->cuenta->id, 200.0, false, null, $key);
+    $b = $c->ejecutar($this->actor->id, $this->cuenta->id, 200.0, false, null, $key);
+    expect($a['venta']->id)->toBe($b['venta']->id)->and($b['pago_id'])->toBe($a['pago_id'])->and($this->cuenta->ventas()->count())->toBe(1);
 });
 
 test('lector no puede entrar al turno y caja apagada no muestra páginas', function () {

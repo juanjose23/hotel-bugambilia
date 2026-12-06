@@ -1,319 +1,324 @@
-# BusinessLogic del Módulo Restaurante
+# Reglas de negocio de restaurante
 
-## Descripción General
+Contraste: **2026-12-02**. Referencias al esquema actual; no se declara ejecución de pruebas.
 
-Las clases de BusinessLogic contienen las reglas de negocio del módulo Restaurante. Son independientes de Laravel HTTP, Filament, Livewire y la base de datos. Residen en `app/BusinessLogic/Restaurante/`.
+[Flujo del operador](operacion.md) · [Cocina y buffet](../cocina/operacion.md) · [Contratos completos por caso de uso](../auditoria/trazabilidad-casos-uso.md)
 
-## Lista de BusinessLogic
+La cuenta y el pago se comparten con el dominio Cuentas. Pedido/PedidoItem conservan la operación de restaurante. Los valores de estado, las relaciones y las firmas siguientes proceden del archivo enlazado; no son nuevas tablas ni API propuestas.
 
-### Cálculos
+## CalcularSubtotalCarrito
 
-#### CalcularCostoPlato
+**Fuente:** [app/BusinessLogic/Restaurante/Cobro/CalcularSubtotalCarrito.php](../../app/BusinessLogic/Restaurante/Cobro/CalcularSubtotalCarrito.php)
 
-**Ubicación**: `app/BusinessLogic/Restaurante/CalcularCostoPlato.php`
-
-**Responsabilidad**: Calcula el costo total de un plato sumando los costos de sus ingredientes desde el stock de cocina.
-
-**Parámetros**:
-
-- `productoRecetaId`: int (ID del producto que representa la receta)
-
-**Retorno**: array
+**Operaciones públicas declaradas:**
 
 ```php
-[
-    'costo_ingredientes' => float,      // Costo total de ingredientes
-    'margen_sugerido_pct' => int,        // Margen sugerido (55-70%)
-    'precio_sugerido' => float,         // Precio de venta sugerido
-    'items' => [                         // Desglose por ingrediente
-        [
-            'nombre' => string,
-            'cantidad' => float,
-            'costo_unitario' => float,
-            'costo_total' => float,
-            'con_stock' => bool,         // Si hay stock disponible
-        ],
-        ...
-    ]
-]
+public function calcular(array $carrito): float
 ```
 
-**Lógica**:
+**Dependencias de aplicación:** [CalcularSubtotalItems](../../app/BusinessLogic/Shared/Calculos/CalcularSubtotalItems.php)
 
-1. Obtiene ingredientes de la receta desde ProductoKit
-2. Para cada ingrediente:
-    - Busca stock en "Cocina Restaurante"
-    - Obtiene costo_unitario del lote asociado
-    - Calcula costo del ingrediente (cantidad × costo_unitario)
-3. Suma todos los costos = costo total
-4. Calcula margen sugerido según tramo:
-    - Costo < C$50 → 70%
-    - Costo < C$100 → 65%
-    - Costo < C$200 → 60%
-    - Costo ≥ C$200 → 55%
-5. Calcula precio sugerido: `costo_total / (1 - margen/100)`
+## CalcularVueltoCobro
 
-**Dependencias**:
+**Fuente:** [app/BusinessLogic/Restaurante/Cobro/CalcularVueltoCobro.php](../../app/BusinessLogic/Restaurante/Cobro/CalcularVueltoCobro.php)
 
-- `RestauranteRepositorioInterface`
-
----
-
-#### CalcularTotalesCuenta
-
-**Ubicación**: `app/BusinessLogic/Restaurante/CalcularTotalesCuenta.php`
-
-**Responsabilidad**: Calcula los totales de una cuenta (subtotal, descuento, impuesto, propina, total).
-
-**Parámetros**:
-
-- `pedido`: Pedido (con items precargados)
-
-**Retorno**: array
+**Operaciones públicas declaradas:**
 
 ```php
-[
-    'subtotal' => float,     // Suma de items no anulados
-    'descuento' => float,    // Descuento aplicado
-    'impuesto' => float,     // Impuesto calculado
-    'propina' => float,      // Propina calculada
-    'total' => float,        // Total final
-]
+public function calcular(float $montoRecibido, float $saldoPendiente): float
+public function calcularPropinaImplicita(float $montoRecibido, float $saldoPendiente): float
 ```
 
-**Lógica**:
+**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
 
-1. Suma subtotales de items no anulados
-2. Calcula descuento (porcentaje o monto directo)
-3. Calcula base imponible (subtotal - descuento)
-4. Calcula impuesto (porcentaje o monto directo)
-5. Calcula propina (porcentaje o monto directo)
-6. Total = base imponible + impuesto + propina
+## ResolverMonedaCobro
 
-**Requisito**: Los items del pedido deben estar precargados (`loadMissing('items')`)
+**Fuente:** [app/BusinessLogic/Restaurante/Cobro/ResolverMonedaCobro.php](../../app/BusinessLogic/Restaurante/Cobro/ResolverMonedaCobro.php)
 
----
-
-#### CalcularReportesRestaurante
-
-**Ubicación**: `app/BusinessLogic/Restaurante/CalcularReportesRestaurante.php`
-
-**Responsabilidad**: Calcula métricas y reportes del restaurante para el dashboard.
-
-**Parámetros**:
-
-- `fechaInicio`: Carbon
-- `fechaFin`: Carbon
-
-**Retorno**: array con métricas calculadas
-
-**Lógica**:
-
-1. Filtra pedidos en el rango de fechas
-2. Calcula KPIs:
-    - Total de pedidos
-    - Total facturado
-    - Pedidos pagados
-    - Pedidos pendientes
-3. Genera ranking Top 10 platos por cantidad vendida
-4. Agrupa ingresos por categoría de plato
-5. Calcula ticket promedio
-
-**Dependencias**:
-
-- `RestauranteRepositorioInterface`
-
----
-
-### Validaciones
-
-#### ValidarDisponibilidadMesa
-
-**Ubicación**: `app/BusinessLogic/Restaurante/ValidarDisponibilidadMesa.php`
-
-**Responsabilidad**: Valida que una mesa esté disponible para abrir un pedido.
-
-**Parámetros**:
-
-- `mesa`: Espacio
-
-**Lanza**: `RuntimeException` si la mesa no está disponible
-
-**Lógica**:
-
-1. Valida que la mesa exista
-2. Valida que el tipo sea 'mesa'
-3. Valida que el estado sea Disponible
-4. Valida que no tenga un pedido activo
-
----
-
-#### ValidarCapacidadMesasRestaurante
-
-**Ubicación**: `app/BusinessLogic/Restaurante/ValidarCapacidadMesasRestaurante.php`
-
-**Responsabilidad**: Valida que la capacidad total de mesas unidas sea suficiente.
-
-**Parámetros**:
-
-- `mesasIds`: int[]
-- `capacidadRequerida`: int
-
-**Lanza**: `RuntimeException` si la capacidad es insuficiente
-
-**Lógica**:
-
-1. Suma la capacidad de todas las mesas
-2. Compara con capacidad requerida
-3. Si es insuficiente, lanza excepción
-
-**Dependencias**:
-
-- `RestauranteRepositorioInterface`
-
----
-
-#### ValidarDisponibilidadIngredientes
-
-**Ubicación**: `app/BusinessLogic/Restaurante/ValidarDisponibilidadIngredientes.php`
-
-**Responsabilidad**: Valida que haya suficiente stock de ingredientes para un proceso de cocina.
-
-**Parámetros**:
-
-- `productoRecetaId`: int
-- `cantidadPlatos`: int
-
-**Retorno**: bool
-
-**Lógica**:
-
-1. Obtiene ingredientes de la receta
-2. Para cada ingrediente:
-    - Calcula cantidad necesaria (receta × platos)
-    - Valida stock en "Cocina Restaurante"
-3. Retorna true si todos tienen stock suficiente
-
----
-
-### Auditoría
-
-#### RegistrarAuditoriaRestaurante
-
-**Ubicación**: `app/BusinessLogic/Restaurante/RegistrarAuditoriaRestaurante.php`
-
-**Responsabilidad**: Registra una acción de auditoría en el módulo restaurante.
-
-**Parámetros**:
-
-- `accion`: AccionAuditoriaRestaurante
-- `mesaId`: int|null
-- `pedidoId`: int|null
-- `detalles`: array|null
-- `userId`: int|null
-- `ipAddress`: string|null
-
-**Lógica**:
-
-1. Crea registro en AuditoriaRestaurante
-2. Guarda todos los parámetros proporcionados
-3. Timestamp automático en created_at
-
-**Dependencias**:
-
-- `RestauranteRepositorioInterface`
-
----
-
-### Verificaciones
-
-#### VerificarRestauranteActivo
-
-**Ubicación**: `app/BusinessLogic/Restaurante/VerificarRestauranteActivo.php`
-
-**Responsabilidad**: Verifica si el módulo de restaurante está activo en el hotel.
-
-**Retorno**: bool
-
-**Lógica**:
-
-1. Busca espacio de tipo 'restaurante'
-2. Valida que exista y esté activo
-3. Retorna true si está configurado, false en caso contrario
-
-**Dependencias**:
-
-- `RestauranteRepositorioInterface`
-
----
-
-#### AsignarClienteTemporal
-
-**Ubicación**: `app/BusinessLogic/Restaurante/AsignarClienteTemporal.php`
-
-**Responsabilidad**: Asigna un cliente temporal para pedidos de kiosko o sin registro.
-
-**Parámetros**:
-
-- `datos`: array (nombre, email opcional)
-
-**Retorno**: int (ID de la persona creada)
-
-**Lógica**:
-
-1. Busca o crea persona con los datos proporcionados
-2. Marca como cliente temporal
-3. Retorna ID para asociar al pedido
-
----
-
-## Patrón de Diseño
-
-Todas las clases de BusinessLogic siguen este patrón:
+**Operaciones públicas declaradas:**
 
 ```php
-final class NombreBusinessLogic
-{
-    public function __construct(
-        private readonly Dependencia $dependencia,
-    ) {}
-
-    public function ejecutar(...$parametros): Resultado
-    {
-        // Lógica de negocio pura
-        // Sin dependencias de HTTP/Filament
-        // Sin queries directas a BD (via Repository)
-        return $resultado;
-    }
-}
+public function obtenerSimbolo(Moneda $moneda): string
+public function resolverTasaCambio(string $desdeCodigo, string $hastaCodigo): float
+public function resolverMoneda(?int $monedaId): Moneda
 ```
 
-## Reglas
+**Dependencias de aplicación:** [Moneda](../../app/Repository/Models/Monedas/Moneda.php); [ObtenerMonedaPorIdQuery](../../app/Repository/Queries/Monedas/ObtenerMonedaPorIdQuery.php); [ObtenerMonedaPredeterminadaQuery](../../app/Repository/Queries/Monedas/ObtenerMonedaPredeterminadaQuery.php); [ObtenerTasaCambioQuery](../../app/Repository/Queries/Monedas/ObtenerTasaCambioQuery.php); [MonedaHelper](../../app/Support/Barcode/Support/MonedaHelper.php)
 
-- **Independencia**: No dependen de Laravel HTTP, Filament, Livewire
-- **Repository Pattern**: Acceden a datos vía Repository, no queries directos
-- **Constructor Injection**: Usan inyección por constructor
-- **Final Classes**: Todas son clases finales
-- **Strict Types**: Usan `declare(strict_types=1)`
-- **Tipado**: Parámetros y retornos tipados
-- **Sin HTML**: No contienen código HTML ni vistas
-- **Sin Side Effects**: Solo cálculos y validaciones, no persistencia directa
-- **Reutilizables**: Pueden ser usadas desde Interactors, Jobs, etc.
+## ValidarMetodoPago
 
-## Cuándo Usar BusinessLogic vs Interactor
+**Fuente:** [app/BusinessLogic/Restaurante/Cobro/ValidarMetodoPago.php](../../app/BusinessLogic/Restaurante/Cobro/ValidarMetodoPago.php)
 
-**Usar BusinessLogic cuando**:
+**Operaciones públicas declaradas:**
 
-- Es una regla de negocio específica
-- Es un cálculo complejo
-- Es una validación reutilizable
-- No implica persistencia directa
-- No dispara eventos
+```php
+public function validar(MetodoPago $metodo, float $montoRecibido): void
+public function esEfectivo(MetodoPago $metodo): bool
+public function requiereReferencia(MetodoPago $metodo): bool
+public function esCortesia(MetodoPago $metodo): bool
+public function esCreditoCorporativo(MetodoPago $metodo): bool
+public function esPuntosLealtad(MetodoPago $metodo): bool
+public function esCargoHabitacion(MetodoPago $metodo): bool
+```
 
-**Usar Interactor cuando**:
+**Dependencias de aplicación:** [MetodoPago](../../app/Enums/Cuentas/MetodoPago.php)
 
-- Es una acción completa del usuario
-- Involucra múltiples pasos
-- Requiere persistencia
-- Dispara eventos
-- Coordina múltiples BusinessLogic
+## CalcularCantidadIngredienteReceta
+
+**Fuente:** [app/BusinessLogic/Restaurante/Cocina/CalcularCantidadIngredienteReceta.php](../../app/BusinessLogic/Restaurante/Cocina/CalcularCantidadIngredienteReceta.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function ejecutar(ProductoKit $ingrediente, PedidoItem $item): float
+```
+
+**Dependencias de aplicación:** [ProductoKit](../../app/Repository/Models/Inventario/ProductoKit.php); [PedidoItem](../../app/Repository/Models/Restaurante/PedidoItem.php)
+
+## CalcularCostoProcesoCocina
+
+**Fuente:** [app/BusinessLogic/Restaurante/Cocina/CalcularCostoProcesoCocina.php](../../app/BusinessLogic/Restaurante/Cocina/CalcularCostoProcesoCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function calcularDesdeArray(int $cantidadPlatos, array $itemsData): array
+```
+
+**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
+
+## MedidasCocina
+
+**Fuente:** [app/BusinessLogic/Restaurante/Cocina/MedidasCocina.php](../../app/BusinessLogic/Restaurante/Cocina/MedidasCocina.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function resolver(int $id, string $nombre, string $codigo, float $volumenMl = 0, float $pesoGramos = 0, float $unidadesPorEmpaque = 1): array
+```
+
+**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
+
+## SeleccionLotes
+
+**Fuente:** [app/BusinessLogic/Restaurante/Cocina/SeleccionLotes.php](../../app/BusinessLogic/Restaurante/Cocina/SeleccionLotes.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public static function cantidades(mixed $filas): array
+public static function comprobar(array $seleccion, array $consumidos, ?string $motivo): void
+```
+
+**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
+
+## ValidarDisponibilidadIngredientes
+
+**Fuente:** [app/BusinessLogic/Restaurante/Cocina/ValidarDisponibilidadIngredientes.php](../../app/BusinessLogic/Restaurante/Cocina/ValidarDisponibilidadIngredientes.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function validar(float $requerido, float $disponible, string $ingrediente): void
+```
+
+**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
+
+## ConfiguracionRestaurante
+
+**Fuente:** [app/BusinessLogic/Restaurante/ConfiguracionRestaurante.php](../../app/BusinessLogic/Restaurante/ConfiguracionRestaurante.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function costoEnvioBase(): float
+public function pedidoMinimo(): float
+public function deliveryHabilitado(): bool
+public function whatsapp(): string
+public function telefono(): string
+```
+
+**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
+
+## CalcularTotalesCuenta
+
+**Fuente:** [app/BusinessLogic/Restaurante/Cuentas/CalcularTotalesCuenta.php](../../app/BusinessLogic/Restaurante/Cuentas/CalcularTotalesCuenta.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function calcular(Pedido $pedido): array
+```
+
+**Dependencias de aplicación:** [EstadoItemPedido](../../app/Enums/Restaurante/EstadoItemPedido.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php)
+
+## CalcularCostoYDetalleDelivery
+
+**Fuente:** [app/BusinessLogic/Restaurante/Delivery/CalcularCostoYDetalleDelivery.php](../../app/BusinessLogic/Restaurante/Delivery/CalcularCostoYDetalleDelivery.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function ejecutar(?string $notas): array
+```
+
+**Dependencias de aplicación:** [ConfiguracionRestaurante](../../app/BusinessLogic/Restaurante/ConfiguracionRestaurante.php)
+
+## ObtenerDepartamentosDelivery
+
+**Fuente:** [app/BusinessLogic/Restaurante/Delivery/ObtenerDepartamentosDelivery.php](../../app/BusinessLogic/Restaurante/Delivery/ObtenerDepartamentosDelivery.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function ejecutar(bool $soloActivos = false): array
+```
+
+**Dependencias de aplicación:** [ZonaDelivery](../../app/Repository/Models/Restaurante/ZonaDelivery.php); [ObtenerZonasDeliveryQuery](../../app/Repository/Queries/Restaurante/Delivery/ObtenerZonasDeliveryQuery.php)
+
+## ValidarDepartamentoDelivery
+
+**Fuente:** [app/BusinessLogic/Restaurante/Delivery/ValidarDepartamentoDelivery.php](../../app/BusinessLogic/Restaurante/Delivery/ValidarDepartamentoDelivery.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function ejecutar(string $departamento, ?string $municipio = null): array
+```
+
+**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
+
+## ResolverUnionMesasAuto
+
+**Fuente:** [app/BusinessLogic/Restaurante/Mesas/ResolverUnionMesasAuto.php](../../app/BusinessLogic/Restaurante/Mesas/ResolverUnionMesasAuto.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function resolver(
+        Espacio $mesaPrincipal,
+        int $comensalesTotales,
+        Collection $mesasDisponibles
+    ): array
+public function seleccionarMejorAsignacion(int $comensalesTotales, Collection $mesasDisponibles): array
+```
+
+**Dependencias de aplicación:** [EstadoEspacio](../../app/Enums/HabitacionesEspacios/EstadoEspacio.php); [TipoEspacio](../../app/Enums/HabitacionesEspacios/TipoEspacio.php); [Espacio](../../app/Repository/Models/Espacios/Espacio.php)
+
+## ValidarCapacidadMesasRestaurante
+
+**Fuente:** [app/BusinessLogic/Restaurante/Mesas/ValidarCapacidadMesasRestaurante.php](../../app/BusinessLogic/Restaurante/Mesas/ValidarCapacidadMesasRestaurante.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function validar(int $restauranteId, array $metaRestaurante, ?int $espacioIgnoradoId = null): void
+```
+
+**Dependencias de aplicación:** [RestauranteRepositorioInterface](../../app/Repository/Persistencia/Restaurante/RestauranteRepositorioInterface.php)
+
+## ValidarDisponibilidadMesa
+
+**Fuente:** [app/BusinessLogic/Restaurante/Mesas/ValidarDisponibilidadMesa.php](../../app/BusinessLogic/Restaurante/Mesas/ValidarDisponibilidadMesa.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function validar(Espacio $mesa): void
+```
+
+**Dependencias de aplicación:** [ValidarEspacioOperativoConActivo](../../app/BusinessLogic/Espacios/ValidarEspacioOperativoConActivo.php); [EstadoEspacio](../../app/Enums/HabitacionesEspacios/EstadoEspacio.php); [Espacio](../../app/Repository/Models/Espacios/Espacio.php)
+
+## ValidarTransicionMesa
+
+**Fuente:** [app/BusinessLogic/Restaurante/Mesas/ValidarTransicionMesa.php](../../app/BusinessLogic/Restaurante/Mesas/ValidarTransicionMesa.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function validar(
+        EstadoEspacio $actual,
+        EstadoEspacio $nuevo,
+        MotivoTransicionMesa $motivo = MotivoTransicionMesa::Manual,
+    ): void
+```
+
+**Dependencias de aplicación:** [EstadoEspacio](../../app/Enums/HabitacionesEspacios/EstadoEspacio.php); [MotivoTransicionMesa](../../app/Enums/Restaurante/MotivoTransicionMesa.php)
+
+## VerificarRestauranteActivo
+
+**Fuente:** [app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php](../../app/BusinessLogic/Restaurante/Mesas/VerificarRestauranteActivo.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function estaActivo(): bool
+public function estaHabilitadoWeb(): bool
+```
+
+**Dependencias de aplicación:** [ObtenerRestauranteActivoQuery](../../app/Repository/Queries/Restaurante/Mesas/ObtenerRestauranteActivoQuery.php)
+
+## AsignarClienteTemporal
+
+**Fuente:** [app/BusinessLogic/Restaurante/Pedidos/AsignarClienteTemporal.php](../../app/BusinessLogic/Restaurante/Pedidos/AsignarClienteTemporal.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function resolverNombreCliente(?Espacio $mesa, ?string $nombreClienteExplicit): string
+```
+
+**Dependencias de aplicación:** [Espacio](../../app/Repository/Models/Espacios/Espacio.php)
+
+## CalcularCostoPlato
+
+**Fuente:** [app/BusinessLogic/Restaurante/Platos/CalcularCostoPlato.php](../../app/BusinessLogic/Restaurante/Platos/CalcularCostoPlato.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function ejecutar(int $productoRecetaId): array
+```
+
+**Dependencias de aplicación:** [UbicacionCocina](../../app/Enums/Restaurante/UbicacionCocina.php); [RestauranteRepositorioInterface](../../app/Repository/Persistencia/Restaurante/RestauranteRepositorioInterface.php)
+
+## CalcularReportesRestaurante
+
+**Fuente:** [app/BusinessLogic/Restaurante/Reportes/CalcularReportesRestaurante.php](../../app/BusinessLogic/Restaurante/Reportes/CalcularReportesRestaurante.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function calcular(Collection $pedidos, Collection $pedidoItems): array
+```
+
+**Dependencias de aplicación:** [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php)
+
+## ValidarMontoSuficienteCobro
+
+**Fuente:** [app/BusinessLogic/Restaurante/Validaciones/ValidarMontoSuficienteCobro.php](../../app/BusinessLogic/Restaurante/Validaciones/ValidarMontoSuficienteCobro.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function validar(float $montoRecibido, float $montoRequerido, ?string $monedaSimbolo = null): void
+```
+
+**Dependencias de aplicación:** [MonedaHelper](../../app/Support/Barcode/Support/MonedaHelper.php)
+
+## ValidarTransicionPedido
+
+**Fuente:** [app/BusinessLogic/Restaurante/Validaciones/ValidarTransicionPedido.php](../../app/BusinessLogic/Restaurante/Validaciones/ValidarTransicionPedido.php)
+
+**Operaciones públicas declaradas:**
+
+```php
+public function esEstadoTerminal(EstadoPedido $estado): bool
+public function puedeCancelar(Pedido $pedido): void
+public function puedeSeparar(Pedido $pedido): void
+public function puedeCargarACuenta(Pedido $pedido): void
+public function puedeCerrar(Pedido $pedido): void
+public function puedeModificarItems(Pedido $pedido): void
+```
+
+**Dependencias de aplicación:** [EstadoPedido](../../app/Enums/Restaurante/EstadoPedido.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php)

@@ -6,7 +6,6 @@ namespace App\Interactors\Reportes\Financiero;
 
 use App\Interactors\Reportes\RegistrarAuditoriaReporte;
 use App\Repository\Queries\Reportes\CuentasCobrarQuery;
-use App\Repository\Queries\Reportes\FacturacionVentasQuery;
 use App\Repository\Queries\Reportes\ResumenEjecutivoQuery;
 use App\Support\Barcode\Support\HotelInfo;
 use App\Support\Barcode\Support\Pdf\FormatoPagina;
@@ -21,7 +20,6 @@ final readonly class GenerarReporteFinanciero
 {
     public function __construct(
         private readonly CuentasCobrarQuery $cuentasCobrar,
-        private readonly FacturacionVentasQuery $facturacionVentas,
         private readonly ResumenEjecutivoQuery $resumenEjecutivo,
         private readonly RegistrarAuditoriaReporte $auditoria,
     ) {}
@@ -35,7 +33,6 @@ final readonly class GenerarReporteFinanciero
 
         return match ($reportName) {
             'cuentasCobrarPdf' => $this->cuentasCobrarPdf($fechaInicio, $fechaFin, $formatoPagina),
-            'facturacionVentasPdf' => $this->facturacionVentasPdf($fechaInicio, $fechaFin, $formatoPagina),
             'resumenEjecutivoPdf' => $this->resumenEjecutivoPdf($fechaInicio, $fechaFin, $formatoPagina),
             default => throw new InvalidArgumentException("Reporte Financiero '$reportName' no soportado."),
         };
@@ -63,7 +60,7 @@ final readonly class GenerarReporteFinanciero
     {
         $layout = $this->layoutPdf($formatoPagina);
         $reservasConSaldo = $this->cuentasCobrar->reservasConSaldo($fechaInicio, $fechaFin);
-        $cuentasPendientes = $this->cuentasCobrar->cuentasPendientes();
+        $cuentasPendientes = $this->cuentasCobrar->cuentasPendientes($fechaInicio, $fechaFin);
 
         $paginasReservas = (new ReportePaginador($layout))->paginar(
             items: collect($reservasConSaldo->all()),
@@ -78,14 +75,14 @@ final readonly class GenerarReporteFinanciero
         );
 
         $pdf = Pdf::loadView('reports.financiero.reporte-cuentas-cobrar', [
-            'titulo' => 'Reporte de Cuentas por Cobrar y Antigüedad de Saldos',
+            'titulo' => 'Saldos pendientes de obligaciones creadas en el período',
             'codigo' => 'HTB-FIN-001',
             'datosHotel' => $this->datosHotel(),
             'fechaInicio' => $fechaInicio,
             'fechaFin' => $fechaFin,
             'paginasReservas' => $paginasReservas,
             'paginasCuentas' => $paginasCuentas,
-            'totalPendiente' => $this->monto($reservasConSaldo->sum('saldo')) + $this->monto($cuentasPendientes->sum('saldo')),
+            'totalesPorMoneda' => $this->cuentasCobrar->totalesPorMoneda($fechaInicio, $fechaFin),
             'totalRegistros' => $reservasConSaldo->count() + $cuentasPendientes->count(),
             ...$this->parametrosLayout($layout),
         ])->setPaper(
@@ -101,49 +98,13 @@ final readonly class GenerarReporteFinanciero
         return $pdf->stream("Reporte_Cuentas_Por_Cobrar_{$fechaInicio}_{$fechaFin}.pdf");
     }
 
-    public function facturacionVentasPdf(string $fechaInicio, string $fechaFin, ?string $formatoPagina = null): Response
-    {
-        $layout = $this->layoutPdf($formatoPagina);
-        $facturas = $this->facturacionVentas->porRango($fechaInicio, $fechaFin);
-
-        $paginas = (new ReportePaginador($layout))->paginar(
-            items: collect($facturas->all()),
-            tipo: TiposReporte::TABLA_SIMPLE,
-            altoExtraPrimeraPaginaMm: 10,
-        );
-
-        $pdf = Pdf::loadView('reports.financiero.reporte-facturacion-ventas', [
-            'titulo' => 'Reporte de Facturación Fiscal y Ventas Totalizadas',
-            'codigo' => 'HTB-FIN-002',
-            'datosHotel' => $this->datosHotel(),
-            'fechaInicio' => $fechaInicio,
-            'fechaFin' => $fechaFin,
-            'paginas' => $paginas,
-            'totalSubtotal' => $facturas->sum('subtotal'),
-            'totalImpuestos' => $facturas->sum('iva_total'),
-            'totalGeneral' => $facturas->sum('total'),
-            'totalRegistros' => $facturas->count(),
-            ...$this->parametrosLayout($layout),
-        ])->setPaper(
-            $layout->tamano->dompdfName(),
-            $layout->orientacion->dompdfName(),
-        );
-
-        $this->auditoria->ejecutar('HTB-FIN-002', [
-            'fecha_inicio' => $fechaInicio,
-            'fecha_fin' => $fechaFin,
-        ]);
-
-        return $pdf->stream("Reporte_Facturacion_Ventas_{$fechaInicio}_{$fechaFin}.pdf");
-    }
-
     public function resumenEjecutivoPdf(string $fechaInicio, string $fechaFin, ?string $formatoPagina = null): Response
     {
         $layout = $this->layoutPdf($formatoPagina);
         $resumen = $this->resumenEjecutivo->paraRango($fechaInicio, $fechaFin);
 
         $pdf = Pdf::loadView('reports.financiero.reporte-resumen-ejecutivo', [
-            'titulo' => 'Resumen Ejecutivo de Rendimiento y Tomador de Decisiones',
+            'titulo' => 'Resumen operativo financiero por moneda',
             'codigo' => 'HTB-FIN-003',
             'datosHotel' => $this->datosHotel(),
             'fechaInicio' => $fechaInicio,
@@ -161,11 +122,6 @@ final readonly class GenerarReporteFinanciero
         ]);
 
         return $pdf->stream("Reporte_Resumen_Ejecutivo_{$fechaInicio}_{$fechaFin}.pdf");
-    }
-
-    private function monto(mixed $valor): float
-    {
-        return is_numeric($valor) ? (float) $valor : 0.0;
     }
 
     private function layoutPdf(?string $formatoPagina = null): LayoutPdf

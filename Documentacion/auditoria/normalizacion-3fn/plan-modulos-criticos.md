@@ -16,11 +16,11 @@ Se preparó en el proyecto una migración posterior y reversible:
 
 `database/migrations/Cuentas/2026_10_30_000001_add_missing_financial_foreign_keys.php`.
 
-| Relación protegida | Regla incorporada | Índice |
-|---|---|---|
+| Relación protegida                   | Regla incorporada                                         | Índice                        |
+| ------------------------------------ | --------------------------------------------------------- | ----------------------------- |
 | `cuentas.estancia_id → estancias.id` | FK opcional; impedir borrado físico de estancia vinculada | Nuevo índice en `estancia_id` |
-| `pedidos.cuenta_id → cuentas.id` | FK opcional; impedir borrado físico de cuenta vinculada | Reutiliza el índice existente |
-| `pagos_cuenta.venta_id → ventas.id` | FK opcional; impedir borrado físico de venta vinculada | Nuevo índice en `venta_id` |
+| `pedidos.cuenta_id → cuentas.id`     | FK opcional; impedir borrado físico de cuenta vinculada   | Reutiliza el índice existente |
+| `pagos_cuenta.venta_id → ventas.id`  | FK opcional; impedir borrado físico de venta vinculada    | Nuevo índice en `venta_id`    |
 
 No se reescribieron migraciones antiguas ni se rellenaron relaciones vacías. NULL continúa significando ausencia de vínculo. No se utiliza CASCADE ni se borran relaciones para conseguir que una migración pase. Si existen huérfanos, la migración debe fallar para permitir su conciliación.
 
@@ -28,13 +28,13 @@ No se reescribieron migraciones antiguas ni se rellenaron relaciones vacías. NU
 
 ## Plan por módulo
 
-| Orden | Módulo | Trabajo necesario | Condición de aceptación |
-|---|---|---|---|
-| 1 | Cuentas | Proteger las tres relaciones anteriores. Definir el significado de `reserva_id` frente a la reserva de `estancia_id`. Documentar apertura, cargos, pagos, saldos y cierre. | Sin referencias inexistentes; reservas y estancias coherentes; pagos y documentos históricos sin cambios. |
-| 2 | Habitaciones | Separar las vistas de habitación en una relación con catálogo. Revisar los campos compartidos con el recurso reservable y distinguir características físicas de reglas de ocupación. | Cada etiqueta original queda mapeada o identificada como pendiente; filtros, edición y detalle funcionan; no cambia el precio pactado de reservas anteriores. |
-| 3 | Espacios | Revisar jerarquía padre/hijo, capacidad física, habilitación para reservas y reglas de disponibilidad. Definir la responsabilidad de cada atributo respecto al recurso reservable. | Restaurante, mesas y salones conservan su jerarquía; no se duplica una asignación de recurso; no se alteran precios ni servicios polimórficos. |
-| 4 | Reservas y estancias | Dar a cada recurso reservado sus fechas, estado y ocupantes mediante los detalles. Reconciliar acompañantes históricos y separar datos del solicitante, huésped y pagador. Distinguir horario programado de entrada/salida real. | Una reserva con varias habitaciones o espacios mantiene cada ocupación y huésped correcto; disponibilidad, cambios, cancelación y check-in/out siguen funcionando. |
-| 5 | Facturación | Clasificar datos maestros, hechos fiscales históricos y resultados calculados. Revisar las dependencias entre cuenta, venta, factura y líneas; definir fuente de cada importe y versión fiscal antes de retirar duplicidades. | Importes, numeración, receptor, tasa, impuesto y autorización de documentos emitidos se reproducen exactamente; emisión, anulación y conciliación conservan trazabilidad. |
+| Orden | Módulo               | Trabajo necesario                                                                                                                                                                                                                | Condición de aceptación                                                                                                                                                   |
+| ----- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Cuentas              | Proteger las tres relaciones anteriores. Definir el significado de `reserva_id` frente a la reserva de `estancia_id`. Documentar apertura, cargos, pagos, saldos y cierre.                                                       | Sin referencias inexistentes; reservas y estancias coherentes; pagos y documentos históricos sin cambios.                                                                 |
+| 2     | Habitaciones         | Separar las vistas de habitación en una relación con catálogo. Revisar los campos compartidos con el recurso reservable y distinguir características físicas de reglas de ocupación.                                             | Cada etiqueta original queda mapeada o identificada como pendiente; filtros, edición y detalle funcionan; no cambia el precio pactado de reservas anteriores.             |
+| 3     | Espacios             | Revisar jerarquía padre/hijo, capacidad física, habilitación para reservas y reglas de disponibilidad. Definir la responsabilidad de cada atributo respecto al recurso reservable.                                               | Restaurante, mesas y salones conservan su jerarquía; no se duplica una asignación de recurso; no se alteran precios ni servicios polimórficos.                            |
+| 4     | Reservas y estancias | Dar a cada recurso reservado sus fechas, estado y ocupantes mediante los detalles. Reconciliar acompañantes históricos y separar datos del solicitante, huésped y pagador. Distinguir horario programado de entrada/salida real. | Una reserva con varias habitaciones o espacios mantiene cada ocupación y huésped correcto; disponibilidad, cambios, cancelación y check-in/out siguen funcionando.        |
+| 5     | Facturación          | Clasificar datos maestros, hechos fiscales históricos y resultados calculados. Revisar las dependencias entre cuenta, venta, factura y líneas; definir fuente de cada importe y versión fiscal antes de retirar duplicidades.    | Importes, numeración, receptor, tasa, impuesto y autorización de documentos emitidos se reproducen exactamente; emisión, anulación y conciliación conservan trazabilidad. |
 
 ## Dependencias que debemos resolver antes de retirar columnas
 

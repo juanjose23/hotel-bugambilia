@@ -10,7 +10,6 @@ use App\Enums\HabitacionesEspacios\TipoEspacio;
 use App\Enums\HabitacionesEspacios\TipoServicioEspacio;
 use App\Repository\Models\Catalogos\Ubicacion;
 use App\Repository\Models\Espacios\Espacio;
-use App\Support\Barcode\Support\MonedaHelper;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -323,26 +322,6 @@ class EspacioForm
                                     ->suffix(' mesas')
                                     ->prefixIcon(Heroicon::TableCells),
 
-                                Toggle::make('meta_datos.permite_delivery')
-                                    ->label('Habilitar Pedidos a Domicilio (Delivery)')
-                                    ->helperText('Permite a los clientes armar su carrito y enviar pedidos por WhatsApp desde la página pública.')
-                                    ->default(true),
-
-                                TextInput::make('meta_datos.costo_delivery')
-                                    ->label('Costo de Envío / Delivery')
-                                    ->placeholder('Ej. 50')
-                                    ->numeric()
-                                    ->prefix(MonedaHelper::simbolo())
-                                    ->default(50)
-                                    ->prefixIcon(Heroicon::Truck),
-
-                                TextInput::make('meta_datos.pedido_minimo')
-                                    ->label('Monto Mínimo de Pedido')
-                                    ->placeholder('Ej. 100')
-                                    ->numeric()
-                                    ->prefix(MonedaHelper::simbolo())
-                                    ->default(0)
-                                    ->prefixIcon(Heroicon::Banknotes),
                             ])
                             ->visible(fn ($get) => $get('tipo') === TipoEspacio::RESTAURANTE->value),
 

@@ -15,9 +15,9 @@
                 <td><span class="sku-code">{{ $reserva->codigo_reserva }}</span></td>
                 <td>{{ $reserva->cliente?->persona?->nombre_completo ?? 'N/A' }}</td>
                 <td>{{ $reserva->habitacion?->nombre ?? 'N/A' }}</td>
-                <td class="amount" style="text-align: right;">$ {{ number_format((float) $reserva->total, 2) }}</td>
-                <td class="amount positive" style="text-align: right; color: #047857; font-weight: bold;">$ {{ number_format((float) $reserva->total_pagado, 2) }}</td>
-                <td class="amount danger" style="text-align: right; color: #b91c1c; font-weight: bold;">$ {{ number_format((float) $reserva->saldo, 2) }}</td>
+                <td class="amount" style="text-align: right;">{{ $reserva->moneda?->codigo ?? 'SIN_MONEDA' }} {{ number_format((float) $reserva->total, 2) }}</td>
+                <td class="amount positive" style="text-align: right; color: #047857; font-weight: bold;">{{ $reserva->moneda?->codigo ?? 'SIN_MONEDA' }} {{ number_format((float) $reserva->total_pagado, 2) }}</td>
+                <td class="amount danger" style="text-align: right; color: #b91c1c; font-weight: bold;">{{ $reserva->moneda?->codigo ?? 'SIN_MONEDA' }} {{ number_format((float) $reserva->saldo, 2) }}</td>
             </tr>
         @empty
             <tr>

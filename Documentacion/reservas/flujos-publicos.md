@@ -1,19 +1,21 @@
 # Flujos Publicos de Reservas y Actualizaciones Recientes
 
+> Actualización operativa 2026-12-02: [Reservas, recepción y estancias](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## Alcance
 
 Este documento complementa `arquitectura-reservaciones.md` con el comportamiento publico de reservas en Inertia, los pagos por Stripe, la cuenta de estancia, promociones y la disponibilidad de habitaciones ocupadas.
 
 ## 1. Reserva Publica de Habitacion
 
-- **Descripcion de la Pantalla / Vista:** `/habitaciones/{slug}/reservar`, renderizada por `habitaciones/HabitacionReservar`.
+- **Descripcion de la Pantalla / Vista:** `/habitaciones/{slug}/reservar`, renderizada por `reservas/ReservarHabitacion`.
 - **Disparador (Trigger):** Boton de reserva desde el detalle de una habitacion.
 - **Flujo Paso a Paso:**
-    1. `HabitacionController::mostrarReserva` obtiene el detalle de la habitacion con `ObtenerHabitacionDetalleLanding`.
+    1. `HabitacionController::mostrarReserva` obtiene el detalle de la habitacion con `ObtenerHabitacionDetalle`.
     2. Carga opciones publicas de reserva desde `ObtenerOpcionesReservaPublicaQuery`.
     3. Carga disponibilidad de la habitacion exacta con `ObtenerDiasAgotadosHabitacionQuery::porHabitacion`.
     4. Inertia entrega a React: `room`, `opcionesReserva`, `diasAgotadosHabitacion`, `ocupacionHabitacionPorDia` y `totalHabitacionesCategoria`.
-    5. `HabitacionReservar` inicializa `useFormularioReservaHabitacion` y `useCalculoFechasDisponibilidad`.
+    5. `ReservarHabitacion` inicializa `useCrearReservaForm` y usa `CalendarioRangoReserva` para fechas.
     6. El usuario completa el flujo por pasos:
         - Fechas y titular.
         - Huespedes.
@@ -26,13 +28,13 @@ Este documento complementa `arquitectura-reservaciones.md` con el comportamiento
 
 ## 2. Bloqueo de Dias Ocupados en Calendario
 
-- **Descripcion de la Pantalla / Vista:** Calendario de disponibilidad dentro de `SelectorFechasEstancia`.
+- **Descripcion de la Pantalla / Vista:** Calendario de disponibilidad dentro de `ReservaPasoFechas` (`CalendarioRangoReserva`).
 - **Disparador (Trigger):** Carga inicial de la pantalla de reserva o seleccion de fechas.
 - **Flujo Paso a Paso:**
     1. El backend calcula ocupacion desde `reserva_detalles` activos y reservas legacy compatibles.
     2. Para la pantalla de reserva de una habitacion, se usa `porHabitacion`, no el total de la categoria.
     3. Cada noche ocupada se marca en `diasAgotadosHabitacion`.
-    4. `useCalculoFechasDisponibilidad` convierte esos dias en un `Set`.
+    4. `CalendarioRangoReserva` (con el estado de `useCalendarioRango`) convierte esos dias en un `Set`.
     5. `esFechaDeshabilitada` bloquea fechas pasadas, fechas ocupadas y rangos que atraviesan una noche ocupada.
     6. `fechaEstaAgotada` aplica estilos de no disponible en el calendario.
     7. Si el usuario intenta seleccionar un rango con noches no disponibles, el sistema limpia el checkout y muestra alerta.
@@ -42,7 +44,7 @@ Este documento complementa `arquitectura-reservaciones.md` con el comportamiento
 - **Descripcion de la Pantalla / Vista:** `/espacios/{slug}/reservar`, renderizada por `EspacioReservar`.
 - **Disparador (Trigger):** Boton de reserva desde el detalle de un espacio.
 - **Flujo Paso a Paso:**
-    1. El formulario usa componentes compartidos de `resources/js/modules/reservations`.
+    1. El formulario usa componentes compartidos de `resources/js/modules/reservas`.
     2. El usuario selecciona fecha, hora, datos del titular y complementos.
     3. El backend resuelve el recurso con `ResolverIdEntidadPrincipal`.
     4. Para restaurante/espacios, `DisponibilidadRecursoQuery` valida conflictos de horario del recurso.
@@ -57,10 +59,10 @@ Este documento complementa `arquitectura-reservaciones.md` con el comportamiento
     1. El frontend envia tipo y canal de pago.
     2. `ReservaController` asegura valores por defecto: `abono_50`, `stripe` y origen `publico`.
     3. `CrearReserva` crea la reserva y deja metadata de politica de pago.
-    4. Si corresponde Stripe, se genera intento de pago con `CrearIntentoPagoStripeReserva`.
+    4. Si corresponde Stripe, se genera intento de pago con `CrearIntentoPagoStripe`.
     5. La transaccion queda registrada como pendiente.
     6. Stripe confirma por webhook.
-    7. `ConfirmarPagoStripeReserva` aplica pago a cuenta, concilia y confirma la reserva.
+    7. `ConfirmarPagoStripe` aplica pago a cuenta, concilia y confirma la reserva.
 
 ## 5. Promociones y Complementos
 
@@ -68,7 +70,7 @@ Este documento complementa `arquitectura-reservaciones.md` con el comportamiento
 - **Disparador (Trigger):** Usuario selecciona servicios, espacios adicionales o promocion.
 - **Flujo Paso a Paso:**
     1. `ObtenerOpcionesReservaPublicaQuery` carga servicios, espacios y promociones disponibles.
-    2. `SeccionesAdicionalesReserva` permite seleccionar complementos.
+    2. `ReservaPasoServicios` permite seleccionar complementos.
     3. El payload envia `servicios_adicionales`, `espacios_adicionales` y `promocion_id`.
     4. `ValidarSeleccionAdicionales` resuelve entidades y tarifas.
     5. `AplicarPromocionReserva` calcula descuento o precio de paquete.
@@ -76,7 +78,7 @@ Este documento complementa `arquitectura-reservaciones.md` con el comportamiento
 
 ## 6. Cuenta de Estancia
 
-- **Descripcion de la Pantalla / Vista:** Seccion `SolicitudCuentaEstancia` dentro del paso de complementos.
+- **Descripcion de la Pantalla / Vista:** Seccion de cuenta de estancia dentro del paso de complementos (`ReservaPasoServicios`).
 - **Disparador (Trigger):** El cliente solicita una cuenta para cargar consumos durante su estancia.
 - **Flujo Paso a Paso:**
     1. El usuario activa `solicita_cuenta`.
@@ -88,28 +90,30 @@ Este documento complementa `arquitectura-reservaciones.md` con el comportamiento
 ## Componentes Frontend Principales
 
 ```
-resources/js/pages/habitaciones/HabitacionReservar.tsx
-resources/js/modules/reservations/components/PlantillaProcesoReserva.tsx
-resources/js/modules/reservations/components/PasosReservaHabitacion.tsx
-resources/js/modules/reservations/components/SelectorFechasEstancia.tsx
-resources/js/modules/reservations/components/SelectorHuespedes.tsx
-resources/js/modules/reservations/components/SeccionesAdicionalesReserva.tsx
-resources/js/modules/reservations/components/ResumenConfirmacionReserva.tsx
-resources/js/modules/reservations/hooks/useFormularioReservaHabitacion.ts
-resources/js/modules/reservations/hooks/useCalculoFechasDisponibilidad.ts
-resources/js/modules/reservations/stores/useAlmacenReserva.ts
+resources/js/pages/reservas/ReservarHabitacion.tsx
+resources/js/modules/reservas/components/ReservaPasoCliente.tsx
+resources/js/modules/reservas/components/ReservaPasoFechas.tsx
+resources/js/modules/reservas/components/ReservaPasoServicios.tsx
+resources/js/modules/reservas/components/ReservaPasoPago.tsx
+resources/js/modules/reservas/components/ReservaResumenSidebar.tsx
+resources/js/modules/reservas/components/ReservaConfirmada.tsx
+resources/js/modules/reservas/components/CalendarioRangoReserva.tsx
+resources/js/modules/reservas/components/StripePaymentForm.tsx
+resources/js/modules/reservas/hooks/useCrearReservaForm.ts
+resources/js/modules/reservas/hooks/usePagoReserva.ts
+resources/js/modules/reservas/hooks/useCancelarReserva.ts
 ```
 
 ## Backend Principal
 
 ```
 app/Http/Controllers/Habitaciones/HabitacionController.php
-app/Http/Controllers/ReservaController.php
+app/Http/Controllers/Reservas/ReservaController.php
 app/Interactors/Reservas/Gestion/CrearReserva.php
-app/BusinessLogic/Reservas/ParsearPayloadReserva.php
-app/BusinessLogic/Reservas/ResolverHabitacionDisponibleLogica.php
-app/BusinessLogic/Reservas/ValidarFechasReserva.php
-app/BusinessLogic/Reservas/AplicarPromocionReserva.php
+app/BusinessLogic/Reservas/Support/ParsearPayloadReserva.php
+app/BusinessLogic/Reservas/Resolutores/ResolverHabitacionDisponibleLogica.php
+app/BusinessLogic/Reservas/Validaciones/ValidarFechasReserva.php
+app/BusinessLogic/Reservas/Calculos/AplicarPromocionReserva.php
 app/Repository/Queries/Reservas/ObtenerDiasAgotadosHabitacionQuery.php
 app/Repository/Queries/Reservas/DisponibilidadRecursoQuery.php
 ```

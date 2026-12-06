@@ -23,7 +23,8 @@
 @endsection
 
 @section('content')
-    <div class="section-header">1. Reservaciones con Saldo Pendiente de Cobro</div>
+    <p>Saldos actuales de obligaciones creadas entre las fechas seleccionadas. Las cuentas sustituyen el saldo espejo de su reserva. Los importes se mantienen en su moneda original.</p>
+    <div class="section-header">1. Reservas sin cuenta vinculada con saldo pendiente</div>
     @include('reports.layout.partials.paginated-table', [
         'paginas' => $paginasReservas,
         'datosHotel' => $datosHotel,
@@ -34,7 +35,7 @@
 
     <div class="page-break"></div>
 
-    <div class="section-header">2. Folios y Cuentas Abiertas con Saldo Pendiente</div>
+    <div class="section-header">2. Cuentas con saldo pendiente</div>
     @include('reports.layout.partials.paginated-table', [
         'paginas' => $paginasCuentas,
         'datosHotel' => $datosHotel,
@@ -44,6 +45,10 @@
     ])
 
     <div class="total-box">
-        Monto Total Consolidado por Cobrar: <strong>$ {{ number_format((float) $totalPendiente, 2) }}</strong>
+        @forelse($totalesPorMoneda as $total)
+            <p>Saldo {{ $total['codigo'] }}: <strong>{{ number_format($total['total'], 2) }}</strong> · {{ $total['registros'] }} obligaciones</p>
+        @empty
+            <p>Sin saldos pendientes en el período.</p>
+        @endforelse
     </div>
 @endsection

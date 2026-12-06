@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Filament\Pages\Reportes;
 
 use App\Filament\Shared\Concerns\ManejaPaginaReporte;
+use App\Interactors\Reportes\Financiero\AutorizarReporteFinanciero;
 use App\Repository\Queries\Reportes\ObtenerMetricasEjecutivasQuery;
+use App\Repository\Queries\Reportes\ResumenEjecutivoQuery;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Closure;
@@ -18,6 +20,8 @@ use UnitEnum;
 
 /**
  * @property Schema $reportForm
+ *
+ * @phpstan-import-type ResumenMoneda from ResumenEjecutivoQuery
  */
 class ReportesEjecutivos extends Page implements HasForms
 {
@@ -55,9 +59,10 @@ class ReportesEjecutivos extends Page implements HasForms
 
     public float $totalCuentasPorCobrar = 0.0;
 
-    public float $totalFacturadoFiscal = 0.0;
-
     public int $cantidadReservas = 0;
+
+    /** @var list<ResumenMoneda> */
+    public array $resumenPorMoneda = [];
 
     public function boot(ObtenerMetricasEjecutivasQuery $metricasQuery): void
     {
@@ -66,8 +71,15 @@ class ReportesEjecutivos extends Page implements HasForms
 
     public function mount(): void
     {
+        $reporteInicial = null;
+        foreach (['resumen_ejecutivo', 'cuentas_cobrar'] as $reporte) {
+            if (app(AutorizarReporteFinanciero::class)->puede($reporte)) {
+                $reporteInicial = $reporte;
+                break;
+            }
+        }
         $this->reportData = [
-            'reporte' => 'resumen_ejecutivo',
+            'reporte' => $reporteInicial,
             'fecha_inicio' => now()->startOfMonth()->format('Y-m-d'),
             'fecha_fin' => now()->format('Y-m-d'),
         ];
@@ -78,6 +90,12 @@ class ReportesEjecutivos extends Page implements HasForms
 
     public function cargarMetricas(?ObtenerMetricasEjecutivasQuery $metricasQuery = null): void
     {
+        if (! app(AutorizarReporteFinanciero::class)->puede('HTB-FIN-003')) {
+            $this->resumenPorMoneda = [];
+
+            return;
+        }
+
         $query = $metricasQuery ?? $this->metricasQuery;
 
         $rawFechaInicio = $this->reportData['fecha_inicio'] ?? null;
@@ -92,7 +110,7 @@ class ReportesEjecutivos extends Page implements HasForms
         $this->totalRecaudado = $metricas['totalRecaudado'];
         $this->cantidadReservas = $metricas['cantidadReservas'];
         $this->totalCuentasPorCobrar = $metricas['totalCuentasPorCobrar'];
-        $this->totalFacturadoFiscal = $metricas['totalFacturadoFiscal'];
+        $this->resumenPorMoneda = $metricas['resumenPorMoneda'];
     }
 
     protected function getLabelReporte(): string
@@ -114,7 +132,6 @@ class ReportesEjecutivos extends Page implements HasForms
 
         return $user->can('Page:ReportesEjecutivos')
             || $user->can('Financiero:ReporteResumenEjecutivo')
-            || $user->can('Financiero:ReporteCuentasCobrar')
-            || $user->can('Financiero:ReporteFacturacionVentas');
+            || $user->can('Financiero:ReporteCuentasCobrar');
     }
 }

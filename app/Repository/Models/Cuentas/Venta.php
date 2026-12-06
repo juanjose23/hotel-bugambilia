@@ -6,7 +6,6 @@ namespace App\Repository\Models\Cuentas;
 
 use App\Enums\Cuentas\EstadoVenta;
 use App\Repository\Models\Clientes\Cliente;
-use App\Repository\Models\Facturacion\Factura;
 use App\Repository\Models\Facturacion\PagoTransaccion;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\User;
@@ -91,12 +90,6 @@ final class Venta extends Model implements AuditableContract
     public function detalles(): HasMany
     {
         return $this->hasMany(VentaDetalle::class);
-    }
-
-    /** @return HasMany<Factura, $this> */
-    public function facturas(): HasMany
-    {
-        return $this->hasMany(Factura::class);
     }
 
     /** @return HasMany<PagoTransaccion, $this> */

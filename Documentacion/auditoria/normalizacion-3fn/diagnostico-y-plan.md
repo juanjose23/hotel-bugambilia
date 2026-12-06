@@ -8,17 +8,17 @@ Se revisó la estructura completa de **hotel_bugambilias**, base principal local
 
 **Todavía no se certifica toda la base en 3FN.** Este trabajo entrega el inventario estructural, hallazgos medidos y las decisiones necesarias para normalizar por etapas. Las dependencias funcionales se definen por las reglas del negocio; no pueden deducirse completamente del nombre de una columna, una clave `id` o una muestra de registros.
 
-| Elemento observado | Cantidad |
-|---|---:|
-| Tablas | 148 |
-| Columnas | 1.700 |
-| Registros contados, incluidos borrados lógicos | 2.594.970 |
-| Tablas con clave primaria | 148 de 148 |
-| Claves primarias compuestas | 4 |
-| Claves foráneas declaradas | 357 |
-| Restricciones UNIQUE, sin contar índices únicos independientes | 93 |
-| Columnas JSON/JSONB | 27 |
-| Consultas de perfilado principal | 72, todas concluyeron |
+| Elemento observado                                             |              Cantidad |
+| -------------------------------------------------------------- | --------------------: |
+| Tablas                                                         |                   148 |
+| Columnas                                                       |                 1.700 |
+| Registros contados, incluidos borrados lógicos                 |             2.594.970 |
+| Tablas con clave primaria                                      |            148 de 148 |
+| Claves primarias compuestas                                    |                     4 |
+| Claves foráneas declaradas                                     |                   357 |
+| Restricciones UNIQUE, sin contar índices únicos independientes |                    93 |
+| Columnas JSON/JSONB                                            |                    27 |
+| Consultas de perfilado principal                               | 72, todas concluyeron |
 
 Las consultas se ejecutaron con transacciones PostgreSQL **READ ONLY**, sin iniciar Laravel ni ejecutar migraciones, seeders o procesos de negocio. Los archivos exportados contienen esquema y cantidades agregadas; no incluyen nombres, documentos, contraseñas ni datos personales de registros. El perfilado adicional utilizó también transacciones de solo lectura. Los recuentos son fotografías de cada ejecución, no un cierre operativo del hotel.
 
@@ -45,11 +45,11 @@ La restricción UNIQUE actual usa el comportamiento habitual de PostgreSQL: vari
 
 ### N-02 — Tres relaciones directas sin FK — P1
 
-| Relación | Referencias no nulas | Huérfanos encontrados |
-|---|---:|---:|
-| `cuentas.estancia_id → estancias.id` | 9.702 | 0 |
-| `pedidos.cuenta_id → cuentas.id` | 1 | 0 |
-| `pagos_cuenta.venta_id → ventas.id` | 0 | 0 |
+| Relación                             | Referencias no nulas | Huérfanos encontrados |
+| ------------------------------------ | -------------------: | --------------------: |
+| `cuentas.estancia_id → estancias.id` |                9.702 |                     0 |
+| `pedidos.cuenta_id → cuentas.id`     |                    1 |                     0 |
+| `pagos_cuenta.venta_id → ventas.id`  |                    0 |                     0 |
 
 Las migraciones de cuentas documentan que algunas restricciones se omitieron por orden de creación. Ese motivo inicial no protege la integridad actual.
 
@@ -86,13 +86,13 @@ La segunda alternativa simplifica el objetivo de 3FN, pero exige mapear primero 
 
 ### N-05 — Colecciones operativas guardadas como listas — P2
 
-| Tabla y campo | Evidencia | Propuesta para un modelo relacional |
-|---|---|---|
+| Tabla y campo                           | Evidencia                                                    | Propuesta para un modelo relacional                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `restaurante_zonas_delivery.municipios` | 17 listas; cero nombres repetidos entre zonas en la medición | Identidad territorial de municipio y relación de cobertura de zona; acordar si un municipio puede pertenecer a varias zonas |
-| `detalles_habitacion.vistas` | 122 listas, 188 valores textuales | Tabla puente habitación/vista y mapeo previo de etiquetas a catálogo |
-| `limp_horarios.checklist` | 20 listas, 140 pasos textuales | Plantilla y versión, con pasos ordenados |
-| `limp_ejecuciones.detalles_checklist` | 8 objetos con resultados | Resultados por paso y versión, conservando lo realizado históricamente |
-| `limp_ejecuciones.consumos` | Sin valores poblados hoy; el código lo escribe | Líneas de consumo con artículo, cantidad, unidad y vínculo al movimiento cuando corresponda |
+| `detalles_habitacion.vistas`            | 122 listas, 188 valores textuales                            | Tabla puente habitación/vista y mapeo previo de etiquetas a catálogo                                                        |
+| `limp_horarios.checklist`               | 20 listas, 140 pasos textuales                               | Plantilla y versión, con pasos ordenados                                                                                    |
+| `limp_ejecuciones.detalles_checklist`   | 8 objetos con resultados                                     | Resultados por paso y versión, conservando lo realizado históricamente                                                      |
+| `limp_ejecuciones.consumos`             | Sin valores poblados hoy; el código lo escribe               | Líneas de consumo con artículo, cantidad, unidad y vínculo al movimiento cuando corresponda                                 |
 
 Un JSON no incumple automáticamente 1FN: depende de si representa un documento indivisible o una colección de entidades que debe consultarse y relacionarse. Para las listas anteriores existe una motivación operativa concreta para separar elementos.
 
@@ -174,13 +174,13 @@ flowchart LR
 
 ## Orden de trabajo recomendado
 
-| Bloque | Trabajo conjunto | Criterio para avanzar |
-|---|---|---|
-| 1. Identidad e integridad | Acordar claves de stock, conciliar los siete grupos y definir las tres FK directas y unicidad de recetas | Mapeo revisado; sin pérdida de existencias, relaciones o historial |
-| 2. Colecciones de menor acoplamiento | Vistas de habitación, municipios por zona y plantillas de limpieza | Cada elemento original queda relacionado o pendiente de revisión explícita; interfaz equivalente |
-| 3. Productos, presentaciones e inventario | Elegir política para productos simples, variantes y lotes; adaptar compras, cocina, activos y limpieza | Trazabilidad de cada existencia y movimiento; pruebas de entradas, salidas, merma y devolución |
-| 4. Reservas y personas | Resolver acompañantes/huéspedes, recursos de detalle y titular/pagador | Reservas simples y múltiples coherentes; sin sobrescribir datos personales ni perder identificaciones |
-| 5. Finanzas y cierre global | Separar hechos congelados, versiones y proyecciones; revisar tablas restantes con responsables | Mismos importes, documentos, consecutivos, aprobaciones y cierres, con dependencias documentadas |
+| Bloque                                    | Trabajo conjunto                                                                                         | Criterio para avanzar                                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1. Identidad e integridad                 | Acordar claves de stock, conciliar los siete grupos y definir las tres FK directas y unicidad de recetas | Mapeo revisado; sin pérdida de existencias, relaciones o historial                                    |
+| 2. Colecciones de menor acoplamiento      | Vistas de habitación, municipios por zona y plantillas de limpieza                                       | Cada elemento original queda relacionado o pendiente de revisión explícita; interfaz equivalente      |
+| 3. Productos, presentaciones e inventario | Elegir política para productos simples, variantes y lotes; adaptar compras, cocina, activos y limpieza   | Trazabilidad de cada existencia y movimiento; pruebas de entradas, salidas, merma y devolución        |
+| 4. Reservas y personas                    | Resolver acompañantes/huéspedes, recursos de detalle y titular/pagador                                   | Reservas simples y múltiples coherentes; sin sobrescribir datos personales ni perder identificaciones |
+| 5. Finanzas y cierre global               | Separar hechos congelados, versiones y proyecciones; revisar tablas restantes con responsables           | Mismos importes, documentos, consecutivos, aprobaciones y cierres, con dependencias documentadas      |
 
 Para cada bloque: respaldo actualizado → copia aislada → mapa de dependencias y datos → migración aditiva → relleno y reconciliación → compatibilidad de lectura/escritura → pruebas → revisión conjunta. La eliminación de columnas antiguas se deja para una etapa posterior, después de comprobar su reemplazo. No se editarán migraciones históricas como sustituto de una migración de evolución.
 

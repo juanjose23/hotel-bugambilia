@@ -15,11 +15,11 @@ final class FacturacionConfigCluster extends Cluster
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static ?string $navigationLabel = 'Configuración Fiscal';
+    protected static ?string $navigationLabel = 'Configuración de Cobros';
 
-    protected static ?string $title = 'Configuración Fiscal';
+    protected static ?string $title = 'Configuración de Cobros';
 
-    protected static ?string $clusterBreadcrumb = 'Fiscal';
+    protected static ?string $clusterBreadcrumb = 'Cobros';
 
     protected static string|UnitEnum|null $navigationGroup = 'Caja & Facturación';
 
@@ -31,7 +31,7 @@ final class FacturacionConfigCluster extends Cluster
 
     public function getSubtitulo(): string
     {
-        return 'Configuración de series fiscales, autorizaciones DGI, folios y pasarelas de pago.';
+        return 'Configura las reglas de cobro y las pasarelas de pago.';
     }
 
     public function mount(): void {}

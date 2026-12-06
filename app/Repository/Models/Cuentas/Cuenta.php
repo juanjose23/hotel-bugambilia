@@ -9,7 +9,6 @@ use App\Enums\Cuentas\TipoCuenta;
 use App\Enums\Estancias\EstadoEstancia;
 use App\Repository\Models\Clientes\Cliente;
 use App\Repository\Models\Estancias\Estancia;
-use App\Repository\Models\Facturacion\Factura;
 use App\Repository\Models\Facturacion\PagoTransaccion;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Reservas\Reserva;
@@ -155,12 +154,6 @@ final class Cuenta extends Model implements AuditableContract
     public function ventas(): HasMany
     {
         return $this->hasMany(Venta::class);
-    }
-
-    /** @return HasMany<Factura, $this> */
-    public function facturas(): HasMany
-    {
-        return $this->hasMany(Factura::class);
     }
 
     /** @return HasMany<PagoTransaccion, $this> */

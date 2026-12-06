@@ -1,486 +1,84 @@
-# Arquitectura del Módulo Restaurante
-
-## Descripción General
-
-El módulo Restaurante sigue la arquitectura por capas definida en AGENTS.md, con separación clara de responsabilidades y bajo acoplamiento entre capas.
-
-## Diagrama de Arquitectura
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                     PRESENTACIÓN                              │
-├─────────────────────────────────────────────────────────────┤
-│  Filament Resources                                           │
-│  ├── PlatoResource                                            │
-│  ├── PedidoResource                                           │
-│  ├── ProcesoCocinaResource                                    │
-│  ├── AuditoriaRestauranteResource                             │
-│  └── RelationManagers (Precios, Imágenes, Políticas)         │
-│                                                               │
-│  Filament Pages                                               │
-│  ├── GestionMesas (Mapa de mesas POS)                         │
-│  ├── ConfiguracionRestaurante                                │
-│  ├── ReportesRestaurante                                      │
-│  ├── CocinaPedidos (KDS)                                     │
-│  ├── AutoPedido                                               │
-│  └── PantallaPedidos                                          │
-│                                                               │
-│  Controllers                                                  │
-│  ├── RestauranteController (Landing web)                     │
-│  └── ComandaController (Impresión térmica)                    │
-│                                                               │
-│  React / Inertia                                              │
-│  └── Restaurante.tsx (Página pública)                        │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                     INTERACTORS                               │
-├─────────────────────────────────────────────────────────────┤
-│  Gestión de Pedidos                                           │
-│  ├── AbrirPedidoMesa                                          │
-│  ├── CerrarPedidoMesa                                         │
-│  ├── CargarPedidoACuenta                                      │
-│  ├── MoverCuentaMesa                                          │
-│  └── AplicarDescuentoCuenta                                   │
-│                                                               │
-│  Gestión de Items                                             │
-│  ├── EnviarPedidoACocina                                      │
-│  ├── MarcarItemPedidoListo                                    │
-│  └── ConsumirIngredientesPedido                               │
-│                                                               │
-│  Gestión de Mesas                                             │
-│  ├── CambiarEstadoMesa                                        │
-│  ├── UnirMesas                                                │
-│  └── SepararMesas                                             │
-│                                                               │
-│  Procesos de Cocina                                           │
-│  └── RegistrarProcesoCocina                                   │
-│                                                               │
-│  Gestión de Platos                                            │
-│  ├── GenerarCodigoPlato                                       │
-│  └── SincronizarGaleriaPlatoImagenes                          │
-│                                                               │
-│  Impresión                                                     │
-│  └── ReimprimirComanda                                        │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   BUSINESS LOGIC                               │
-├─────────────────────────────────────────────────────────────┤
-│  Cálculos                                                     │
-│  ├── CalcularCostoPlato                                       │
-│  ├── CalcularTotalesCuenta                                    │
-│  └── CalcularReportesRestaurante                              │
-│                                                               │
-│  Validaciones                                                  │
-│  ├── ValidarDisponibilidadMesa                                │
-│  ├── ValidarCapacidadMesasRestaurante                         │
-│  └── ValidarDisponibilidadIngredientes                        │
-│                                                               │
-│  Auditoría                                                     │
-│  └── RegistrarAuditoriaRestaurante                             │
-│                                                               │
-│  Verificaciones                                                │
-│  ├── VerificarRestauranteActivo                               │
-│  └── AsignarClienteTemporal                                   │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                     REPOSITORY                                 │
-├─────────────────────────────────────────────────────────────┤
-│  Queries (Lectura)                                            │
-│  ├── ObtenerCatalogoPlatoQuery                                │
-│  ├── ObtenerDatosPedidoFormQuery                              │
-│  ├── ObtenerIngredientesPedidoQuery                           │
-│  ├── ObtenerMapaMesasQuery                                    │
-│  ├── ObtenerPedidosCocinaQuery                                │
-│  ├── ObtenerReportesRestauranteQuery                          │
-│  ├── ObtenerReservasRestauranteQuery                          │
-│  └── ContarPedidosPorEstadoQuery                              │
-│                                                               │
-│  Persistencia (Escritura)                                     │
-│  ├── RestauranteRepositorioInterface                          │
-│  └── RestauranteRepositorio                                   │
-│                                                               │
-│  Policies                                                     │
-│  └── AuditoriaRestaurantePolicy                               │
-│                                                               │
-│  Observers                                                    │
-│  └── PedidoObserver (mesa + limpieza automática)             │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                       MODELOS                                  │
-├─────────────────────────────────────────────────────────────┤
-│  ├── Plato (platos)                                           │
-│  ├── Pedido (pedidos)                                         │
-│  ├── PedidoItem (pedido_items)                                │
-│  ├── ProcesoCocina (procesos_cocina)                          │
-│  ├── ProcesoItem (proceso_items)                              │
-│  └── AuditoriaRestaurante (auditoria_restaurante)             │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   BASE DE DATOS                                │
-├─────────────────────────────────────────────────────────────┤
-│  PostgreSQL (producción) / SQLite (pruebas)                   │
-└─────────────────────────────────────────────────────────────┘
-```
-
-## Flujo de Datos
-
-### Flujo de Creación de Pedido
-
-```
-Filament (GestionMesas)
-    ↓
-AbrirPedidoMesa (Interactor)
-    ↓
-ValidarDisponibilidadMesa (BusinessLogic)
-    ↓
-RestauranteRepositorio (Repository)
-    ↓
-Pedido (Model)
-```
-
-### Flujo de Proceso de Cocina
-
-```
-Filament (ProcesoCocinaResource)
-    ↓
-RegistrarProcesoCocina (Interactor)
-    ↓
-RestauranteRepositorio (Repository)
-    ├── Obtener ingredientes receta
-    ├── Obtener stock cocina
-    ├── Obtener costo lote
-    ├── Crear ProcesoCocina
-    ├── Crear ProcesoItems
-    ├── Decrementar stock
-    └── Registrar movimientos
-    ↓
-ProcesoCocina (Model)
-```
-
-### Flujo de Cálculo de Costo
-
-```
-Filament (PlatoResource)
-    ↓
-CalcularCostoPlato (BusinessLogic)
-    ↓
-RestauranteRepositorio (Repository)
-    ├── Obtener ingredientes receta
-    └── Obtener stock con lote
-    ↓
-Cálculo de margen y precio sugerido
-    ↓
-Retorno de desglose de costos
-```
-
-## Patrones de Diseño
-
-### 1. Repository Pattern
-
-**Propósito**: Abstraer el acceso a datos y permitir testing.
-
-**Implementación**:
-
-- `RestauranteRepositorioInterface`: Define contrato
-- `RestauranteRepositorio`: Implementación concreta
-- Queries: Para operaciones de lectura complejas
-
-**Ejemplo**:
-
-```php
-// Interactor
-public function ejecutar(int $pedidoId): Pedido
-{
-    $pedido = $this->repositorio->obtenerPedidoPorId($pedidoId);
-    // Lógica...
-}
-
-// Repository Interface
-public function obtenerPedidoPorId(int $id): ?Pedido;
-
-// Repository Implementation
-public function obtenerPedidoPorId(int $id): ?Pedido
-{
-    return Pedido::with(['items.plato', 'mesa'])->find($id);
-}
-```
-
-### 2. Interactor Pattern
-
-**Propósito**: Orquestar casos de uso completos del sistema.
-
-**Características**:
-
-- Coordinan múltiples BusinessLogic
-- Manejan transacciones
-- Disparan eventos
-- Registran auditoría
-- No contienen lógica de presentación
-
-**Ejemplo**:
-
-```php
-final class AbrirPedidoMesa
-{
-    public function ejecutar(...$params): Pedido
-    {
-        return DB::transaction(function () use ($params) {
-            $this->validarMesa->validar($mesa);
-
-            $pedido = new Pedido([...]);
-            $this->repositorio->guardarPedido($pedido);
-
-            $this->repositorio->actualizarEspacio($mesa, [
-                'estado' => EstadoEspacio::Ocupado,
-            ]);
-
-            return $pedido;
-        });
-    }
-}
-```
-
-### 3. Business Logic Pattern
-
-**Propósito**: Contener reglas de negocio puras y reutilizables.
-
-**Características**:
-
-- Independientes de framework
-- Sin dependencias HTTP
-- Sin persistencia directa
-- Reutilizables desde múltiples contextos
-
-**Ejemplo**:
-
-```php
-final class CalcularCostoPlato
-{
-    public function ejecutar(int $productoRecetaId): array
-    {
-        $ingredientes = $this->repositorio->obtenerIngredientesReceta($id);
-
-        $costoTotal = 0.0;
-        foreach ($ingredientes as $ingrediente) {
-            $costoTotal += $ingrediente->cantidad * $costoUnitario;
-        }
-
-        return [
-            'costo_ingredientes' => $costoTotal,
-            'margen_sugerido_pct' => $this->calcularMargen($costoTotal),
-            'precio_sugerido' => $costoTotal / (1 - $margen/100),
-        ];
-    }
-}
-```
-
-### 4. Observer Pattern
-
-**Propósito**: Ejecutar lógica automática ante eventos del modelo.
-
-**Implementación**: `PedidoObserver`
-
-**Eventos**:
-
-- `created`: Cambia mesa a Ocupado, crea solicitud de limpieza
-- `updated`: Si estado = Pagado/Cancelado, cambia mesa a Limpieza
-
-**Ejemplo**:
-
-```php
-class PedidoObserver
-{
-    public function created(Pedido $pedido): void
-    {
-        if ($pedido->mesa) {
-            $pedido->mesa->update(['estado' => EstadoEspacio::Ocupado]);
-            app(RegistrarSolicitudLimpieza::class)->ejecutar($pedido->mesa);
-        }
-    }
-}
-```
-
-### 5. Enum Pattern
-
-**Propósito**: Definir estados y tipos con type safety.
-
-**Características**:
-
-- Backed enums de Laravel
-- Implementan interfaces de Filament
-- Métodos para label, color, icon
-- Evitan magic numbers
-
-**Ejemplo**:
-
-```php
-enum EstadoPedido: string implements HasColor, HasLabel
-{
-    case ABIERTO = 'abierto';
-    case PAGADO = 'pagado';
-
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::ABIERTO => 'Abierto',
-            self::PAGADO => 'Pagado',
-        };
-    }
-}
-```
-
-## Separación de Responsabilidades
-
-### Filament (Presentación)
-
-- **Responsabilidad**: Capturar datos, mostrar información
-- **NO**: Lógica de negocio, queries directas, cálculos complejos
-- **Ejemplo**: `GestionMesas` page muestra mapa, ejecuta interactors
-
-### Interactors (Casos de Uso)
-
-- **Responsabilidad**: Coordinar acciones completas
-- **NO**: HTML, Filament, queries complejas
-- **Ejemplo**: `AbrirPedidoMesa` valida, crea pedido, actualiza mesa
-
-### BusinessLogic (Reglas)
-
-- **Responsabilidad**: Reglas de negocio puras
-- **NO**: HTTP, Filament, persistencia directa
-- **Ejemplo**: `CalcularCostoPlato` calcula costos desde stock
-
-### Repository (Datos)
-
-- **Responsabilidad**: Acceso a datos
-- **NO**: Lógica de negocio
-- **Ejemplo**: `RestauranteRepositorio` abstrae queries Eloquent
-
-### Models (Dominio)
-
-- **Responsabilidad**: Entidades, relaciones, casts
-- **NO**: Procesos complejos, flujos completos
-- **Ejemplo**: `Pedido` define relaciones con mesa, items, mesero
-
-## Inyección de Dependencias
-
-### Constructor Injection (Recomendado)
-
-```php
-final class AbrirPedidoMesa
-{
-    public function __construct(
-        private readonly ValidarDisponibilidadMesa $validarMesa,
-        private readonly RestauranteRepositorioInterface $repositorio,
-    ) {}
-}
-```
-
-### Service Locator (Evitar)
-
-```php
-// NO RECOMENDADO
-$repositorio = app(RestauranteRepositorioInterface::class);
-```
-
-## Transacciones
-
-Todos los Interactors que modifican datos usan transacciones:
-
-```php
-return DB::transaction(function () use ($params) {
-    // Múltiples operaciones
-    // Si falla una, se hace rollback de todas
-    return $resultado;
-});
-```
-
-## Eventos y Listeners
-
-### Eventos
-
-- `PedidoCreado`: Al crear un pedido
-- `PedidoEnviadoACocina`: Al enviar a cocina
-- `ProcesoCocinaRegistrado`: Al registrar proceso de cocina
-
-### Listeners
-
-- `CrearProcesosCocina`: Crea procesos de cocina al enviar pedido
-- `NotificarCocina`: Envía notificación a cocina
-
-## Auditoría
-
-### Registro Automático (OwenIt\Auditing)
-
-- Todos los modelos principales usan trait `Auditable`
-- Cambios en modelos se registran automáticamente
-
-### Auditoría Manual (AccionAuditoriaRestaurante)
-
-- Acciones críticas se registran manualmente
-- Usa `RegistrarAuditoriaRestaurante` (BusinessLogic)
-- Registra: acción, mesa, pedido, usuario, IP, detalles
-
-## Testing
-
-### Feature Tests
-
-- `FlujoRestauranteTest`: Flujo completo de restaurante
-- `RestauranteLandingTest`: Página pública
-
-### Unit Tests
-
-- BusinessLogic de Restaurante
-- Cálculos de costos
-- Validaciones
-
-## Configuración
-
-La configuración del restaurante se almacena en `meta_datos` del Espacio principal:
-
-```php
-$restaurante->meta_datos = [
-    'propina_sugerida' => 10.0,
-    'impuesto_porcentaje' => 15.0,
-    'impresora_cocina' => 'Termica_Cocina',
-    'impresora_bar' => 'Termica_Bar',
-    'impresora_postres' => 'Termica_Postres',
-    'impresora_parrilla' => 'Termica_Parrilla',
-    'impresion_automatica' => true,
-    'copias_ticket' => 1,
-];
-```
-
-## Integración con Otros Módulos
-
-### Inventario
-
-- Stock en "Cocina Restaurante"
-- ProductoKit para recetas
-- Lotes para costos
-- Movimientos tipo CONSUMO
-
-### Espacios
-
-- Mesas (tipo 'mesa')
-- Ambientes
-- Estados de espacio
-
-### Limpieza
-
-- SolicitudLimpieza automática
-- Prioridades: Normal/Urgente
-
-### Habitaciones
-
-- Carga de pedidos a cuenta
-- Estado CARGADO_A_HABITACION
+# Arquitectura vigente de restaurante
+
+Corte: 2026-12-02. Inventario del código, sin cambios de implementación.
+
+## Recorrido de capas
+
+Filament/Controller → Interactor → reglas BusinessLogic → Queries/Persistencia → Model. La presentación consume datos preparados; no debe asumirse un observer como coordinador de todo el ciclo.
+
+## Casos de uso existentes
+
+| Área        | Implementación                                                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Cocina      | [AnularItemPedido](../../app/Interactors/Restaurante/Cocina/AnularItemPedido.php)                                                 |
+| Cocina      | [AnularTodosItemsActivos](../../app/Interactors/Restaurante/Cocina/AnularTodosItemsActivos.php)                                   |
+| Cocina      | [AutorizarSustitucionIngrediente](../../app/Interactors/Restaurante/Cocina/AutorizarSustitucionIngrediente.php)                   |
+| Cocina      | [ConfirmarProduccionCocina](../../app/Interactors/Restaurante/Cocina/ConfirmarProduccionCocina.php)                               |
+| Cocina      | [ConfirmarRetiroComanda](../../app/Interactors/Restaurante/Cocina/ConfirmarRetiroComanda.php)                                     |
+| Cocina      | [ConsumirExistenciasCocina](../../app/Interactors/Restaurante/Cocina/ConsumirExistenciasCocina.php)                               |
+| Cocina      | [ConsumirIngredientesPedido](../../app/Interactors/Restaurante/Cocina/ConsumirIngredientesPedido.php)                             |
+| Cocina      | [CrearSolicitudAbastecimientoCocina](../../app/Interactors/Restaurante/Cocina/CrearSolicitudAbastecimientoCocina.php)             |
+| Cocina      | [DespacharSolicitudAbastecimientoCocina](../../app/Interactors/Restaurante/Cocina/DespacharSolicitudAbastecimientoCocina.php)     |
+| Cocina      | [GestionarBuffet](../../app/Interactors/Restaurante/Cocina/GestionarBuffet.php)                                                   |
+| Cocina      | [MarcarItemPedidoListo](../../app/Interactors/Restaurante/Cocina/MarcarItemPedidoListo.php)                                       |
+| Cocina      | [MarcarItemServido](../../app/Interactors/Restaurante/Cocina/MarcarItemServido.php)                                               |
+| Cocina      | [MarcarTodosItemsServidos](../../app/Interactors/Restaurante/Cocina/MarcarTodosItemsServidos.php)                                 |
+| Cocina      | [OrganizarServicioBuffet](../../app/Interactors/Restaurante/Cocina/OrganizarServicioBuffet.php)                                   |
+| Cocina      | [ProcesarProcesoCocina](../../app/Interactors/Restaurante/Cocina/ProcesarProcesoCocina.php)                                       |
+| Cocina      | [RecibirDespachoCocina](../../app/Interactors/Restaurante/Cocina/RecibirDespachoCocina.php)                                       |
+| Cocina      | [ReenviarItemsPendientesACocina](../../app/Interactors/Restaurante/Cocina/ReenviarItemsPendientesACocina.php)                     |
+| Cocina      | [RegistrarMermaCocina](../../app/Interactors/Restaurante/Cocina/RegistrarMermaCocina.php)                                         |
+| Cocina      | [RegistrarProcesoCocina](../../app/Interactors/Restaurante/Cocina/RegistrarProcesoCocina.php)                                     |
+| Cocina      | [RegistrarReglaTransformacionMateriaPrima](../../app/Interactors/Restaurante/Cocina/RegistrarReglaTransformacionMateriaPrima.php) |
+| Cocina      | [ReimprimirComanda](../../app/Interactors/Restaurante/Cocina/ReimprimirComanda.php)                                               |
+| Cocina      | [ResolverSolicitudAbastecimientoCocina](../../app/Interactors/Restaurante/Cocina/ResolverSolicitudAbastecimientoCocina.php)       |
+| Cocina      | [SustituirIngredienteEnPreparacion](../../app/Interactors/Restaurante/Cocina/SustituirIngredienteEnPreparacion.php)               |
+| Cocina      | [TransformarMateriaPrimaCocina](../../app/Interactors/Restaurante/Cocina/TransformarMateriaPrimaCocina.php)                       |
+| Cocina      | [TrasladarExistenciasCocina](../../app/Interactors/Restaurante/Cocina/TrasladarExistenciasCocina.php)                             |
+| Cuentas     | [AbrirCuentaYConsumoRestaurante](../../app/Interactors/Restaurante/Cuentas/AbrirCuentaYConsumoRestaurante.php)                    |
+| Cuentas     | [AplicarDescuentoCuenta](../../app/Interactors/Restaurante/Cuentas/AplicarDescuentoCuenta.php)                                    |
+| Mesas       | [CambiarEstadoMesa](../../app/Interactors/Restaurante/Mesas/CambiarEstadoMesa.php)                                                |
+| Mesas       | [CancelarReservaMesa](../../app/Interactors/Restaurante/Mesas/CancelarReservaMesa.php)                                            |
+| Mesas       | [ConfirmarLlegadaReservaMesa](../../app/Interactors/Restaurante/Mesas/ConfirmarLlegadaReservaMesa.php)                            |
+| Mesas       | [CrearReservaMesaPublica](../../app/Interactors/Restaurante/Mesas/CrearReservaMesaPublica.php)                                    |
+| Mesas       | [MoverCuentaMesa](../../app/Interactors/Restaurante/Mesas/MoverCuentaMesa.php)                                                    |
+| Mesas       | [ObtenerMesasDisponibles](../../app/Interactors/Restaurante/Mesas/ObtenerMesasDisponibles.php)                                    |
+| Mesas       | [ProcesarNoShowsRestaurante](../../app/Interactors/Restaurante/Mesas/ProcesarNoShowsRestaurante.php)                              |
+| Mesas       | [ReasignarMesaReserva](../../app/Interactors/Restaurante/Mesas/ReasignarMesaReserva.php)                                          |
+| Mesas       | [SepararMesas](../../app/Interactors/Restaurante/Mesas/SepararMesas.php)                                                          |
+| Mesas       | [UnirMesas](../../app/Interactors/Restaurante/Mesas/UnirMesas.php)                                                                |
+| Restaurante | [ObtenerRestaurante](../../app/Interactors/Restaurante/ObtenerRestaurante.php)                                                    |
+| Pedidos     | [AbrirPedidoMesa](../../app/Interactors/Restaurante/Pedidos/AbrirPedidoMesa.php)                                                  |
+| Pedidos     | [AplicarPagoPedidoStripe](../../app/Interactors/Restaurante/Pedidos/AplicarPagoPedidoStripe.php)                                  |
+| Pedidos     | [AsignarCuentaAPedido](../../app/Interactors/Restaurante/Pedidos/AsignarCuentaAPedido.php)                                        |
+| Pedidos     | [BloquearItemsPorFaltaStock](../../app/Interactors/Restaurante/Pedidos/BloquearItemsPorFaltaStock.php)                            |
+| Pedidos     | [CancelarPedido](../../app/Interactors/Restaurante/Pedidos/CancelarPedido.php)                                                    |
+| Pedidos     | [CargarPedidoACuenta](../../app/Interactors/Restaurante/Pedidos/CargarPedidoACuenta.php)                                          |
+| Pedidos     | [CerrarPedidoMesa](../../app/Interactors/Restaurante/Pedidos/CerrarPedidoMesa.php)                                                |
+| Pedidos     | [ConfirmarPagoStripePedido](../../app/Interactors/Restaurante/Pedidos/ConfirmarPagoStripePedido.php)                              |
+| Pedidos     | [ConfirmarPedidoKiosko](../../app/Interactors/Restaurante/Pedidos/ConfirmarPedidoKiosko.php)                                      |
+| Pedidos     | [CrearPedidoPublico](../../app/Interactors/Restaurante/Pedidos/CrearPedidoPublico.php)                                            |
+| Pedidos     | [DescontarStockProductoPedido](../../app/Interactors/Restaurante/Pedidos/DescontarStockProductoPedido.php)                        |
+| Pedidos     | [EnviarPedidoACocina](../../app/Interactors/Restaurante/Pedidos/EnviarPedidoACocina.php)                                          |
+| Pedidos     | [FinalizarPedidosServidosCuenta](../../app/Interactors/Restaurante/Pedidos/FinalizarPedidosServidosCuenta.php)                    |
+| Pedidos     | [PrepararCuentaPedidoPublico](../../app/Interactors/Restaurante/Pedidos/PrepararCuentaPedidoPublico.php)                          |
+| Pedidos     | [RecalcularTotalesPedido](../../app/Interactors/Restaurante/Pedidos/RecalcularTotalesPedido.php)                                  |
+| Pedidos     | [RegistrarClienteRapido](../../app/Interactors/Restaurante/Pedidos/RegistrarClienteRapido.php)                                    |
+| Pedidos     | [ResolverFaltanteStockPedido](../../app/Interactors/Restaurante/Pedidos/ResolverFaltanteStockPedido.php)                          |
+| Pedidos     | [SepararPedido](../../app/Interactors/Restaurante/Pedidos/SepararPedido.php)                                                      |
+| Platos      | [GenerarCodigoPlato](../../app/Interactors/Restaurante/Platos/GenerarCodigoPlato.php)                                             |
+| Platos      | [SincronizarGaleriaPlatoImagenes](../../app/Interactors/Restaurante/Platos/SincronizarGaleriaPlatoImagenes.php)                   |
+| Reportes    | [GenerarReporteCostosCocina](../../app/Interactors/Restaurante/Reportes/GenerarReporteCostosCocina.php)                           |
+| Reportes    | [GenerarReporteRestaurante](../../app/Interactors/Restaurante/Reportes/GenerarReporteRestaurante.php)                             |
+
+## Modelos compartidos y de operación
+
+[CargoFacturacion](../../app/Repository/Models/Cuentas/CargoFacturacion.php); [Cuenta](../../app/Repository/Models/Cuentas/Cuenta.php); [CuentaCargo](../../app/Repository/Models/Cuentas/CuentaCargo.php); [CuentaDetalle](../../app/Repository/Models/Cuentas/CuentaDetalle.php); [PagoCuenta](../../app/Repository/Models/Cuentas/PagoCuenta.php); [Venta](../../app/Repository/Models/Cuentas/Venta.php); [VentaDetalle](../../app/Repository/Models/Cuentas/VentaDetalle.php); [Buffet](../../app/Repository/Models/Restaurante/Buffet.php); [BuffetCierre](../../app/Repository/Models/Restaurante/BuffetCierre.php); [BuffetPlato](../../app/Repository/Models/Restaurante/BuffetPlato.php); [DespachoCocina](../../app/Repository/Models/Restaurante/DespachoCocina.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php); [PedidoItem](../../app/Repository/Models/Restaurante/PedidoItem.php); [Plato](../../app/Repository/Models/Restaurante/Plato.php); [ProcesoCocina](../../app/Repository/Models/Restaurante/ProcesoCocina.php); [ProcesoItem](../../app/Repository/Models/Restaurante/ProcesoItem.php); [RecetaTransformacionMateriaPrima](../../app/Repository/Models/Restaurante/RecetaTransformacionMateriaPrima.php); [SustitucionIngrediente](../../app/Repository/Models/Restaurante/SustitucionIngrediente.php); [TransformacionMateriaPrima](../../app/Repository/Models/Restaurante/TransformacionMateriaPrima.php); [TransformacionMateriaPrimaItem](../../app/Repository/Models/Restaurante/TransformacionMateriaPrimaItem.php); [ZonaDelivery](../../app/Repository/Models/Restaurante/ZonaDelivery.php)
+
+## Puntos de entrada
+
+[AutoPedido](../../app/Filament/Pages/Restaurante/AutoPedido.php); [BuffetsCocina](../../app/Filament/Pages/Restaurante/BuffetsCocina.php); [CocinaPedidos](../../app/Filament/Pages/Restaurante/CocinaPedidos.php); [ConciliacionRecetasCocina](../../app/Filament/Pages/Restaurante/ConciliacionRecetasCocina.php); [ControlCocina](../../app/Filament/Pages/Restaurante/ControlCocina.php); [GestionMesas](../../app/Filament/Pages/Restaurante/GestionMesas.php); [MateriaPrimaCocina](../../app/Filament/Pages/Restaurante/MateriaPrimaCocina.php); [PantallaPedidos](../../app/Filament/Pages/Restaurante/PantallaPedidos.php); [RecepcionesCocina](../../app/Filament/Pages/Restaurante/RecepcionesCocina.php); [ReportesRestaurante](../../app/Filament/Pages/Restaurante/ReportesRestaurante.php); [ComandaController](../../app/Http/Controllers/Restaurante/ComandaController.php); [ConfirmarPagoStripePedidoController](../../app/Http/Controllers/Restaurante/ConfirmarPagoStripePedidoController.php); [ConsultarMesasDisponiblesController](../../app/Http/Controllers/Restaurante/ConsultarMesasDisponiblesController.php); [CrearPedidoPublicoController](../../app/Http/Controllers/Restaurante/CrearPedidoPublicoController.php); [CrearReservaMesaPublicaController](../../app/Http/Controllers/Restaurante/CrearReservaMesaPublicaController.php); [RestauranteCheckoutController](../../app/Http/Controllers/Restaurante/RestauranteCheckoutController.php); [RestauranteController](../../app/Http/Controllers/Restaurante/RestauranteController.php); [RestauranteReservarController](../../app/Http/Controllers/Restaurante/RestauranteReservarController.php); [SeguimientoPedidoController](../../app/Http/Controllers/Restaurante/SeguimientoPedidoController.php); [VoucherRestauranteController](../../app/Http/Controllers/Restaurante/VoucherRestauranteController.php)
+
+[Fichas operativas](operacion.md) · [Firmas, dependencias, errores y pruebas relacionadas](../auditoria/trazabilidad-casos-uso.md)
+
+Los enum EstadoPedido y EstadoItemPedido son enteros y describen estados distintos. El listado no garantiza todas las transiciones. La ausencia de un observer no elimina listeners o eventos; se consultan desde cada caso de uso.

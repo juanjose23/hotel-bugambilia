@@ -18,8 +18,15 @@ export default defineConfig(({ command }) => {
 
     // En 'build', el hook transform del plugin de Laravel es un no-op (solo opera en serve).
     // Omitirlo evita miles de llamadas IPC innecesarias entre Rolldown (Rust) y Node.js en Windows.
-    const pluginsConfig = (Array.isArray(laravelPlugins) ? laravelPlugins : [laravelPlugins]).map((plugin) => {
-        if (command === 'build' && plugin && typeof plugin === 'object' && plugin.name === 'laravel') {
+    const pluginsConfig = (
+        Array.isArray(laravelPlugins) ? laravelPlugins : [laravelPlugins]
+    ).map((plugin) => {
+        if (
+            command === 'build' &&
+            plugin &&
+            typeof plugin === 'object' &&
+            plugin.name === 'laravel'
+        ) {
             const { transform, ...resto } = plugin;
             return resto;
         }
@@ -52,7 +59,10 @@ export default defineConfig(({ command }) => {
                             if (id.includes('node_modules/driver.js/')) {
                                 return 'driver';
                             }
-                            if (id.includes('react') || id.includes('react-dom')) {
+                            if (
+                                id.includes('react') ||
+                                id.includes('react-dom')
+                            ) {
                                 return 'vendor-react';
                             }
                             if (id.includes('lucide-react')) {

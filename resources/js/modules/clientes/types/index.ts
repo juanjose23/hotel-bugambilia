@@ -40,12 +40,10 @@ export interface PortalPedidoResumen {
     estado_label: string;
     estado_color: string;
     subtotal: number;
-    costo_delivery: number;
     total: number;
     moneda: string;
     abierto_en: string;
     notas?: string | null;
-    es_delivery: boolean;
     mesa?: string | null;
     items: ItemPedidoPortal[];
 }

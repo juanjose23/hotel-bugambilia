@@ -1,5 +1,7 @@
 # Documentación de Espacios, Sub-espacios y Mobiliario Físico
 
+> Actualización operativa 2026-12-02: [Habitaciones y espacios](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Visión General y Modelo Conceptual
 
 El submódulo de **Espacios** permite modelar cualquier área física del hotel, restaurante o instalaciones (salones, gimnasio, spa, terrazas, bares y mesas).

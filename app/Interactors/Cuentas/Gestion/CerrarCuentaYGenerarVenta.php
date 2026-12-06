@@ -7,8 +7,6 @@ namespace App\Interactors\Cuentas\Gestion;
 use App\Actions\Ventas\GenerarNumeroVenta;
 use App\BusinessLogic\Ventas\ConstruirFotografiaVenta;
 use App\Enums\Cuentas\EstadoCuenta;
-use App\Enums\Facturacion\TipoFactura;
-use App\Interactors\Facturacion\EmitirFacturaDesdeVenta;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Persistencia\Cuentas\CuentaRepositorioInterface;
@@ -29,7 +27,6 @@ final class CerrarCuentaYGenerarVenta
         private readonly VentaRepositorioInterface $ventas,
         private readonly GenerarNumeroVenta $generarNumeroVenta,
         private readonly ConstruirFotografiaVenta $fotografiaVenta,
-        private readonly EmitirFacturaDesdeVenta $emitirFacturaDesdeVenta,
     ) {}
 
     /**
@@ -51,7 +48,7 @@ final class CerrarCuentaYGenerarVenta
             }
 
             if ($cuenta->tieneEstanciaActiva()) {
-                throw new DomainException('Finaliza la estancia desde Check-out antes de cerrar el folio.');
+                throw new DomainException('Finaliza la estancia desde Check-out antes de cerrar la cuenta.');
             }
 
             // Recalcular por última vez antes de congelar
@@ -85,22 +82,7 @@ final class CerrarCuentaYGenerarVenta
                 'actualizado_por' => $usuarioId,
             ]);
 
-            if (($datosFiscales['emitir_factura'] ?? false) === true) {
-                $tipoFacturaValor = $datosFiscales['tipo_factura'] ?? null;
-                $tipoFactura = is_numeric($tipoFacturaValor)
-                    ? TipoFactura::tryFrom((int) $tipoFacturaValor)
-                    : null;
-
-                $this->emitirFacturaDesdeVenta->ejecutar(
-                    venta: $venta,
-                    serieId: is_numeric($datosFiscales['factura_serie_id'] ?? null) ? (int) $datosFiscales['factura_serie_id'] : null,
-                    tipo: $tipoFactura ?? TipoFactura::Contado,
-                    datosReceptor: is_array($datosFiscales['receptor'] ?? null) ? $datosFiscales['receptor'] : $datosFiscales,
-                    usuarioId: $usuarioId,
-                );
-            }
-
-            return $venta->refresh()->load('facturas.detalles');
+            return $venta->refresh()->load('detalles');
         });
     }
 }

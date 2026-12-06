@@ -1,4 +1,3 @@
-import type { FormPedidoDelivery } from '../schemas/pedidoDeliverySchema';
 import type { FormReservaMesa } from '../schemas/reservaMesaSchema';
 
 export interface MesaSugerida {
@@ -45,27 +44,6 @@ export interface RespuestaReservaMesaBackend {
     whatsapp_url: string;
     url_detalle?: string;
     resumen?: Record<string, unknown> | null;
-    mensaje: string;
-}
-
-export interface StripePedidoPayment {
-    client_secret: string;
-    publishable_key: string;
-    monto: number;
-}
-
-export interface RespuestaPedidoBackend {
-    url_seguimiento?: string;
-    success: boolean;
-    pedido_id: number;
-    codigo: string;
-    subtotal: number;
-    costo_delivery: number;
-    total: number;
-    moneda: string;
-    metodo_pago: string;
-    whatsapp_url: string;
-    stripe_pago: StripePedidoPayment | null;
     mensaje: string;
 }
 
@@ -182,43 +160,6 @@ export const restauranteService = {
                 items_preorden: datos.items_preorden,
                 notas: datos.notas || null,
             }),
-        });
-    },
-
-    async crearPedido(datos: {
-        infoEntrega: FormPedidoDelivery;
-        items: Array<{
-            plato_id: number;
-            cantidad: number;
-            observaciones: string | null;
-        }>;
-    }): Promise<RespuestaPedidoBackend> {
-        const { infoEntrega, items } = datos;
-
-        return peticionJson('/restaurante/pedido', {
-            method: 'POST',
-            body: JSON.stringify({
-                nombre: infoEntrega.nombre,
-                email: infoEntrega.email,
-                telefono: infoEntrega.telefono,
-                departamento: infoEntrega.departamento,
-                municipio: infoEntrega.municipio,
-                direccion: infoEntrega.direccion,
-                metodo_pago: infoEntrega.metodoPago,
-                monto_paga_con: infoEntrega.montoPagaCon || null,
-                notas: infoEntrega.notas || null,
-                items,
-            }),
-        });
-    },
-
-    async confirmarPagoStripePedido(datos: {
-        pedido_id: number;
-        payment_intent_id: string;
-    }): Promise<{ success: boolean; whatsapp_url?: string; message?: string }> {
-        return peticionJson('/restaurante/confirmar-pago-stripe', {
-            method: 'POST',
-            body: JSON.stringify(datos),
         });
     },
 };

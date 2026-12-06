@@ -1,28 +1,14 @@
-import {
-    Clock,
-    Sparkles,
-    Search,
-    UtensilsCrossed,
-    Plus,
-    Minus,
-} from 'lucide-react';
+import { Clock, Sparkles, Search, UtensilsCrossed } from 'lucide-react';
 import { Button } from '@/modules/shared/components/ui/button';
 import { Input } from '@/modules/shared/components/ui/input';
-import type { RetornoCarritoRestaurante } from '../hooks/useCarritoRestaurante';
 import { useFiltrosMenu } from '../hooks/useFiltrosMenu';
 import type { MenuItemData } from '../types';
 
 interface PropsRestauranteMenu {
     menu: MenuItemData[];
-    carrito?: RetornoCarritoRestaurante;
-    permiteDelivery?: boolean;
 }
 
-export const RestauranteMenu = ({
-    menu,
-    carrito,
-    permiteDelivery = true,
-}: PropsRestauranteMenu) => {
+export const RestauranteMenu = ({ menu }: PropsRestauranteMenu) => {
     const {
         categoriaActiva,
         setCategoriaActiva,
@@ -51,12 +37,6 @@ export const RestauranteMenu = ({
                         Platillos preparados al momento por nuestros chefs con
                         ingredientes frescos de los valles del norte de
                         Nicaragua.
-                        {permiteDelivery && (
-                            <span className="mt-1 block font-bold text-emerald-600 dark:text-emerald-400">
-                                🛵 ¡Pide a domicilio con entrega rápida en
-                                Estelí!
-                            </span>
-                        )}
                     </p>
                 </div>
 
@@ -131,10 +111,6 @@ export const RestauranteMenu = ({
                 ) : (
                     <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {menuFiltrado.map((plato) => {
-                            const cantidadEnCarrito = carrito
-                                ? carrito.obtenerCantidadItem(plato.id)
-                                : 0;
-
                             return (
                                 <div
                                     key={plato.id}
@@ -193,68 +169,6 @@ export const RestauranteMenu = ({
                                             </div>
                                         </div>
                                     </div>
-
-                                    {/* Botón de Agregar / Stepper de Pedido */}
-                                    {permiteDelivery &&
-                                        plato.disponible &&
-                                        carrito && (
-                                            <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3">
-                                                <span className="text-[11px] font-bold text-muted-foreground">
-                                                    {cantidadEnCarrito > 0
-                                                        ? `${cantidadEnCarrito} en carrito`
-                                                        : 'Pedido a domicilio'}
-                                                </span>
-
-                                                {cantidadEnCarrito === 0 ? (
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            carrito.agregarItem(
-                                                                plato,
-                                                            )
-                                                        }
-                                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-black text-primary shadow-xs transition-all hover:bg-primary hover:text-primary-foreground active:scale-95 dark:text-rose-400 dark:hover:text-white"
-                                                    >
-                                                        <Plus className="size-3.5" />
-                                                        <span>+ Pedir</span>
-                                                    </Button>
-                                                ) : (
-                                                    <div className="flex items-center rounded-full border border-primary/40 bg-primary/5 p-0.5 shadow-xs">
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            onClick={() =>
-                                                                carrito.disminuirItem(
-                                                                    plato.id,
-                                                                )
-                                                            }
-                                                            className="flex size-6 cursor-pointer items-center justify-center rounded-full p-0 text-foreground transition-colors hover:bg-primary/20"
-                                                        >
-                                                            <Minus className="size-3" />
-                                                        </Button>
-                                                        <span className="w-6 text-center text-xs font-black text-primary dark:text-rose-400">
-                                                            {cantidadEnCarrito}
-                                                        </span>
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            onClick={() =>
-                                                                carrito.agregarItem(
-                                                                    plato,
-                                                                )
-                                                            }
-                                                            className="flex size-6 cursor-pointer items-center justify-center rounded-full p-0 text-foreground transition-colors hover:bg-primary/20"
-                                                        >
-                                                            <Plus className="size-3" />
-                                                        </Button>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
                                 </div>
                             );
                         })}

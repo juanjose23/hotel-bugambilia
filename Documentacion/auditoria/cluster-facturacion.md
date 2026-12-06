@@ -4,12 +4,12 @@ La navegación financiera utiliza un solo clúster y una pantalla de entrada en 
 
 Se agruparon 21 componentes en cuatro secciones:
 
-| Sección | Opciones |
-|---|---|
-| Cobros y documentos | Cuentas, facturas, ventas, transacciones y comprobantes pendientes |
-| Caja y cierres | Mi turno, gestión de cajas, arqueos/cierres, entregas y devoluciones |
-| Fondos y bancos | Fondos y bancos, libro de fondos, fondos para turnos, caja chica y conciliaciones bancaria y de pasarela |
-| Configuración fiscal | Series, autorizaciones DGI, folios, cargos de facturación y pasarelas |
+| Sección              | Opciones                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| Cobros y documentos  | Cuentas, facturas, ventas, transacciones y comprobantes pendientes                                       |
+| Caja y cierres       | Mi turno, gestión de cajas, arqueos/cierres, entregas y devoluciones                                     |
+| Fondos y bancos      | Fondos y bancos, libro de fondos, fondos para turnos, caja chica y conciliaciones bancaria y de pasarela |
+| Configuración fiscal | Series, autorizaciones DGI, folios, cargos de facturación y pasarelas                                    |
 
 Cada usuario ve únicamente las opciones autorizadas por sus permisos actuales. El clúster no concede permisos adicionales; tampoco se muestra ni permite el acceso cuando el usuario no tiene acceso a ninguna opción financiera. La activación de tesorería mantiene su control de configuración existente.
 

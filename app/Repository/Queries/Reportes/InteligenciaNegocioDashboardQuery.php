@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Repository\Queries\Reportes;
 
+use App\Enums\Cuentas\EstadoVenta;
 use App\Enums\Limpieza\EstadoLimpieza;
 use App\Enums\Reservas\EstadoReserva;
 use App\Enums\Reservas\EstadoReservaDetalle;
 use App\Enums\Reservas\TipoRecursoReservable;
 use App\Repository\Models\Cuentas\Cuenta;
-use App\Repository\Models\Facturacion\Factura;
+use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Models\Inventario\Lote;
 use App\Repository\Models\Inventario\Stock;
@@ -126,7 +127,7 @@ final class InteligenciaNegocioDashboardQuery
                 'series' => [
                     'reservas_por_estado' => $this->reservasPorEstado($inicio, $fin),
                     'ingresos_por_dia' => $this->ingresosPorDia($inicio, $fin),
-                    'facturado_por_dia' => $this->facturadoPorDia($inicio, $fin),
+                    'ventas_por_dia' => $this->ventasPorDia($inicio, $fin),
                     'ocupacion_por_dia' => $this->ocupacionPorDia($inicio, $fin, $habitacionesTotales),
                     'tendencia_temporada' => $this->tendenciaTemporada($inicio, $fin),
                 ],
@@ -181,14 +182,14 @@ final class InteligenciaNegocioDashboardQuery
             ->whereBetween('created_at', [$inicio, $fin])
             ->sum('subtotal');
 
-        $facturado = (float) Factura::query()
-            ->whereBetween('fecha_emision', [$inicio, $fin])
+        $ventas = (float) Venta::query()->where('estado', EstadoVenta::Emitida->value)
+            ->whereBetween('created_at', [$inicio, $fin])
             ->sum('total');
 
         return [
             'ingresos_reservas' => $totalReservas,
             'cobrado' => $totalCobrado,
-            'facturado' => $facturado,
+            'ventas' => $ventas,
             'restaurante' => $ventasRestaurante,
             'cuentas_por_cobrar' => $this->totalCuentasPorCobrar(),
             'ocupacion' => $ocupacion,
@@ -376,15 +377,15 @@ final class InteligenciaNegocioDashboardQuery
     /**
      * @return array<int, array{fecha: string, total: float}>
      */
-    private function facturadoPorDia(CarbonImmutable $inicio, CarbonImmutable $fin): array
+    private function ventasPorDia(CarbonImmutable $inicio, CarbonImmutable $fin): array
     {
-        return Factura::query()
-            ->whereBetween('fecha_emision', [$inicio, $fin])
-            ->selectRaw('DATE(fecha_emision) as fecha, COALESCE(SUM(total), 0) as total')
-            ->groupByRaw('DATE(fecha_emision)')
+        return Venta::query()->where('estado', EstadoVenta::Emitida->value)
+            ->whereBetween('created_at', [$inicio, $fin])
+            ->selectRaw('DATE(created_at) as fecha, COALESCE(SUM(total), 0) as total')
+            ->groupByRaw('DATE(created_at)')
             ->orderBy('fecha')
             ->get()
-            ->map(fn (Factura $row): array => [
+            ->map(fn (Venta $row): array => [
                 'fecha' => is_scalar($row->getAttribute('fecha')) ? (string) $row->getAttribute('fecha') : '',
                 'total' => is_numeric($row->getAttribute('total')) ? (float) $row->getAttribute('total') : 0.0,
             ])

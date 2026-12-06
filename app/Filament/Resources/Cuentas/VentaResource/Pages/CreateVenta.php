@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Cuentas\VentaResource\Pages;
 
-use App\Enums\Facturacion\TipoFactura;
 use App\Filament\Resources\Cuentas\VentaResource\VentaResource;
 use App\Interactors\Ventas\RegistrarVentaDirecta;
 use App\Repository\Models\Cuentas\Venta;
@@ -29,12 +28,6 @@ final class CreateVenta extends CreateRecord
         /** @var array<int, array{concepto: string, cantidad: float|int, precio_unitario: float|int, descuento?: float|int|null}> $items */
         $items = is_array($data['items'] ?? null) ? $data['items'] : [];
 
-        $emitirFactura = (bool) ($data['emitir_factura'] ?? false);
-        $facturaSerieId = isset($data['factura_serie_id']) && is_numeric($data['factura_serie_id']) ? (int) $data['factura_serie_id'] : null;
-        $tipoFactura = isset($data['tipo_factura']) && is_numeric($data['tipo_factura'])
-            ? TipoFactura::tryFrom((int) $data['tipo_factura'])
-            : null;
-
         $datosFiscales = [
             'metodo_pago' => $data['metodo_pago'] ?? 'Efectivo',
         ];
@@ -45,10 +38,8 @@ final class CreateVenta extends CreateRecord
                 monedaId: $monedaId,
                 items: $items,
                 usuarioId: is_int($usuarioId) ? $usuarioId : null,
-                emitirFactura: $emitirFactura,
-                facturaSerieId: $facturaSerieId,
-                tipoFactura: $tipoFactura,
                 datosFiscales: $datosFiscales,
+                referenciaTalonario: is_string($data['referencia_talonario'] ?? null) ? $data['referencia_talonario'] : null,
             );
         } catch (DomainException $e) {
             Notification::make()

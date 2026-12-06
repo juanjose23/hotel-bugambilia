@@ -10,8 +10,6 @@ use App\Filament\Pages\Tesoreria\ComprobantesTransferencia;
 use App\Filament\Pages\Tesoreria\MiTurnoCaja;
 use App\Filament\Resources\Cuentas\CuentaResource;
 use App\Filament\Resources\Cuentas\CuentaResource\Pages\ViewCuenta;
-use App\Filament\Resources\Facturacion\FacturaResource\FacturaResource;
-use App\Filament\Resources\Facturacion\FacturaSerieResource\Pages\ListFacturaSeries;
 use App\Repository\Models\User;
 use Filament\Facades\Filament;
 use Spatie\Permission\Models\Permission;
@@ -30,19 +28,19 @@ function usuarioClusterFacturacion(bool $superAdmin = true): User
     return $user;
 }
 
-test('el menu principal organiza los 21 componentes financieros en 4 clusters especializados', function (): void {
+test('el menu principal organiza los componentes financieros en 4 clusters especializados', function (): void {
     usuarioClusterFacturacion();
     $grupo = collect(Filament::getNavigation())->first(fn ($g): bool => $g->getLabel() === 'Caja & Facturación');
     expect($grupo)->not->toBeNull()->and(collect($grupo->getItems())->map(fn ($i): string => $i->getLabel())->values()->all())->toBe([
         'Cajas y Turnos',
-        'Facturación y Cobros',
+        'Cuentas y Cobros',
         'Tesorería y Bancos',
-        'Configuración Fiscal',
+        'Configuración de Cobros',
     ]);
     expect(CajasCluster::getClusteredComponents())->toHaveCount(5);
-    expect(FacturacionCluster::getClusteredComponents())->toHaveCount(5);
+    expect(FacturacionCluster::getClusteredComponents())->toHaveCount(4);
     expect(TesoreriaCluster::getClusteredComponents())->toHaveCount(6);
-    expect(FacturacionConfigCluster::getClusteredComponents())->toHaveCount(5);
+    expect(FacturacionConfigCluster::getClusteredComponents())->toHaveCount(2);
 });
 
 test('cada cluster reune sus secciones y sus enlaces son canonicos', function (): void {
@@ -54,13 +52,13 @@ test('cada cluster reune sus secciones y sus enlaces son canonicos', function ()
 
     $this->get(FacturacionCluster::getUrl())->assertOk()
         ->assertSee('Documentos y ventas')->assertSee('Cobros y pagos')
-        ->assertSee(CuentaResource::getUrl(), false)->assertSee(FacturaResource::getUrl(), false);
+        ->assertSee(CuentaResource::getUrl(), false);
 
     $this->get(TesoreriaCluster::getUrl())->assertOk()
         ->assertSee('Fondos y cuentas')->assertSee('Conciliaciones');
 
     $this->get(FacturacionConfigCluster::getUrl())->assertOk()
-        ->assertSee('Resoluciones y folios')->assertSee('Reglas y pasarelas');
+        ->assertSee('Reglas y pasarelas');
 
     expect(CuentaResource::getUrl())->toContain('/admin/facturacion/')
         ->and(MiTurnoCaja::getUrl())->toContain('/admin/cajas/');
@@ -97,7 +95,6 @@ test('los accesos anteriores redirigen sin perder el documento ni la autenticaci
 })->with([
     'comprobantes' => ['/admin/tesoreria/comprobantes', ComprobantesTransferencia::class, []],
     'documento de cuenta' => ['/admin/cuentas/42', ViewCuenta::class, ['record' => 42]],
-    'series' => ['/admin/facturacion-config/facturacion/series', ListFacturaSeries::class, []],
     'inicio antiguo' => ['/admin/facturacion-config', FacturacionConfigCluster::class, []],
 ]);
 

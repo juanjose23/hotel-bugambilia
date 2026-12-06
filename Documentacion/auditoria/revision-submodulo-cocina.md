@@ -14,18 +14,18 @@ Las pruebas se ejecutaron exclusivamente en PostgreSQL 18 local independiente, 1
 
 ## Flujo actual observado
 
-| Etapa | Implementación actual | Evaluación |
-| --- | --- | --- |
-| Abastecimiento | Solicitud, aprobación, resolución interna y despacho a cocina | Existe; revisar fuente de stock, bloqueos, estados e idempotencia |
-| Transformación | Descuenta producto origen y crea resultados, lotes y merma | Existe; validación, conservación de costos y trazabilidad deficientes |
-| Receta | ProductoKit, ingredientes por variante y rendimiento_porciones | Existe; cálculo no unificado entre pedido, producción y costo |
-| Producción manual | Formulario de procesos y costeo editable | Registra documento; no equivale a materializar producción en inventario |
-| Envío a cocina | Consume ingredientes o productos, crea cargos y emite evento | Consume otra vez a través del listener para platos con receta |
-| Producto envasado | Disponibilidad agregada y descuento directo | El descuento no recorre todas las existencias y carece de movimientos en esa ruta |
-| Anulación | Cambia estado y recalcula pedido y cuenta | El cargo original permanece en el escenario reproducido |
-| Merma diaria | Acción de cocina que consulta inv_stock y opera lotes | No alcanza las existencias de stocks utilizadas por cocina en el escenario probado |
-| Bar | Área BAR, productos directos y recetas | No se acreditó circuito completo de medidas, apertura y ubicación propia |
-| Buffet | Tipo configurable en espacios | No se encontró ciclo operativo específico de producción, reposición y cierre |
+| Etapa             | Implementación actual                                          | Evaluación                                                                         |
+| ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Abastecimiento    | Solicitud, aprobación, resolución interna y despacho a cocina  | Existe; revisar fuente de stock, bloqueos, estados e idempotencia                  |
+| Transformación    | Descuenta producto origen y crea resultados, lotes y merma     | Existe; validación, conservación de costos y trazabilidad deficientes              |
+| Receta            | ProductoKit, ingredientes por variante y rendimiento_porciones | Existe; cálculo no unificado entre pedido, producción y costo                      |
+| Producción manual | Formulario de procesos y costeo editable                       | Registra documento; no equivale a materializar producción en inventario            |
+| Envío a cocina    | Consume ingredientes o productos, crea cargos y emite evento   | Consume otra vez a través del listener para platos con receta                      |
+| Producto envasado | Disponibilidad agregada y descuento directo                    | El descuento no recorre todas las existencias y carece de movimientos en esa ruta  |
+| Anulación         | Cambia estado y recalcula pedido y cuenta                      | El cargo original permanece en el escenario reproducido                            |
+| Merma diaria      | Acción de cocina que consulta inv_stock y opera lotes          | No alcanza las existencias de stocks utilizadas por cocina en el escenario probado |
+| Bar               | Área BAR, productos directos y recetas                         | No se acreditó circuito completo de medidas, apertura y ubicación propia           |
+| Buffet            | Tipo configurable en espacios                                  | No se encontró ciclo operativo específico de producción, reposición y cierre       |
 
 ## Hallazgos
 
@@ -170,9 +170,9 @@ TipoCocina incluye Buffet, Mixto y Barra y se ofrece en la configuración del es
 
 ```json
 {
-  "origen_antes": 10,
-  "origen_despues": 9,
-  "resultados": 0
+    "origen_antes": 10,
+    "origen_despues": 9,
+    "resultados": 0
 }
 ```
 
@@ -180,8 +180,8 @@ TipoCocina incluye Buffet, Mixto y Barra y se ofrece en la configuración del es
 
 ```json
 {
-  "entrada": 1,
-  "salida": 100
+    "entrada": 1,
+    "salida": 100
 }
 ```
 
@@ -189,9 +189,9 @@ TipoCocina incluye Buffet, Mixto y Barra y se ofrece en la configuración del es
 
 ```json
 {
-  "stock": 5,
-  "cantidad_lote_actual": 3,
-  "lotes": 2
+    "stock": 5,
+    "cantidad_lote_actual": 3,
+    "lotes": 2
 }
 ```
 
@@ -199,12 +199,12 @@ TipoCocina incluye Buffet, Mixto y Barra y se ofrece en la configuración del es
 
 ```json
 {
-  "stock_inicial": 10,
-  "consumo_esperado": 1,
-  "stock_tras_envio": 8,
-  "pedido_subtotal_tras_anular": 0,
-  "saldo_cuenta_antes": 115,
-  "saldo_cuenta_despues": 115
+    "stock_inicial": 10,
+    "consumo_esperado": 1,
+    "stock_tras_envio": 8,
+    "pedido_subtotal_tras_anular": 0,
+    "saldo_cuenta_antes": 115,
+    "saldo_cuenta_despues": 115
 }
 ```
 
@@ -212,10 +212,10 @@ TipoCocina incluye Buffet, Mixto y Barra y se ofrece en la configuración del es
 
 ```json
 {
-  "disponible_inicial": 5,
-  "vendido": 5,
-  "stock_restante": 3,
-  "movimientos": 0
+    "disponible_inicial": 5,
+    "vendido": 5,
+    "stock_restante": 3,
+    "movimientos": 0
 }
 ```
 
@@ -223,12 +223,12 @@ TipoCocina incluye Buffet, Mixto y Barra y se ofrece en la configuración del es
 
 ```json
 {
-  "aceptado": true,
-  "estado_origen": "Vencido",
-  "stock_origen": 9,
-  "saldo_lote_origen": 10,
-  "costo_transformacion": 0,
-  "vencimiento_salida": null
+    "aceptado": true,
+    "estado_origen": "Vencido",
+    "stock_origen": 9,
+    "saldo_lote_origen": 10,
+    "costo_transformacion": 0,
+    "vencimiento_salida": null
 }
 ```
 
@@ -236,8 +236,8 @@ TipoCocina incluye Buffet, Mixto y Barra y se ofrece en la configuración del es
 
 ```json
 {
-  "stock_en_cocina": 10,
-  "error": "No hay stock disponible del producto ID 52 en la ubicación seleccionada."
+    "stock_en_cocina": 10,
+    "error": "No hay stock disponible del producto ID 52 en la ubicación seleccionada."
 }
 ```
 

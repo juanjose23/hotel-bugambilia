@@ -16,7 +16,6 @@ return new class extends Migration
             $table->foreignId('pasarela_pago_id')->constrained('pasarelas_pago')->restrictOnDelete();
             $table->foreignId('cuenta_id')->nullable()->constrained('cuentas')->nullOnDelete();
             $table->foreignId('venta_id')->nullable()->constrained('ventas')->nullOnDelete();
-            $table->foreignId('factura_id')->nullable()->constrained('facturas')->nullOnDelete();
             $table->foreignId('pago_cuenta_id')->nullable()->constrained('pagos_cuenta')->nullOnDelete();
             $table->string('referencia_interna', 80)->unique();
             $table->string('referencia_pasarela', 120)->nullable()->index();
@@ -41,7 +40,6 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->index(['cuenta_id', 'estado']);
-            $table->index(['factura_id', 'estado']);
         });
 
         if (DB::connection()->getDriverName() === 'pgsql') {

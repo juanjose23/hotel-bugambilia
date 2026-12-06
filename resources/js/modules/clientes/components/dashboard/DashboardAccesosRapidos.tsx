@@ -68,8 +68,8 @@ export const DashboardAccesosRapidos = ({
                         ) : (
                             <>
                                 <AccesoRapidoCard
-                                    titulo="Restaurante & Delivery"
-                                    descripcion="Pide comida a la carta o solicita entrega a domicilio."
+                                    titulo="Restaurante"
+                                    descripcion="Consulta el menú y reserva una mesa."
                                     href="/restaurante"
                                     icono={UtensilsCrossed}
                                 />
@@ -87,7 +87,7 @@ export const DashboardAccesosRapidos = ({
                     <>
                         <AccesoRapidoCard
                             titulo="Pedir en Restaurante"
-                            descripcion="Platillos gourmet, cortes y comida típica a domicilio en Estelí."
+                            descripcion="Platillos gourmet, cortes y comida típica en Estelí."
                             href="/restaurante"
                             icono={ShoppingBag}
                             badge="Entrega Express"

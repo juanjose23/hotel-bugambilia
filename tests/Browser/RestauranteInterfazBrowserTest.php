@@ -25,6 +25,7 @@ use App\Interactors\Restaurante\Cocina\ProcesarProcesoCocina;
 use App\Interactors\Restaurante\Pedidos\AbrirPedidoMesa;
 use App\Interactors\Restaurante\Pedidos\CerrarPedidoMesa;
 use App\Interactors\Restaurante\Pedidos\EnviarPedidoACocina;
+use App\Interactors\Tesoreria\GestionarCaja;
 use App\Repository\Models\Activos\Activo;
 use App\Repository\Models\Activos\ActivoAsignacion;
 use App\Repository\Models\Catalogos\Producto;
@@ -42,6 +43,7 @@ use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Models\Reservas\Reserva;
 use App\Repository\Models\Restaurante\Plato;
 use App\Repository\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Spatie\Permission\Models\Role;
@@ -274,16 +276,18 @@ test('flujo interactivo de union de mesas desde el panel de gestion', function (
             ->waitForText('Restaurante')
             ->assertPresent('@unir-mesas')
             ->click('@unir-mesas')
-            ->pause(1000)
+            ->waitFor('@unir-mesa-principal', 15)
             ->select('@unir-mesa-principal', (string) $mesa1->id)
-            ->pause(1000)
-            ->check("input[value='{$mesa2->id}']")
-            ->pause(1000)
+            ->waitUntilMissing("[dusk='unir-mesas-secundarias'] input[value='{$mesa1->id}']", 15)
+            ->within('@unir-mesas-secundarias', function (Browser $formulario) use ($mesa2): void {
+                $formulario->check("input[value='{$mesa2->id}']");
+            })
             ->click('@confirmar-union')
-            ->pause(2000)
-            ->assertSee('Mesa 01')
-            ->pause(1000);
+            ->waitForText('Unida a '.$mesa1->nombre, 15, ignoreCase: true);
     });
+
+    expect($mesa1->refresh()->meta_datos['mesas_unidas'])->toContain($mesa2->id)
+        ->and($mesa2->refresh()->meta_datos['mesa_principal_id'])->toBe($mesa1->id);
 });
 
 test('modulo de pedidos: listado formal, acciones de cobro e impresion', function (): void {
@@ -454,6 +458,12 @@ test('flujo E2E de transformacion de materia prima, abastecimiento de cocina y r
 
 test('flujo E2E integrado multi-modulo: cierre de pedido -> mesa sucia -> solicitud automatica de limpieza -> ejecucion -> mesa liberada disponible', function (): void {
     $user = obtenerUsuarioDuskAdmin();
+    config(['tesoreria.habilitado' => true]);
+    $moneda = Moneda::query()->where('codigo', 'NIO')->firstOrFail();
+    $cajas = app(GestionarCaja::class);
+    $caja = $cajas->crear($user->id, 'DUSK-REST', 'Caja de restaurante Dusk', 'Restaurante', [$moneda->id]);
+    $sesion = $cajas->abrir($user->id, $caja->id, [['moneda_id' => $moneda->id, 'importe' => 0]], 'Fondo inicial de prueba', Str::uuid()->toString());
+
     $mesa = Espacio::query()->where('codigo', 'MESA-04')->firstOrFail();
     $mesa->update(['estado' => EstadoEspacio::Disponible, 'meta_datos' => null]);
     $plato = Plato::query()->firstOrFail();
@@ -470,12 +480,21 @@ test('flujo E2E integrado multi-modulo: cierre de pedido -> mesa sucia -> solici
         ]
     );
 
-    app(CerrarPedidoMesa::class)->ejecutar(
-        pedido: $pedido,
-        metodoPago: MetodoPago::EFECTIVO,
-        montoRecibido: 500.0,
-        usuarioId: $user->id
-    );
+    try {
+        app(CerrarPedidoMesa::class)->ejecutar(
+            pedido: $pedido,
+            metodoPago: MetodoPago::TARJETA_CREDITO,
+            montoRecibido: 500.0,
+            usuarioId: $user->id
+        );
+    } finally {
+        DB::transaction(function () use ($caja, $sesion): void {
+            DB::table('tes_saldos_sesion')->where('sesion_id', $sesion->id)->delete();
+            DB::table('tes_sesiones_caja')->where('id', $sesion->id)->delete();
+            DB::table('tes_caja_monedas')->where('caja_id', $caja->id)->delete();
+            $caja->delete();
+        });
+    }
 
     $mesa->refresh();
     expect($mesa->estado)->toBe(EstadoEspacio::Sucio);

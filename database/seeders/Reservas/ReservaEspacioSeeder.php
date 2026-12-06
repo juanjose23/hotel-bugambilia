@@ -9,9 +9,6 @@ use App\Enums\Cuentas\EstadoPago;
 use App\Enums\Cuentas\EstadoVenta;
 use App\Enums\Cuentas\MetodoPago;
 use App\Enums\Cuentas\TipoCuenta;
-use App\Enums\Facturacion\EstadoFactura;
-use App\Enums\Facturacion\EstadoFolioFactura;
-use App\Enums\Facturacion\TipoFactura;
 use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReserva;
@@ -27,11 +24,6 @@ use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Cuentas\Venta;
 use App\Repository\Models\Cuentas\VentaDetalle;
 use App\Repository\Models\Espacios\Espacio;
-use App\Repository\Models\Facturacion\Factura;
-use App\Repository\Models\Facturacion\FacturaAutorizacionDgi;
-use App\Repository\Models\Facturacion\FacturaDetalle;
-use App\Repository\Models\Facturacion\FacturaFolio;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Personas\Persona;
 use App\Repository\Models\Reservas\RecursoReservable;
@@ -79,8 +71,6 @@ final class ReservaEspacioSeeder extends Seeder
             return;
         }
 
-        $serieA = FacturaSerie::query()->where('codigo', 'A')->first() ?? FacturaSerie::query()->first();
-        $authA = $serieA ? FacturaAutorizacionDgi::query()->where('factura_serie_id', $serieA->id)->first() : null;
         $tasaCambio = 36.50;
 
         $eventos = [
@@ -294,7 +284,7 @@ final class ReservaEspacioSeeder extends Seeder
                         'datos_fiscales' => [
                             'ruc' => $ruc,
                             'razon_social' => $razonSocial,
-                            'tipo_comprobante' => 'factura_credito_fiscal',
+                            'tipo_comprobante' => 'voucher',
                         ],
                         'creada_por' => $adminId,
                         'created_at' => $fechaEvento->copy()->addHours(8),
@@ -310,85 +300,6 @@ final class ReservaEspacioSeeder extends Seeder
                     ['cantidad' => $evento['participantes'], 'precio_unitario' => 23.00, 'subtotal' => $costoBanquete + $costoCoffeeBreak, 'descuento' => $descuentoCorp, 'impuesto' => round(($costoBanquete + $costoCoffeeBreak - $descuentoCorp) * 0.15, 2), 'total_linea' => $costoBanquete + $costoCoffeeBreak - $descuentoCorp]
                 );
 
-                if ($serieA && $authA) {
-                    $correlativo = (int) $serieA->siguiente_numero;
-                    $numeroFactura = $serieA->codigo.'-'.str_pad((string) $correlativo, 8, '0', STR_PAD_LEFT);
-
-                    $folio = FacturaFolio::query()->updateOrCreate(
-                        [
-                            'factura_serie_id' => $serieA->id,
-                            'numero_correlativo' => $correlativo,
-                        ],
-                        [
-                            'factura_autorizacion_dgi_id' => $authA->id,
-                            'numero' => $numeroFactura,
-                            'estado' => EstadoFolioFactura::Emitido,
-                            'emitido_at' => $fechaEvento->copy()->addHours(8),
-                        ]
-                    );
-
-                    $serieA->update(['siguiente_numero' => $correlativo + 1]);
-
-                    $factura = Factura::query()->updateOrCreate(
-                        [
-                            'venta_id' => $venta->id,
-                        ],
-                        [
-                            'factura_serie_id' => $serieA->id,
-                            'factura_autorizacion_dgi_id' => $authA->id,
-                            'cuenta_id' => $cuenta->id,
-                            'cliente_id' => $cliente->id,
-                            'tipo' => TipoFactura::Credito,
-                            'estado' => EstadoFactura::Emitida,
-                            'numero' => $numeroFactura,
-                            'numero_correlativo' => $correlativo,
-                            'fecha_emision' => $fechaEvento->copy()->addHours(8),
-                            'moneda_id' => $monedaUsd->id,
-                            'moneda_base_id' => $monedaNio->id,
-                            'tasa_cambio' => $tasaCambio,
-                            'subtotal' => $subtotal,
-                            'descuento_total' => $descuentoCorp,
-                            'iva_total' => $iva,
-                            'servicio_total' => 0.00,
-                            'propina_total' => 0.00,
-                            'recargo_total' => 0.00,
-                            'total' => $total,
-                            'subtotal_base' => round($subtotal * $tasaCambio, 2),
-                            'iva_total_base' => round($iva * $tasaCambio, 2),
-                            'total_base' => round($total * $tasaCambio, 2),
-                            'datos_receptor' => [
-                                'nombre' => $razonSocial,
-                                'identificacion' => $ruc,
-                                'email' => $reserva->email_cliente,
-                                'direccion' => $cliente->persona->direccion ?? 'Managua, Nicaragua',
-                            ],
-                            'numero_autorizacion_dgi' => $authA->numero_autorizacion,
-                            'rango_autorizado_desde' => (int) $authA->rango_desde,
-                            'rango_autorizado_hasta' => (int) $authA->rango_hasta,
-                            'hash_documento' => hash('sha256', $numeroFactura.'|'.$venta->id.'|'.$fechaEvento->toISOString()),
-                            'emitida_por' => $adminId,
-                        ]
-                    );
-
-                    $folio->update(['factura_id' => $factura->id]);
-
-                    FacturaDetalle::query()->updateOrCreate(
-                        [
-                            'factura_id' => $factura->id,
-                            'concepto' => "Alquiler Salón de Eventos y Banquetes ({$evento['titulo']})",
-                        ],
-                        [
-                            'venta_detalle_id' => null,
-                            'cantidad' => 1,
-                            'precio_unitario' => $subtotal,
-                            'subtotal' => $subtotal,
-                            'descuento' => $descuentoCorp,
-                            'iva_porcentaje' => 15.00,
-                            'iva' => $iva,
-                            'total_linea' => $total,
-                        ]
-                    );
-                }
             } elseif ($esHoy) {
                 $numeroCuenta = 'CTA-EVT-'.str_pad((string) ($index + 1), 5, '0', STR_PAD_LEFT);
                 $cuenta = Cuenta::query()->updateOrCreate(

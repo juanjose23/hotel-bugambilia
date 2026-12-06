@@ -6,33 +6,33 @@ Cambios aplicados en el proyecto principal local `D:\Developer\laravel\hotel-bug
 
 ## Hallazgos corregidos
 
-| Punto | Problema observado | Cambio aplicado |
-|---|---|---|
-| R-01 | Cocina consultaba la cola al hidratar, al ejecutar la actualización y al construir la vista | Una selección de comandas por actualización; el resultado se reutiliza durante la misma solicitud |
-| R-02 | El filtro de área se aplicaba en memoria después de cargar pedidos y partidas de todas las áreas | Filtro en SQL tanto para seleccionar pedidos como para cargar sus partidas; orden estable por fecha e identificador |
-| R-03 | Una partida podía aparecer en dos áreas por combinar su asignación con la del platillo | La asignación de la partida prevalece; el área del platillo se hereda cuando la partida no tiene una propia, igual que en inventario |
-| R-04 | Pedidos cancelados con partidas pendientes seguían visibles; pedidos bloqueados podían desaparecer | Cancelados excluidos de las colas; bloqueados por stock visibles como pendientes. Los prepagados continúan apareciendo cuando requieren preparación |
-| R-05 | El aviso de pedidos listos se repetía en cada consulta; cocina omitía la primera llegada después de quedar vacía | Avisos por identificadores nuevos; sin repetición mientras permanece el mismo pedido. Cambiar de área no anuncia el historial como novedad |
-| R-06 | La relación de pedidos activos de una mesa omitía LISTO | Los listos forman parte de la ocupación operativa y de las comandas activas |
-| R-07 | Nombres de productos/variantes y preórdenes provocaban lecturas adicionales por registro | Relaciones cargadas en bloque en despacho, detalle de comandas y reservas vigentes de mesas |
-| R-08 | Se cargaban todas las variantes para cada selector de sustitución | Hasta 50 opciones iniciales y búsqueda por código, variante o producto; recuperación de la etiqueta seleccionada |
-| R-09 | La consulta de ingredientes tenía una dependencia de inventario sin inicializar | Inyección tipada restaurada. Los cinco avisos estáticos de esa misma causa quedan resueltos |
-| R-10 | La consulta de receta calculaba existencias que sus dos consumidores no utilizaban y volvían a consultar | Eliminado el resultado interno sin consumidores y sus lecturas redundantes. La validación y el consumo efectivo siguen usando existencias y bloqueos actuales |
-| R-11 | Los reportes trasladaban cada partida a PHP y mezclaban cancelaciones y anulaciones en los importes | Agregación por artículo y presentación en SQL; importes operativos excluyen pedidos cancelados y líneas anuladas |
-| R-12 | Productos sin platillo aparecían agrupados como desconocidos y los artículos retirados se omitían | Productos y variantes diferenciados; los artículos con borrado lógico permanecen en el reporte histórico |
-| R-13 | El reporte presentaba consumo como facturación y el listado repetía subtotal/total o mostraba el total de toda la cuenta por pedido | Etiqueta Consumo operativo; una columna principal Consumo del pedido. Total de cuenta compartida queda como columna opcional, identificada claramente |
-| R-14 | Los botones de área repetían el mismo bloque y el nombre de categoría se imprimía sin escape | Controles generados desde el catálogo de áreas, con ajuste de línea y estado accesible; categoría escapada al mostrarla |
+| Punto | Problema observado                                                                                                                  | Cambio aplicado                                                                                                                                               |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-01  | Cocina consultaba la cola al hidratar, al ejecutar la actualización y al construir la vista                                         | Una selección de comandas por actualización; el resultado se reutiliza durante la misma solicitud                                                             |
+| R-02  | El filtro de área se aplicaba en memoria después de cargar pedidos y partidas de todas las áreas                                    | Filtro en SQL tanto para seleccionar pedidos como para cargar sus partidas; orden estable por fecha e identificador                                           |
+| R-03  | Una partida podía aparecer en dos áreas por combinar su asignación con la del platillo                                              | La asignación de la partida prevalece; el área del platillo se hereda cuando la partida no tiene una propia, igual que en inventario                          |
+| R-04  | Pedidos cancelados con partidas pendientes seguían visibles; pedidos bloqueados podían desaparecer                                  | Cancelados excluidos de las colas; bloqueados por stock visibles como pendientes. Los prepagados continúan apareciendo cuando requieren preparación           |
+| R-05  | El aviso de pedidos listos se repetía en cada consulta; cocina omitía la primera llegada después de quedar vacía                    | Avisos por identificadores nuevos; sin repetición mientras permanece el mismo pedido. Cambiar de área no anuncia el historial como novedad                    |
+| R-06  | La relación de pedidos activos de una mesa omitía LISTO                                                                             | Los listos forman parte de la ocupación operativa y de las comandas activas                                                                                   |
+| R-07  | Nombres de productos/variantes y preórdenes provocaban lecturas adicionales por registro                                            | Relaciones cargadas en bloque en despacho, detalle de comandas y reservas vigentes de mesas                                                                   |
+| R-08  | Se cargaban todas las variantes para cada selector de sustitución                                                                   | Hasta 50 opciones iniciales y búsqueda por código, variante o producto; recuperación de la etiqueta seleccionada                                              |
+| R-09  | La consulta de ingredientes tenía una dependencia de inventario sin inicializar                                                     | Inyección tipada restaurada. Los cinco avisos estáticos de esa misma causa quedan resueltos                                                                   |
+| R-10  | La consulta de receta calculaba existencias que sus dos consumidores no utilizaban y volvían a consultar                            | Eliminado el resultado interno sin consumidores y sus lecturas redundantes. La validación y el consumo efectivo siguen usando existencias y bloqueos actuales |
+| R-11  | Los reportes trasladaban cada partida a PHP y mezclaban cancelaciones y anulaciones en los importes                                 | Agregación por artículo y presentación en SQL; importes operativos excluyen pedidos cancelados y líneas anuladas                                              |
+| R-12  | Productos sin platillo aparecían agrupados como desconocidos y los artículos retirados se omitían                                   | Productos y variantes diferenciados; los artículos con borrado lógico permanecen en el reporte histórico                                                      |
+| R-13  | El reporte presentaba consumo como facturación y el listado repetía subtotal/total o mostraba el total de toda la cuenta por pedido | Etiqueta Consumo operativo; una columna principal Consumo del pedido. Total de cuenta compartida queda como columna opcional, identificada claramente         |
+| R-14  | Los botones de área repetían el mismo bloque y el nombre de categoría se imprimía sin escape                                        | Controles generados desde el catálogo de áreas, con ajuste de línea y estado accesible; categoría escapada al mostrarla                                       |
 
 La numeración fiscal, los pagos, los movimientos, las recetas, lotes, unidades y vínculos polimórficos permanecen en sus fuentes. No se alteraron cantidades para conseguir mejoras de rendimiento. Los resultados de reportes se recalculan al consultarlos; los documentos emitidos conservan sus datos.
 
 ## Evidencia de rendimiento
 
-| Comprobación | Antes | Después | Alcance |
-|---|---:|---:|---|
-| Consulta de cocina filtrada por barra | 9 consultas | 1 consulta | Misma copia, sin partidas coincidentes en barra; antes se cargaban relaciones de otras áreas |
-| Selección de cola por actualización de cocina | Hasta 3 selecciones | 1 selección | Prueba sobre el ciclo real de Livewire |
-| Reporte 2025–2026 | 86.244 partidas elegibles | 19 grupos devueltos | Medición de lectura en el proyecto principal; agrupación por artículo/presentación |
-| Opciones iniciales de sustitución | Catálogo completo | Máximo 50 | La búsqueda permite encontrar variantes fuera de la primera lista |
+| Comprobación                                  |                     Antes |             Después | Alcance                                                                                      |
+| --------------------------------------------- | ------------------------: | ------------------: | -------------------------------------------------------------------------------------------- |
+| Consulta de cocina filtrada por barra         |               9 consultas |          1 consulta | Misma copia, sin partidas coincidentes en barra; antes se cargaban relaciones de otras áreas |
+| Selección de cola por actualización de cocina |       Hasta 3 selecciones |         1 selección | Prueba sobre el ciclo real de Livewire                                                       |
+| Reporte 2025–2026                             | 86.244 partidas elegibles | 19 grupos devueltos | Medición de lectura en el proyecto principal; agrupación por artículo/presentación           |
+| Opciones iniciales de sustitución             |         Catálogo completo |           Máximo 50 | La búsqueda permite encontrar variantes fuera de la primera lista                            |
 
 Despacho incorpora ahora productos, variantes y persona del cliente de forma anticipada. Esa selección puede realizar más consultas iniciales que antes, pero evita consultas adicionales por cada partida al mostrar sus datos. La evidencia conserva ambas mediciones; no se afirma que todas las pantallas redujeran su número inicial de consultas.
 
@@ -49,15 +49,15 @@ Los tiempos guardados en la evidencia son mediciones puntuales locales, con cach
 
 Archivos PHP incluidos en la revisión estática por área:
 
-| Área | Archivos |
-|---|---:|
-| `app/Repository/Queries/Restaurante` | 37 |
-| `app/Repository/Persistencia/Restaurante` | 8 |
-| `app/Repository/Models/Restaurante` | 13 |
-| `app/Interactors/Restaurante` | 54 |
-| `app/BusinessLogic/Restaurante` | 23 |
-| `app/Filament/Pages/Restaurante` | 9 |
-| `app/Filament/Resources/Restaurante` | 27 |
+| Área                                      | Archivos |
+| ----------------------------------------- | -------: |
+| `app/Repository/Queries/Restaurante`      |       37 |
+| `app/Repository/Persistencia/Restaurante` |        8 |
+| `app/Repository/Models/Restaurante`       |       13 |
+| `app/Interactors/Restaurante`             |       54 |
+| `app/BusinessLogic/Restaurante`           |       23 |
+| `app/Filament/Pages/Restaurante`          |        9 |
+| `app/Filament/Resources/Restaurante`      |       27 |
 
 ## Criterios que se mantienen
 

@@ -195,5 +195,5 @@ test('si un cajero no tiene turno abierto el sistema bloquea el cobro en efectiv
         metodoPago: MetodoPago::EFECTIVO,
         monto: 500.0,
         usuarioId: $this->cajero->id
-    ))->toThrow(DomainException::class, 'Abre tu turno de caja antes de recibir efectivo.');
+    ))->toThrow(DomainException::class, 'Abre tu turno de caja antes de registrar pagos.');
 });

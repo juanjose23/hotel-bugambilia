@@ -20,7 +20,6 @@ final class DetalleReservaPortalQuery
             'cuentas.detalles.moneda',
             'cuentas.moneda',
             'cuentas.reserva',
-            'cuentas.facturas',
             'cuentas.pagos.devoluciones',
             'cuentas.cargos.moneda',
             'cuentas.pagos.moneda',

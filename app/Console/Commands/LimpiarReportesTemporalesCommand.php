@@ -13,7 +13,7 @@ final class LimpiarReportesTemporalesCommand extends Command
                             {--minutos= : Tiempo de expiración en minutos (opcional)}
                             {--all : Eliminar todos los reportes temporales y obsoletos sin importar su antigüedad}';
 
-    protected $description = 'Elimina los archivos de reportes PDF temporales y obsoletos en temp-reportes y public/reports para no saturar el almacenamiento.';
+    protected $description = 'Elimina los archivos de reportes PDF y Excel temporales y obsoletos en temp-reportes y public/reports para no saturar el almacenamiento.';
 
     public function handle(): int
     {
@@ -42,12 +42,19 @@ final class LimpiarReportesTemporalesCommand extends Command
                 continue;
             }
 
-            $archivos = glob("{$directorio}/*.pdf") ?: [];
+            $archivos = array_merge(glob("{$directorio}/*.pdf") ?: [], glob("{$directorio}/*.xlsx") ?: []);
+            if ($directorio === storage_path('app/temp-reportes')) {
+                $archivos = array_merge($archivos, glob("{$directorio}/generando-*") ?: [], glob("{$directorio}/excel-*") ?: []);
+            }
             foreach ($archivos as $archivo) {
                 $mtime = filemtime($archivo);
                 if ($mtime !== false && ($segundosLimite === 0 || ($ahora - $mtime) > $segundosLimite)) {
                     $tamano = filesize($archivo) ?: 0;
                     if (@unlink($archivo)) {
+                        $token = pathinfo($archivo, PATHINFO_FILENAME);
+                        if (preg_match('/^[a-zA-Z0-9_-]{10,64}$/', $token)) {
+                            cache()->forget("reporte_meta_{$token}");
+                        }
                         $eliminados++;
                         $bytesLiberados += $tamano;
                     }
@@ -60,7 +67,7 @@ final class LimpiarReportesTemporalesCommand extends Command
             ? 'todos los archivos'
             : "expiración: >{$minutos} min";
 
-        $this->info("Limpieza completada: {$eliminados} archivos PDF eliminados en reports y temp-reportes ({$mbLiberados} MB liberados, {$condicion}).");
+        $this->info("Limpieza completada: {$eliminados} archivos PDF y Excel eliminados en reports y temp-reportes ({$mbLiberados} MB liberados, {$condicion}).");
 
         return self::SUCCESS;
     }

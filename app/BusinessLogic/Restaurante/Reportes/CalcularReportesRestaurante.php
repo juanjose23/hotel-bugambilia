@@ -17,6 +17,7 @@ final class CalcularReportesRestaurante
      *     resumen: array{
      *         total_pedidos: int,
      *         total_facturado: float,
+     *         total_ventas: float,
      *         pedidos_pagados: int,
      *         pedidos_pendientes: int
      *     },
@@ -31,6 +32,11 @@ final class CalcularReportesRestaurante
         $vigentes = $pedidos->filter(fn ($p): bool => ($p->estado instanceof EstadoPedido ? $p->estado->value : $p->estado) !== EstadoPedido::CANCELADO->value);
         $sumTotal = $vigentes->sum('subtotal');
         $totalFacturado = is_numeric($sumTotal) ? (float) $sumTotal : 0.0;
+        $totalVentas = $vigentes->filter(static fn ($pedido): bool => in_array(
+            $pedido->estado instanceof EstadoPedido ? $pedido->estado->value : (int) $pedido->estado,
+            [EstadoPedido::PAGADO->value, EstadoPedido::CARGADO_A_HABITACION->value],
+            true,
+        ))->sum('subtotal');
 
         $pedidosPagados = $pedidos->filter(fn ($p) => ($p->estado instanceof EstadoPedido ? $p->estado->value : $p->estado) === EstadoPedido::PAGADO->value)->count();
         $pedidosPendientes = $pedidos->filter(function ($p) {
@@ -42,6 +48,7 @@ final class CalcularReportesRestaurante
         $resumen = [
             'total_pedidos' => $totalPedidos,
             'total_facturado' => round($totalFacturado, 2),
+            'total_ventas' => is_numeric($totalVentas) ? round((float) $totalVentas, 2) : 0.0,
             'pedidos_pagados' => $pedidosPagados,
             'pedidos_pendientes' => $pedidosPendientes,
         ];

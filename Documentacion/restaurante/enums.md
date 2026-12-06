@@ -1,459 +1,314 @@
-# Enums del Módulo Restaurante
+# Enums vigentes de restaurante y cuentas
 
-## Descripción General
+Contraste: **2026-12-02**. Referencias al esquema actual; no se declara ejecución de pruebas.
 
-Los enums del módulo Restaurante definen los estados, tipos y categorías cerradas del dominio. Residen en `app/Enums/Restaurante/` y siguen el patrón de Laravel backed enums.
+[Flujo del operador](operacion.md) · [Cocina y buffet](../cocina/operacion.md) · [Contratos completos por caso de uso](../auditoria/trazabilidad-casos-uso.md)
 
-## Lista de Enums
+La cuenta y el pago se comparten con el dominio Cuentas. Pedido/PedidoItem conservan la operación de restaurante. Los valores de estado, las relaciones y las firmas siguientes proceden del archivo enlazado; no son nuevas tablas ni API propuestas.
 
-### 1. EstadoCuentaRestaurante
+## BaseCalculo
 
-**Ubicación**: `app/Enums/Restaurante/EstadoCuentaRestaurante.php`
+**Fuente:** [app/Enums/Cuentas/BaseCalculo.php](../../app/Enums/Cuentas/BaseCalculo.php)
 
-**Tipo**: String Backed Enum
+| Caso                | Valor |
+| ------------------- | ----- |
+| `SubtotalBruto`     | `1`   |
+| `SubtotalNeto`      | `2`   |
+| `TotalConImpuestos` | `3`   |
+| `BaseManual`        | `4`   |
 
-**Descripción**: Define los estados por los que puede pasar una cuenta de restaurante.
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-#### Valores
+## CategoriaConsumo
 
-| Case         | Value        | Label      | Color Badge | Icon                    |
-| ------------ | ------------ | ---------- | ----------- | ----------------------- |
-| `ABIERTA`    | `abierta`    | Abierta    | warning     | heroicon-o-folder-open  |
-| `EN_PROCESO` | `en_proceso` | En Proceso | info        | heroicon-o-arrow-path   |
-| `PAGADA`     | `pagada`     | Pagada     | success     | heroicon-o-check-circle |
-| `CANCELADA`  | `cancelada`  | Cancelada  | danger      | heroicon-o-x-circle     |
+**Fuente:** [app/Enums/Cuentas/CategoriaConsumo.php](../../app/Enums/Cuentas/CategoriaConsumo.php)
 
-#### Flujo de Estados
+| Caso                  | Valor |
+| --------------------- | ----- |
+| `HOSPEDAJE`           | `1`   |
+| `RESTAURANTE`         | `2`   |
+| `BAR`                 | `3`   |
+| `MINIBAR`             | `4`   |
+| `LAVANDERIA`          | `5`   |
+| `TRANSPORTE`          | `6`   |
+| `SERVICIO_HABITACION` | `7`   |
+| `SPA`                 | `8`   |
+| `DANOS`               | `9`   |
+| `PENALIZACIONES`      | `10`  |
+| `OTROS_SERVICIOS`     | `11`  |
+| `DESCUENTO`           | `12`  |
+| `AJUSTE`              | `13`  |
 
-```
-ABIERTA → EN_PROCESO → PAGADA
-         ↓
-      CANCELADA
-```
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-#### Uso
+## EstadoCuenta
 
-```php
-use App\Enums\Restaurante\EstadoCuentaRestaurante;
+**Fuente:** [app/Enums/Cuentas/EstadoCuenta.php](../../app/Enums/Cuentas/EstadoCuenta.php)
 
-$cuenta->estado = EstadoCuentaRestaurante::ABIERTA;
+| Caso             | Valor |
+| ---------------- | ----- |
+| `SOLICITADA`     | `1`   |
+| `ABIERTA`        | `2`   |
+| `BLOQUEADA`      | `3`   |
+| `PENDIENTE_PAGO` | `4`   |
+| `CERRADA`        | `5`   |
+| `ANULADA`        | `6`   |
 
-if ($cuenta->estado === EstadoCuentaRestaurante::PAGADA) {
-    // Lógica para cuentas pagadas
-}
-```
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
----
+## EstadoPago
 
-### 2. EstadoPedido
+**Fuente:** [app/Enums/Cuentas/EstadoPago.php](../../app/Enums/Cuentas/EstadoPago.php)
 
-**Ubicación**: `app/Enums/Restaurante/EstadoPedido.php`
+| Caso          | Valor |
+| ------------- | ----- |
+| `PENDIENTE`   | `1`   |
+| `APLICADO`    | `2`   |
+| `ANULADO`     | `3`   |
+| `REEMBOLSADO` | `4`   |
 
-**Tipo**: String Backed Enum
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-**Descripción**: Define los estados por los que puede pasar un pedido de restaurante.
+## EstadoVenta
 
-#### Valores
+**Fuente:** [app/Enums/Cuentas/EstadoVenta.php](../../app/Enums/Cuentas/EstadoVenta.php)
 
-| Case                   | Value                  | Label                | Color Badge | Icon                    |
-| ---------------------- | ---------------------- | -------------------- | ----------- | ----------------------- |
-| `ABIERTO`              | `abierto`              | Abierto              | warning     | heroicon-o-folder-open  |
-| `EN_PREPARACION`       | `en_preparacion`       | En Preparación       | info        | heroicon-o-fire         |
-| `LISTO`                | `listo`                | Listo                | success     | heroicon-o-check        |
-| `SERVIDO`              | `servido`              | Servido              | primary     | heroicon-o-check-circle |
-| `PAGADO`               | `pagado`               | Pagado               | success     | heroicon-o-banknotes    |
-| `CARGADO_A_HABITACION` | `cargado_a_habitacion` | Cargado a Habitación | purple      | heroicon-o-home         |
-| `CANCELADO`            | `cancelado`            | Cancelado            | danger      | heroicon-o-x-circle     |
+| Caso          | Valor |
+| ------------- | ----- |
+| `Emitida`     | `1`   |
+| `Anulada`     | `2`   |
+| `NotaCredito` | `3`   |
 
-#### Flujo de Estados
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-```
-ABIERTO → EN_PREPARACION → LISTO → SERVIDO → PAGADO
-                ↓
-            CANCELADO
+## MetodoPago
 
-ABIERTO → CARGADO_A_HABITACION → PAGADO
-```
+**Fuente:** [app/Enums/Cuentas/MetodoPago.php](../../app/Enums/Cuentas/MetodoPago.php)
 
-#### Uso
+| Caso                  | Valor |
+| --------------------- | ----- |
+| `EFECTIVO`            | `1`   |
+| `TARJETA_CREDITO`     | `2`   |
+| `TARJETA_DEBITO`      | `3`   |
+| `TRANSFERENCIA`       | `4`   |
+| `DEPOSITO`            | `5`   |
+| `PAGO_QR`             | `6`   |
+| `CHEQUE`              | `7`   |
+| `CARGO_HABITACION`    | `8`   |
+| `CREDITO_CORPORATIVO` | `9`   |
+| `PUNTOS_LEALTAD`      | `10`  |
+| `CORTESIA`            | `11`  |
 
-```php
-use App\Enums\Restaurante\EstadoPedido;
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-$pedido->estado = EstadoPedido::ABIERTO;
-$pedido->estado = EstadoPedido::EN_PREPARACION;
+## ModoCargo
 
-if ($pedido->estado === EstadoPedido::PAGADO) {
-    // Lógica para pedidos pagados
-}
+**Fuente:** [app/Enums/Cuentas/ModoCargo.php](../../app/Enums/Cuentas/ModoCargo.php)
 
-// En Filament tables
-Badge::make('estado')
-    ->color(fn ($state) => $state->getColor())
-    ->icon(fn ($state) => $state->getIcon());
-```
+| Caso         | Valor |
+| ------------ | ----- |
+| `Porcentaje` | `1`   |
+| `MontoFijo`  | `2`   |
+| `Manual`     | `3`   |
 
----
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-### 3. EstadoItemPedido
+## TipoCargo
 
-**Ubicación**: `app/Enums/Restaurante/EstadoItemPedido.php`
+**Fuente:** [app/Enums/Cuentas/TipoCargo.php](../../app/Enums/Cuentas/TipoCargo.php)
 
-**Tipo**: String Backed Enum
+| Caso        | Valor |
+| ----------- | ----- |
+| `Impuesto`  | `1`   |
+| `Servicio`  | `2`   |
+| `Propina`   | `3`   |
+| `Descuento` | `4`   |
+| `Recargo`   | `5`   |
+| `Otro`      | `6`   |
 
-**Descripción**: Define los estados de un item individual dentro de un pedido.
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-#### Valores
+## TipoCuenta
 
-| Case          | Value         | Label          | Color Badge |
-| ------------- | ------------- | -------------- | ----------- |
-| `PENDIENTE`   | `pendiente`   | Pendiente      | gray        |
-| `PREPARACION` | `preparacion` | En Preparación | info        |
-| `LISTO`       | `listo`       | Listo          | success     |
-| `SERVIDO`     | `servido`     | Servido        | primary     |
-| `ANULADO`     | `anulado`     | Anulado        | danger      |
+**Fuente:** [app/Enums/Cuentas/TipoCuenta.php](../../app/Enums/Cuentas/TipoCuenta.php)
 
-#### Flujo de Estados
+| Caso                  | Valor |
+| --------------------- | ----- |
+| `ESTANCIA`            | `1`   |
+| `RESTAURANTE_DIRECTO` | `2`   |
+| `SERVICIO`            | `3`   |
 
-```
-PENDIENTE → PREPARACION → LISTO → SERVIDO
-                ↓
-            ANULADO
-```
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-#### Uso
+## EstadoEspacio
 
-```php
-use App\Enums\Restaurante\EstadoItemPedido;
+**Fuente:** [app/Enums/HabitacionesEspacios/EstadoEspacio.php](../../app/Enums/HabitacionesEspacios/EstadoEspacio.php)
 
-$item->estado = EstadoItemPedido::PENDIENTE;
+| Caso            | Valor |
+| --------------- | ----- |
+| `Inactivo`      | `0`   |
+| `Disponible`    | `1`   |
+| `Mantenimiento` | `2`   |
+| `Limpieza`      | `3`   |
+| `Reservado`     | `4`   |
+| `Ocupado`       | `5`   |
+| `Sucio`         | `6`   |
 
-// Excluir items anulados de cálculos
-if ($item->estado !== EstadoItemPedido::ANULADO) {
-    $subtotal += $item->subtotal;
-}
-```
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
----
+## TipoCocina
 
-### 4. CategoriaPlato
+**Fuente:** [app/Enums/HabitacionesEspacios/TipoCocina.php](../../app/Enums/HabitacionesEspacios/TipoCocina.php)
 
-**Ubicación**: `app/Enums/Restaurante/CategoriaPlato.php`
+| Caso     | Valor          |
+| -------- | -------------- |
+| `Buffet` | `'buffet'`     |
+| `ACarta` | `'a_la_carta'` |
+| `Mixto`  | `'mixto'`      |
+| `Barra`  | `'barra'`      |
 
-**Tipo**: String Backed Enum
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-**Descripción**: Define las categorías del menú del restaurante.
+## TipoEspacio
 
-#### Valores
+**Fuente:** [app/Enums/HabitacionesEspacios/TipoEspacio.php](../../app/Enums/HabitacionesEspacios/TipoEspacio.php)
 
-| Case       | Value           | Label          |
-| ---------- | --------------- | -------------- |
-| `Entradas` | `REST_ENTRADAS` | Entradas       |
-| `Platos`   | `REST_PLATOS`   | Platos Fuertes |
-| `Postres`  | `REST_POSTRES`  | Postres        |
-| `Bebidas`  | `REST_BEBIDAS`  | Bebidas        |
-| `General`  | `RESTAURANTE`   | General        |
+| Caso          | Valor           |
+| ------------- | --------------- |
+| `RESTAURANTE` | `'restaurante'` |
+| `AMBIENTE`    | `'ambiente'`    |
+| `TERRAZA`     | `'terraza'`     |
+| `BAR`         | `'bar'`         |
+| `MESA`        | `'mesa'`        |
+| `GYM`         | `'gym'`         |
+| `SALON`       | `'salon'`       |
+| `SPA`         | `'spa'`         |
+| `PISCINA`     | `'piscina'`     |
+| `CANCHA`      | `'cancha'`      |
+| `OTRO`        | `'otro'`        |
 
-#### Métodos
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-```php
-// Obtener label
-CategoriaPlato::Entradas->label(); // "Entradas"
+## TipoPrecioEspacio
 
-// Obtener array de opciones para selects
-CategoriaPlato::options();
-// ['REST_ENTRADAS' => 'Entradas', 'REST_PLATOS' => 'Platos Fuertes', ...]
+**Fuente:** [app/Enums/HabitacionesEspacios/TipoPrecioEspacio.php](../../app/Enums/HabitacionesEspacios/TipoPrecioEspacio.php)
 
-// Obtener array de códigos
-CategoriaPlato::codigos();
-// ['REST_ENTRADAS', 'REST_PLATOS', 'REST_POSTRES', 'REST_BEBIDAS', 'RESTAURANTE']
-```
+| Caso      | Valor        |
+| --------- | ------------ |
+| `Base`    | `'base'`     |
+| `PorHora` | `'por_hora'` |
 
-#### Uso
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-```php
-use App\Enums\Restaurante\CategoriaPlato;
+## TipoServicioEspacio
 
-$plato->categoria_id = Catalogo::where('codigo', CategoriaPlato::Entradas->value)->first()->id;
+**Fuente:** [app/Enums/HabitacionesEspacios/TipoServicioEspacio.php](../../app/Enums/HabitacionesEspacios/TipoServicioEspacio.php)
 
-// En Filament selects
-Select::make('categoria_id')
-    ->options(CategoriaPlato::options())
-    ->default(CategoriaPlato::General->value);
-```
+| Caso           | Valor            |
+| -------------- | ---------------- |
+| `Meseros`      | `'meseros'`      |
+| `Autoservicio` | `'autoservicio'` |
+| `Mixto`        | `'mixto'`        |
 
----
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-### 5. AreaCocina
+## AreaCocina
 
-**Ubicación**: `app/Enums/Restaurante/AreaCocina.php`
+**Fuente:** [app/Enums/Restaurante/AreaCocina.php](../../app/Enums/Restaurante/AreaCocina.php)
 
-**Tipo**: String Backed Enum
+| Caso       | Valor        |
+| ---------- | ------------ |
+| `COCINA`   | `'cocina'`   |
+| `BAR`      | `'bar'`      |
+| `POSTRES`  | `'postres'`  |
+| `PARRILLA` | `'parrilla'` |
 
-**Descripción**: Define las áreas de cocina donde se preparan los platos. Se usa para routing de comandas a impresoras específicas.
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-#### Valores
+## CategoriaPlato
 
-| Case       | Value      | Label                | Color Badge | Icon                   |
-| ---------- | ---------- | -------------------- | ----------- | ---------------------- |
-| `COCINA`   | `cocina`   | Cocina Principal     | warning     | heroicon-o-fire        |
-| `BAR`      | `bar`      | Barra / Tragos       | info        | heroicon-o-glass-water |
-| `POSTRES`  | `postres`  | Postres & Repostería | success     | heroicon-o-sparkles    |
-| `PARRILLA` | `parrilla` | Parrilla & Carnes    | danger      | heroicon-o-beaker      |
+**Fuente:** [app/Enums/Restaurante/CategoriaPlato.php](../../app/Enums/Restaurante/CategoriaPlato.php)
 
-#### Uso
+| Caso       | Valor             |
+| ---------- | ----------------- |
+| `Entradas` | `'REST_ENTRADAS'` |
+| `Platos`   | `'REST_PLATOS'`   |
+| `Postres`  | `'REST_POSTRES'`  |
+| `Bebidas`  | `'REST_BEBIDAS'`  |
+| `General`  | `'RESTAURANTE'`   |
 
-```php
-use App\Enums\Restaurante\AreaCocina;
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-$plato->area_cocina = AreaCocina::COCINA;
+## EstadoItemPedido
 
-// Determinar impresora según área
-$impresora = match ($plato->area_cocina) {
-    AreaCocina::COCINA => 'Termica_Cocina',
-    AreaCocina::BAR => 'Termica_Bar',
-    AreaCocina::POSTRES => 'Termica_Postres',
-    AreaCocina::PARRILLA => 'Termica_Parrilla',
-};
-```
+**Fuente:** [app/Enums/Restaurante/EstadoItemPedido.php](../../app/Enums/Restaurante/EstadoItemPedido.php)
 
----
+| Caso              | Valor |
+| ----------------- | ----- |
+| `PENDIENTE`       | `1`   |
+| `EN_PREPARACION`  | `2`   |
+| `LISTO`           | `3`   |
+| `SERVIDO`         | `4`   |
+| `ANULADO`         | `5`   |
+| `BLOQUEADO_STOCK` | `6`   |
 
-### 6. AccionAuditoriaRestaurante
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-**Ubicación**: `app/Enums/Restaurante/AccionAuditoriaRestaurante.php`
+## EstadoPedido
 
-**Tipo**: String Backed Enum
+**Fuente:** [app/Enums/Restaurante/EstadoPedido.php](../../app/Enums/Restaurante/EstadoPedido.php)
 
-**Descripción**: Define las acciones que se auditan en el módulo restaurante.
+| Caso                   | Valor |
+| ---------------------- | ----- |
+| `ABIERTO`              | `1`   |
+| `EN_PREPARACION`       | `2`   |
+| `LISTO`                | `3`   |
+| `SERVIDO`              | `4`   |
+| `PAGADO`               | `5`   |
+| `CARGADO_A_HABITACION` | `6`   |
+| `CANCELADO`            | `7`   |
 
-#### Valores
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-| Case                   | Value                               | Label                 |
-| ---------------------- | ----------------------------------- | --------------------- |
-| `CambioEstadoMesa`     | `CAMBIO_ESTADO_MESA`                | Cambio Estado Mesa    |
-| `MoverCuentaMesa`      | `MOVER_CUENTA_MESA`                 | Mover Cuenta Mesa     |
-| `AplicarDescuento`     | `APLICAR_DESCUENTO`                 | Aplicar Descuento     |
-| `ImprimirComanda`      | `IMPRIMIR_COMANDA`                  | Imprimir Comanda      |
-| `ReimprimirComanda`    | `REIMPRIMIR_COMANDA`                | Reimprimir Comanda    |
-| `GuardarConfiguracion` | `GUARDAR_CONFIGURACION_RESTAURANTE` | Guardar Configuración |
+## MotivoTransicionMesa
 
-#### Uso
+**Fuente:** [app/Enums/Restaurante/MotivoTransicionMesa.php](../../app/Enums/Restaurante/MotivoTransicionMesa.php)
 
-```php
-use App\Enums\Restaurante\AccionAuditoriaRestaurante;
+| Caso                 | Valor                   |
+| -------------------- | ----------------------- |
+| `Manual`             | `'manual'`              |
+| `AperturaPedido`     | `'apertura_pedido'`     |
+| `CierrePedido`       | `'cierre_pedido'`       |
+| `LlegadaReserva`     | `'llegada_reserva'`     |
+| `CancelacionReserva` | `'cancelacion_reserva'` |
+| `UnionMesas`         | `'union_mesas'`         |
+| `SeparacionMesas`    | `'separacion_mesas'`    |
+| `MovimientoCuenta`   | `'movimiento_cuenta'`   |
+| `LimpiezaIniciada`   | `'limpieza_iniciada'`   |
+| `LimpiezaCompletada` | `'limpieza_completada'` |
+| `Administracion`     | `'administracion'`      |
 
-$auditoria->registrar(
-    accion: AccionAuditoriaRestaurante::CambioEstadoMesa,
-    mesaId: $mesaId,
-    detalles: ['nuevo_estado' => $estado->getLabel()],
-    userId: auth()->id(),
-    ipAddress: request()->ip(),
-);
-```
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
----
+## TipoTicketComanda
 
-### 7. EstadoCuentaRestaurante
+**Fuente:** [app/Enums/Restaurante/TipoTicketComanda.php](../../app/Enums/Restaurante/TipoTicketComanda.php)
 
-**Ubicación**: `app/Enums/Restaurante/EstadoCuentaRestaurante.php`
+| Caso          | Valor           |
+| ------------- | --------------- |
+| `NUEVO`       | `'nuevo'`       |
+| `AGREGADO`    | `'agregado'`    |
+| `CANCELACION` | `'cancelacion'` |
+| `REIMPRESION` | `'reimpresion'` |
 
-**Tipo**: String Backed Enum
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.
 
-**Descripción**: Define los estados por los que puede pasar una cuenta de restaurante.
+## UbicacionCocina
 
-#### Valores
+**Fuente:** [app/Enums/Restaurante/UbicacionCocina.php](../../app/Enums/Restaurante/UbicacionCocina.php)
 
-| Case         | Value        | Label      | Color Badge | Icon                    |
-| ------------ | ------------ | ---------- | ----------- | ----------------------- |
-| `ABIERTA`    | `abierta`    | Abierta    | warning     | heroicon-o-folder-open  |
-| `EN_PROCESO` | `en_proceso` | En Proceso | info        | heroicon-o-arrow-path   |
-| `PAGADA`     | `pagada`     | Pagada     | success     | heroicon-o-check-circle |
-| `CANCELADA`  | `cancelada`  | Cancelada  | danger      | heroicon-o-x-circle     |
+| Caso          | Valor                  |
+| ------------- | ---------------------- |
+| `RESTAURANTE` | `'Cocina Restaurante'` |
 
-#### Flujo de Estados
-
-```
-ABIERTA → EN_PROCESO → PAGADA
-         ↓
-      CANCELADA
-```
-
-#### Uso
-
-```php
-use App\Enums\Restaurante\EstadoCuentaRestaurante;
-
-$cuenta->estado = EstadoCuentaRestaurante::ABIERTA;
-
-if ($cuenta->estado === EstadoCuentaRestaurante::PAGADA) {
-    // Lógica para cuentas pagadas
-}
-```
-
----
-
-### 8. MetodoPago
-
-**Ubicación**: `app/Enums/Restaurante\MetodoPago.php`
-
-**Tipo**: String Backed Enum
-
-**Descripción**: Define los métodos de pago aceptados en el restaurante.
-
-#### Valores
-
-| Case              | Value             | Label              | Color Badge | Icon                         |
-| ----------------- | ----------------- | ------------------ | ----------- | ---------------------------- |
-| `EFECTIVO`        | `efectivo`        | Efectivo           | success     | heroicon-o-banknotes         |
-| `TARJETA_CREDITO` | `tarjeta_credito` | Tarjeta de Crédito | info        | heroicon-o-credit-card       |
-| `TARJETA_DEBITO`  | `tarjeta_debito`  | Tarjeta de Débito  | info        | heroicon-o-credit-card       |
-| `TRANSFERENCIA`   | `transferencia`   | Transferencia      | warning     | heroicon-o-arrows-right-left |
-| `QR`              | `qr`              | QR                 | primary     | heroicon-o-qr-code           |
-| `CORTESIA`        | `cortesia`        | Cortesía           | gray        | heroicon-o-gift              |
-
-#### Uso
-
-```php
-use App\Enums\Restaurante\MetodoPago;
-
-$pago->metodo_pago = MetodoPago::TARJETA_CREDITO;
-
-// En Filament selects
-Select::make('metodo_pago')
-    ->options(MetodoPago::class)
-    ->default(MetodoPago::EFECTIVO);
-```
-
----
-
-### 9. TipoTicketComanda
-
-**Ubicación**: `app/Enums/Restaurante/TipoTicketComanda.php`
-
-**Tipo**: String Backed Enum
-
-**Descripción**: Define los tipos de tickets de comanda que se pueden imprimir.
-
-#### Valores
-
-| Case          | Value         | Label            |
-| ------------- | ------------- | ---------------- |
-| `ORIGINAL`    | `original`    | Comanda Original |
-| `REIMPRESION` | `reimpresion` | Reimpresión      |
-| `COPIA`       | `copia`       | Copia            |
-
-#### Uso
-
-```php
-use App\Enums\Restaurante\TipoTicketComanda;
-
-// Generar URL de impresión
-$url = route('admin.restaurante.comanda', [
-    'pedido' => $pedido->id,
-    'tipo' => TipoTicketComanda::REIMPRESION->value,
-    'area' => $area,
-]);
-```
-
----
-
-## Patrón de Diseño
-
-Todos los enums siguen este patrón:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Enums\Restaurante;
-
-use App\Enums\Concerns\TieneAyudantesEnum;
-use Filament\Support\Contracts\HasColor;
-use Filament\Support\Contracts\HasIcon;
-use Filament\Support\Contracts\HasLabel;
-
-enum NombreEnum: string implements HasColor, HasIcon, HasLabel
-{
-    use TieneAyudantesEnum;
-
-    case CASE_1 = 'valor_1';
-    case CASE_2 = 'valor_2';
-
-    public function getLabel(): string
-    {
-        return match ($this) {
-            self::CASE_1 => 'Label 1',
-            self::CASE_2 => 'Label 2',
-        };
-    }
-
-    public function getColor(): string
-    {
-        return match ($this) {
-            self::CASE_1 => 'success',
-            self::CASE_2 => 'danger',
-        };
-    }
-
-    public function getIcon(): string
-    {
-        return match ($this) {
-            self::CASE_1 => 'heroicon-o-check',
-            self::CASE_2 => 'heroicon-o-x',
-        };
-    }
-}
-```
-
-## Interfaces Implementadas
-
-### HasLabel
-
-Proporciona el método `getLabel()` para obtener el texto legible del enum. Usado en Filament para mostrar en selects y badges.
-
-### HasColor
-
-Proporciona el método `getColor()` para obtener el color de Filament (success, danger, warning, info, primary, gray).
-
-### HasIcon
-
-Proporciona el método `getIcon()` para obtener el icono de Heroicons.
-
-## Trait TieneAyudantesEnum
-
-Trait compartido que proporciona métodos auxiliares comunes para todos los enums:
-
-- `toArray()`: Convierte el enum a array
-- `values()`: Obtiene todos los valores del enum
-- `names()`: Obtiene todos los nombres (cases) del enum
-
-## Reglas
-
-- **Strict Types**: Todos usan `declare(strict_types=1)`
-- **Backed Enums**: Son string-backed enums (no unit enums)
-- **Match Expressions**: Usan match para implementar métodos
-- **Interfaces**: Implementan interfaces de Filament cuando es necesario
-- **No Magic Numbers**: Evitan el uso de números mágicos en el código
-- **Type Safety**: Permiten type hinting en parámetros y retornos
-
-## Ejemplo de Migración de Código Antiguo
-
-**Incorrecto (números mágicos)**:
-
-```php
-if ($pedido->estado == 3) {
-    // Estado pagado
-}
-```
-
-**Correcto (con enums)**:
-
-```php
-use App\Enums\Restaurante\EstadoPedido;
-
-if ($pedido->estado === EstadoPedido::PAGADO) {
-    // Estado pagado
-}
-```
+Los casos no implican transición libre entre todos los estados. Consultar reglas del proceso y getLabel/getColor del enum para presentación.

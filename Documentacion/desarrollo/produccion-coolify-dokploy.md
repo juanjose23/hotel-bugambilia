@@ -58,19 +58,19 @@ Crea el entorno **production** en Settings → Environments y configura sus regl
 
 Variables del repositorio:
 
-| Variable | Valor |
-| --- | --- |
+| Variable                    | Valor                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `PRODUCTION_DEPLOY_ENABLED` | `true` cuando el servidor y sus respaldos estén preparados; ausente/false permite construir y publicar sin desplegar |
-| `DEPLOY_PLATFORM` | `coolify` o `dokploy` |
-| `PRODUCTION_URL` | Dominio HTTPS público, por ejemplo `https://hotel.example.com` |
+| `DEPLOY_PLATFORM`           | `coolify` o `dokploy`                                                                                                |
+| `PRODUCTION_URL`            | Dominio HTTPS público, por ejemplo `https://hotel.example.com`                                                       |
 
 Secretos del entorno `production`:
 
-| Secreto | Uso |
-| --- | --- |
-| `DEPLOY_URL` | Webhook autenticado de Coolify o endpoint `compose.deploy` de Dokploy |
-| `DEPLOY_TOKEN` | Token de la plataforma |
-| `DOKPLOY_COMPOSE_ID` | Solo Dokploy: identificador del recurso Compose |
+| Secreto              | Uso                                                                   |
+| -------------------- | --------------------------------------------------------------------- |
+| `DEPLOY_URL`         | Webhook autenticado de Coolify o endpoint `compose.deploy` de Dokploy |
+| `DEPLOY_TOKEN`       | Token de la plataforma                                                |
+| `DOKPLOY_COMPOSE_ID` | Solo Dokploy: identificador del recurso Compose                       |
 
 La publicación GHCR usa el `GITHUB_TOKEN` del trabajo y permiso `packages: write`; no requiere guardar un token de escritura permanente. Permite a Actions publicar paquetes en la configuración del repositorio y concede al VPS lectura del paquete privado. Los pull requests no reciben credenciales de producción ni publican imágenes.
 

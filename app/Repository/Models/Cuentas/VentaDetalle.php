@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Models\Cuentas;
 
-use App\Repository\Models\Facturacion\FacturaDetalle;
 use App\Repository\Models\Monedas\Moneda;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
@@ -66,12 +64,6 @@ final class VentaDetalle extends Model implements AuditableContract
     public function moneda(): BelongsTo
     {
         return $this->belongsTo(Moneda::class);
-    }
-
-    /** @return HasMany<FacturaDetalle, $this> */
-    public function facturaDetalles(): HasMany
-    {
-        return $this->hasMany(FacturaDetalle::class);
     }
 
     /**

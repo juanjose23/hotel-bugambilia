@@ -286,4 +286,3 @@
       - any-glob-to-any-file: 'docker/**'
       - any-glob-to-any-file: '*.yaml'
       - any-glob-to-any-file: '*.yml'
-

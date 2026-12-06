@@ -38,8 +38,10 @@ export const BASE_URL = resolveBaseUrl();
 // Umbrales de calidad y regresión del sistema (RNF-01 / RNF-13 / RNF-14)
 // En entorno de desarrollo local (Herd / Windows / APP_DEBUG=true), el arranque en frío y Vite elevan la latencia.
 // Para forzar el umbral estricto de producción (<1500ms), pasar STRICT_THRESHOLDS=true.
-const p95Threshold = __ENV.STRICT_THRESHOLDS === 'true' ? 'p(95)<1500' : 'p(95)<6000';
-const p99Threshold = __ENV.STRICT_THRESHOLDS === 'true' ? 'p(99)<3000' : 'p(99)<10000';
+const p95Threshold =
+    __ENV.STRICT_THRESHOLDS === 'true' ? 'p(95)<1500' : 'p(95)<6000';
+const p99Threshold =
+    __ENV.STRICT_THRESHOLDS === 'true' ? 'p(99)<3000' : 'p(99)<10000';
 
 export const standardThresholds = {
     http_req_duration: [p95Threshold, p99Threshold],
@@ -50,7 +52,7 @@ export const standardThresholds = {
 // Cabeceras HTTP estándar para emular navegador Inertia / JSON
 export function getStandardHeaders(custom = {}) {
     return {
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
         'Accept-Language': 'es-NI,es;q=0.9,en;q=0.8',
         'User-Agent': 'k6-Regression-Runner/HotelBugambilias',
         ...custom,
@@ -59,7 +61,7 @@ export function getStandardHeaders(custom = {}) {
 
 export function getInertiaHeaders(version = '1.0', custom = {}) {
     return {
-        'Accept': 'text/html, application/xhtml+xml',
+        Accept: 'text/html, application/xhtml+xml',
         'X-Requested-With': 'XMLHttpRequest',
         'X-Inertia': 'true',
         'X-Inertia-Version': version,

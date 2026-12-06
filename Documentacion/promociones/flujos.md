@@ -1,5 +1,7 @@
 # Documentación de Flujos de Procesos: Módulo Promociones
 
+> Actualización operativa 2026-12-02: [Promociones y paquetes](operacion.md). Las fichas enlazadas complementan este detalle técnico; documentado no equivale a funcionalmente validado.
+
 ## 1. Submódulo / Funcionalidad: Listado de Promociones (Admin)
 
 - **Descripción de la Pantalla / Vista:** Tabla con todas las promociones. Columnas: imagen, código, nombre, tipo, fechas (inicio/fin), % descuento, estado (badge), web (boolean). Filtros por estado, tipo, web, eliminados.

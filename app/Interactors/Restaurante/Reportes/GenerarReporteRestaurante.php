@@ -19,6 +19,7 @@ final readonly class GenerarReporteRestaurante
      *     resumen: array{
      *         total_pedidos: int,
      *         total_facturado: float,
+     *         total_ventas: float,
      *         pedidos_pagados: int,
      *         pedidos_pendientes: int
      *     },

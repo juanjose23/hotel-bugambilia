@@ -63,11 +63,6 @@ final class GestionCajas extends Page implements HasTable
                 ->label('Ubicación')
                 ->state(fn (Caja $record): string => $record->ubicacionRelacionada !== null ? $record->ubicacionRelacionada->nombre : ($record->ubicacion ?? '—'))
                 ->searchable(query: fn (Builder $query, string $search): Builder => $query->where('ubicacion', 'ilike', "%{$search}%")->orWhereRelation('ubicacionRelacionada', 'nombre', 'ilike', "%{$search}%")),
-            TextColumn::make('series_fiscales_count')
-                ->counts('seriesFiscales')
-                ->label('Series DGI')
-                ->badge()
-                ->color('gray'),
             TextColumn::make('monedas.codigo')->label('Monedas')->badge(),
             TextColumn::make('sesionActiva.usuario.name')
                 ->label('Cajero')

@@ -14,7 +14,10 @@ export default function () {
 
     group('02. Flujo de Consulta y Proceso de Reserva', () => {
         // 1. Explorar catálogo de habitaciones
-        let resListado = http.get(`${BASE_URL}/habitaciones`, { headers, tags: { name: 'GET /habitaciones' } });
+        let resListado = http.get(`${BASE_URL}/habitaciones`, {
+            headers,
+            tags: { name: 'GET /habitaciones' },
+        });
         check(resListado, {
             'Listado responde 200': (r) => r.status === 200,
         });
@@ -28,7 +31,8 @@ export default function () {
             tags: { name: 'GET /habitaciones?disponibilidad' },
         });
         check(resDetalle, {
-            'Consulta de disponibilidad responde < 1500ms': (r) => r.timings.duration < 1500,
+            'Consulta de disponibilidad responde < 1500ms': (r) =>
+                r.timings.duration < 1500,
         });
 
         sleep(2);

@@ -11,8 +11,10 @@ use App\Filament\Pages\Limpieza\ReportesLimpieza;
 use App\Filament\Pages\Reportes\ReportesEjecutivos;
 use App\Filament\Pages\Reservas\ReportesReservas;
 use App\Filament\Pages\Servicios\ReporteHistoricoPrecios;
+use App\Jobs\GenerarReporteJob;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Models\User;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -92,19 +94,25 @@ describe('Ejecución de acción descargarReporte en Livewire de cada página de 
     });
 
     test('Livewire ReportesInventario genera reporte correctamente', function (): void {
+        Queue::fake();
         $component = Livewire::test(ReportesInventario::class)
             ->call('descargarReporte');
 
         $component->assertHasNoErrors();
-        expect($component->get('reporteListoUrl'))->not->toBeNull();
+        expect($component->get('reporteListoUrl'))->toBeNull();
+        expect($component->get('reporteEnProcesoUrl'))->not->toBeNull();
+        Queue::assertPushed(GenerarReporteJob::class);
     });
 
     test('Livewire ReportesActivos genera reporte correctamente', function (): void {
+        Queue::fake();
         $component = Livewire::test(ReportesActivos::class)
             ->call('descargarReporte');
 
         $component->assertHasNoErrors();
-        expect($component->get('reporteListoUrl'))->not->toBeNull();
+        expect($component->get('reporteListoUrl'))->toBeNull();
+        expect($component->get('reporteEnProcesoUrl'))->not->toBeNull();
+        Queue::assertPushed(GenerarReporteJob::class);
     });
 
     test('Livewire ReportesLimpieza genera reporte correctamente', function (): void {
@@ -132,10 +140,13 @@ describe('Ejecución de acción descargarReporte en Livewire de cada página de 
     });
 
     test('Livewire ReporteHistoricoPrecios genera reporte correctamente', function (): void {
+        Queue::fake();
         $component = Livewire::test(ReporteHistoricoPrecios::class)
             ->call('descargarReporte');
 
         $component->assertHasNoErrors();
-        expect($component->get('reporteListoUrl'))->not->toBeNull();
+        expect($component->get('reporteListoUrl'))->toBeNull();
+        expect($component->get('reporteEnProcesoUrl'))->not->toBeNull();
+        Queue::assertPushed(GenerarReporteJob::class);
     });
 });

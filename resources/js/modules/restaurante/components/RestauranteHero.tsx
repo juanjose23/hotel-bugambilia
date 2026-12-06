@@ -3,9 +3,7 @@ import {
     UtensilsCrossed,
     PhoneCall,
     Users,
-    Truck,
     ChefHat,
-    ShoppingBag,
     CalendarCheck,
 } from 'lucide-react';
 import { buttonVariants } from '@/modules/shared/components/ui/button';
@@ -77,31 +75,10 @@ export const RestauranteHero = ({ restaurante }: PropsRestauranteHero) => {
                         <ChefHat className="size-3.5 text-amber-300" />
                         <span>{restaurante.tipo_cocina}</span>
                     </div>
-                    {restaurante.permite_delivery && (
-                        <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-950/70 px-3.5 py-1 text-emerald-200 backdrop-blur-xs">
-                            <Truck className="size-3.5 text-emerald-400" />
-                            <span>Delivery en Estelí</span>
-                        </div>
-                    )}
                 </div>
 
                 {/* Botones de Acción */}
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-                    {restaurante.permite_delivery ? (
-                        <a
-                            href="#menu-restaurante"
-                            onClick={scrollAlMenu}
-                            className={buttonVariants({
-                                size: 'default',
-                                className:
-                                    'cursor-pointer gap-2 rounded-full bg-emerald-600 px-6 text-xs font-black text-white shadow-xl transition-all hover:bg-emerald-500 active:scale-95 sm:text-sm',
-                            })}
-                        >
-                            <ShoppingBag className="size-4" />
-                            <span>Hacer Pedido (Delivery)</span>
-                        </a>
-                    ) : null}
-
                     <Link
                         href="/restaurante/reservar"
                         className={buttonVariants({

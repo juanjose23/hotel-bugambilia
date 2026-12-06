@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presenters\Clientes;
 
-use App\BusinessLogic\Restaurante\Delivery\CalcularCostoYDetalleDelivery;
 use App\Enums\Reservas\EstadoReserva;
 use App\Enums\Reservas\TipoReserva;
 use App\Repository\Models\Clientes\Cliente;
@@ -16,7 +15,6 @@ use App\Repository\Models\User;
 final class PortalPresenter
 {
     public function __construct(
-        private readonly CalcularCostoYDetalleDelivery $calcularCostoEntrega,
     ) {}
 
     /**
@@ -111,9 +109,7 @@ final class PortalPresenter
         })->all();
 
         $subtotal = (float) $pedido->subtotal;
-        $detalleDelivery = $this->calcularCostoEntrega->ejecutar(is_string($pedido->notas) ? $pedido->notas : null);
-        $costoDelivery = $detalleDelivery['costo_envio'];
-        $total = round($subtotal + $costoDelivery, 2);
+        $total = (float) ($pedido->cuenta->total ?? $subtotal);
 
         return [
             'id' => (int) $pedido->id,
@@ -122,12 +118,10 @@ final class PortalPresenter
             'estado_label' => $pedido->estado->getLabel(),
             'estado_color' => $pedido->estado->getColor(),
             'subtotal' => $subtotal,
-            'costo_delivery' => $costoDelivery,
             'total' => $total,
             'moneda' => 'C$',
             'abierto_en' => $pedido->abierto_en?->format('d/m/Y H:i') ?? $pedido->created_at?->format('d/m/Y H:i'),
             'notas' => $pedido->notas,
-            'es_delivery' => $detalleDelivery['es_delivery'],
             'mesa' => $pedido->mesa?->nombre,
             'items' => $items,
         ];

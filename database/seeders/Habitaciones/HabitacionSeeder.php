@@ -101,7 +101,7 @@ class HabitacionSeeder extends Seeder
         $habitacionesConfig = [];
 
         // 1. Ala Norte - Piso 1 (101-120: 20 Habitaciones Estándar)
-        for ($i = 101; $i <= 120; $i++) {
+        for ($i = 1; $i <= 2; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Habitación {$i} - Estándar Queen",
@@ -119,7 +119,7 @@ class HabitacionSeeder extends Seeder
         }
 
         // 2. Ala Norte - Piso 2 (201-220: 20 Habitaciones Deluxe)
-        for ($i = 201; $i <= 220; $i++) {
+        for ($i = 3; $i <= 4; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Habitación {$i} - Deluxe Piscina",
@@ -137,7 +137,7 @@ class HabitacionSeeder extends Seeder
         }
 
         // 3. Ala Norte - Piso 3 (301-315: 15 Junior Suites)
-        for ($i = 301; $i <= 315; $i++) {
+        for ($i = 4; $i <= 5; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Suite {$i} - Junior Suite Panorámica",
@@ -155,7 +155,7 @@ class HabitacionSeeder extends Seeder
         }
 
         // 4. Ala Sur - Piso 1 (121-140: 20 Habitaciones Estándar Dobles)
-        for ($i = 121; $i <= 140; $i++) {
+        for ($i = 6; $i <= 7; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Habitación {$i} - Estándar Doble",
@@ -173,7 +173,7 @@ class HabitacionSeeder extends Seeder
         }
 
         // 5. Ala Sur - Piso 2 (221-240: 20 Habitaciones Deluxe Terraza)
-        for ($i = 221; $i <= 240; $i++) {
+        for ($i = 8; $i <= 9; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Habitación {$i} - Deluxe Terraza",
@@ -191,7 +191,7 @@ class HabitacionSeeder extends Seeder
         }
 
         // 6. Ala Sur - Piso 3 (321-335: 15 Master Suites)
-        for ($i = 321; $i <= 335; $i++) {
+        for ($i = 10; $i <= 11; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Suite {$i} - Master Suite Terraza",
@@ -209,7 +209,7 @@ class HabitacionSeeder extends Seeder
         }
 
         // 7. Área Ejecutiva / Penthouse (401-404: 4 Suites Presidenciales)
-        for ($i = 401; $i <= 404; $i++) {
+        for ($i = 1; $i <= 1; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Suite {$i} - Suite Presidencial Penthouse",
@@ -227,7 +227,7 @@ class HabitacionSeeder extends Seeder
         }
 
         // 8. Jardines Exteriores (501-508: 8 Cabañas Familiares / Bungalows)
-        for ($i = 501; $i <= 508; $i++) {
+        for ($i = 1; $i <= 1; $i++) {
             $habitacionesConfig[] = [
                 'numero' => $i,
                 'nombre' => "Cabaña {$i} - Cabaña Familiar Bugambilias",

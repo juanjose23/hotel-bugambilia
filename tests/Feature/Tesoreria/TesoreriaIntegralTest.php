@@ -34,14 +34,10 @@ use App\Interactors\Tesoreria\GestionarEntregas;
 use App\Interactors\Tesoreria\GestionarFondos;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Cuentas\PagoCuenta;
-use App\Repository\Models\Facturacion\Factura;
-use App\Repository\Models\Facturacion\FacturaAutorizacionDgi;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Facturacion\PasarelaPago;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Reservas\Reserva;
 use App\Repository\Models\Tesoreria\AbastecimientoCaja;
-use App\Repository\Models\Tesoreria\Caja;
 use App\Repository\Models\Tesoreria\ComprobanteTransferencia;
 use App\Repository\Models\Tesoreria\ConciliacionBancaria;
 use App\Repository\Models\Tesoreria\DevolucionCaja;
@@ -50,6 +46,7 @@ use App\Repository\Models\Tesoreria\EvidenciaTransferencia;
 use App\Repository\Models\Tesoreria\ExtractoBancario;
 use App\Repository\Models\Tesoreria\FondoTesoreria;
 use App\Repository\Models\Tesoreria\MovimientoFondo;
+use App\Repository\Models\Tesoreria\SesionCaja;
 use App\Repository\Models\Tesoreria\ValeCajaChica;
 use App\Repository\Models\User;
 use App\Repository\Persistencia\Tesoreria\CajaRepositorio;
@@ -62,6 +59,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -107,6 +105,12 @@ beforeEach(function () {
         $c = $g->crear($this->supervisor->id, 'RECEP-QA', 'Caja sintética', 'Recepción', [$this->nio->id]);
 
         return $g->abrir($this->operador->id, $c->id, [['moneda_id' => $this->nio->id, 'importe' => 500.0]], 'Fondo sintético entregado por supervisor', Str::uuid()->toString());
+    };
+    $this->abrirPara = function (User $usuario): SesionCaja {
+        $g = app(GestionarCaja::class);
+        $c = $g->crear($this->supervisor->id, 'SUP-QA', 'Caja del supervisor', 'Recepción', [$this->nio->id]);
+
+        return $g->abrir($usuario->id, $c->id, [['moneda_id' => $this->nio->id, 'importe' => 0.0]], 'Apertura de turno para pruebas de tesorería', Str::uuid()->toString());
     };
 });
 
@@ -166,6 +170,7 @@ test('subir imagen no acredita dinero y repetir envío conserva una evidencia', 
 
 test('aprobar transferencia requiere extracto coincidente y genera un solo pago y crédito', function () {
     $v = ($this->presentar)();
+    ($this->abrirPara)($this->supervisor);
     $g = app(GestionarComprobantes::class);
     expect(fn () => $g->revisar($this->supervisor->id, $v->id, 'aprobado', 'Revisión contra banco requerida', Str::uuid()->toString()))->toThrow(DomainException::class);
     $e = ($this->extracto)();
@@ -219,6 +224,7 @@ test('reserva cancelada o pagada por otra vía impide aprobación y preserva com
 test('solo los comprobantes aprobados cuentan para confirmar una reserva con abono', function () {
     $this->reserva->update(['tipo_pago' => TipoPagoReserva::ABONO_50]);
     $gestionar = app(GestionarComprobantes::class);
+    ($this->abrirPara)($this->supervisor);
     $primero = ($this->presentar)();
     expect($this->reserva->refresh()->estado)->toBe(EstadoReserva::PENDIENTE);
     $gestionar->revisar($this->supervisor->id, $primero->id, 'aprobado', 'Primer abono verificado en el banco', Str::uuid()->toString(), ($this->extracto)()->id);
@@ -238,8 +244,9 @@ test('solo los comprobantes aprobados cuentan para confirmar una reserva con abo
 
 test('captura de pasarela queda pendiente hasta liquidar neto y comisión contra extracto', function () {
     $pasarela = PasarelaPago::create(['codigo' => 'QA', 'nombre' => 'Pasarela sintética', 'activa' => true]);
+    ($this->abrirPara)($this->supervisor);
     $t = app(RegistrarTransaccionPasarela::class)->ejecutar($pasarela, 100.0, $this->nio, 'REF-PASARELA', cuenta: $this->cuenta);
-    $t = app(ConfirmarPagoPasarela::class)->ejecutar($t, 'CAPTURA-DEMO');
+    $t = app(ConfirmarPagoPasarela::class)->ejecutar($t, 'CAPTURA-DEMO', usuarioId: $this->supervisor->id);
     expect($t->conciliacion->estado)->toBe(EstadoConciliacionPago::Pendiente)->and($t->conciliacion->conciliada_at)->toBeNull()->and($this->repo->saldoCentavos($this->banco->id))->toBe(200000);
     $e = ($this->extracto)(97.0, 'NETO-TARJETA');
     $key = Str::uuid()->toString();
@@ -311,19 +318,21 @@ test('pantallas de tesorería cargan y un lector no ejecuta operaciones', functi
     $this->get(route('tesoreria.auditoria'))->assertForbidden();
 });
 
-test('transferencia liquidada permite emitir factura y un fallo fiscal revierte toda aprobación', function () {
-    $this->supervisor->givePermissionTo(Permission::firstOrCreate(['name' => 'Create:Factura', 'guard_name' => 'web']));
+test('transferencia liquidada cierra la cuenta y registra una sola venta sin emisión fiscal', function () {
     $g = app(GestionarComprobantes::class);
+    ($this->abrirPara)($this->supervisor);
     $total = (float) $this->cuenta->total;
     $g->presentar($this->cliente->id, $this->cuenta->id, $this->banco->id, $total, today()->toDateString(), 'DEMO-TOTAL', UploadedFile::fake()->image('total.png'), Str::uuid()->toString());
     $v = ComprobanteTransferencia::firstOrFail();
     $e = ($this->extracto)($total, 'DEMO-TOTAL');
-    expect(fn () => $g->revisar($this->supervisor->id, $v->id, 'aprobado', 'Pago completo revisado para factura', Str::uuid()->toString(), $e->id, true, 999999))->toThrow(DomainException::class);
-    expect(PagoCuenta::count())->toBe(0)->and(ConciliacionBancaria::count())->toBe(0)->and($v->refresh()->estado)->toBe('pendiente')->and($this->repo->saldoCentavos($this->banco->id))->toBe(200000);
-    $s = FacturaSerie::create(['codigo' => 'QA-BANCO', 'nombre' => 'Serie ficticia', 'prefijo_fiscal' => 'DEMO', 'caja_id' => Caja::firstOrCreate(['codigo' => 'QA'], ['nombre' => 'Caja sintética bancaria', 'ubicacion' => 'Recepción de pruebas', 'creada_por' => $this->supervisor->id])->id, 'siguiente_numero' => 1, 'activa' => true]);
-    FacturaAutorizacionDgi::create(['factura_serie_id' => $s->id, 'numero_autorizacion' => 'QA-NO-FISCAL', 'ruc_emisor' => 'DEMO', 'razon_social_emisor' => 'Emisor sintético', 'fecha_autorizacion' => today()->subDay(), 'vence_at' => today()->addMonth(), 'rango_desde' => 1, 'rango_hasta' => 99, 'activa' => true]);
-    $g->revisar($this->supervisor->id, $v->id, 'aprobado', 'Pago completo revisado para factura', Str::uuid()->toString(), $e->id, true, $s->id);
-    expect(Factura::count())->toBe(1)->and($s->refresh()->siguiente_numero)->toBe(2)->and($this->cuenta->refresh()->estado)->toBe(EstadoCuenta::CERRADA);
+    $clave = Str::uuid()->toString();
+    $g->revisar($this->supervisor->id, $v->id, 'aprobado', 'Pago completo verificado', $clave, $e->id);
+    $g->revisar($this->supervisor->id, $v->id, 'aprobado', 'Pago completo verificado', $clave, $e->id);
+    expect(PagoCuenta::count())->toBe(1)
+        ->and(ConciliacionBancaria::count())->toBe(1)
+        ->and($this->cuenta->refresh()->estado)->toBe(EstadoCuenta::CERRADA)
+        ->and($this->cuenta->ventas()->count())->toBe(1)
+        ->and(Schema::hasTable('facturas'))->toBeFalse();
 });
 
 test('auditor consulta comprobantes y exporta movimientos sin poder aprobarlos', function () {

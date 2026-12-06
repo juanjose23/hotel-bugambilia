@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Presenters\Restaurante;
 
 use App\BusinessLogic\Restaurante\ConfiguracionRestaurante;
-use App\BusinessLogic\Restaurante\Delivery\ObtenerDepartamentosDelivery;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Models\Restaurante\Plato;
 use App\Repository\Persistencia\Restaurante\RestauranteRepositorioInterface;
@@ -39,7 +38,6 @@ final class RestaurantePresenter
     public function __construct(
         private readonly RestauranteRepositorioInterface $repositorio,
         private readonly ConfiguracionRestaurante $configuracion,
-        private readonly ObtenerDepartamentosDelivery $obtenerDepartamentosDelivery = new ObtenerDepartamentosDelivery,
     ) {}
 
     /**
@@ -48,7 +46,6 @@ final class RestaurantePresenter
      *     ambientes: array<int, array<string, mixed>>,
      *     mesas: array<int, array<string, mixed>>,
      *     menu: array<int, array<string, mixed>>,
-     *     departamentos_delivery: list<array{codigo: string, nombre: string, activo: bool, costo_envio: float, municipios: list<string>}>
      * }
      */
     public function restaurante(?Espacio $restaurante): array
@@ -59,27 +56,23 @@ final class RestaurantePresenter
                 'ambientes' => [],
                 'mesas' => [],
                 'menu' => [],
-                'departamentos_delivery' => $this->obtenerDepartamentosDelivery->ejecutar(),
             ];
         }
 
         $mesas = $this->mesas($restaurante->id);
-        $departamentos = $this->obtenerDepartamentosDelivery->ejecutar();
 
         return [
-            'restaurante' => $this->restauranteDetalle($restaurante, $departamentos),
+            'restaurante' => $this->restauranteDetalle($restaurante),
             'ambientes' => $this->ambientes($restaurante->id, $mesas),
             'mesas' => $mesas,
             'menu' => $this->menu(),
-            'departamentos_delivery' => $departamentos,
         ];
     }
 
     /**
-     * @param  list<array{codigo: string, nombre: string, activo: bool, costo_envio: float, municipios: list<string>}>  $departamentos
      * @return array<string, mixed>
      */
-    public function restauranteDetalle(Espacio $restaurante, array $departamentos): array
+    public function restauranteDetalle(Espacio $restaurante): array
     {
         $meta = $this->decodificarMeta($restaurante->meta_datos);
         $imagenes = $restaurante->imagenes->pluck('url')->filter()->values()->toArray();
@@ -97,10 +90,6 @@ final class RestaurantePresenter
             'horario_cena' => $meta['horario_cena'] ?? '06:00 - 10:00 PM',
             'whatsapp_reservas' => $meta['whatsapp_reservas'] ?? $this->configuracion->whatsapp(),
             'telefono_reservas' => $meta['telefono_reservas'] ?? $this->configuracion->telefono(),
-            'permite_delivery' => (bool) ($meta['permite_delivery'] ?? $this->configuracion->deliveryHabilitado()),
-            'costo_delivery' => is_numeric($meta['costo_delivery'] ?? null) ? (float) $meta['costo_delivery'] : $this->configuracion->costoEnvioBase(),
-            'pedido_minimo' => is_numeric($meta['pedido_minimo'] ?? null) ? (float) $meta['pedido_minimo'] : $this->configuracion->pedidoMinimo(),
-            'departamentos_delivery' => $departamentos,
         ];
     }
 

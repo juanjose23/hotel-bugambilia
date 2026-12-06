@@ -15,11 +15,11 @@ final class FacturacionCluster extends Cluster
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;
 
-    protected static ?string $navigationLabel = 'Facturación y Cobros';
+    protected static ?string $navigationLabel = 'Cuentas y Cobros';
 
-    protected static ?string $title = 'Facturación y Cobros';
+    protected static ?string $title = 'Cuentas y Cobros';
 
-    protected static ?string $clusterBreadcrumb = 'Facturación';
+    protected static ?string $clusterBreadcrumb = 'Cuentas';
 
     protected static string|UnitEnum|null $navigationGroup = 'Caja & Facturación';
 
@@ -31,7 +31,7 @@ final class FacturacionCluster extends Cluster
 
     public function getSubtitulo(): string
     {
-        return 'Administra cuentas por cobrar, emisión de facturas fiscales, ventas y comprobantes.';
+        return 'Administra cuentas por cobrar, ventas y comprobantes de pago.';
     }
 
     public function mount(): void {}

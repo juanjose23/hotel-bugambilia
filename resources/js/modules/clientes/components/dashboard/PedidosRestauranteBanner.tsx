@@ -2,7 +2,6 @@ import { Link } from '@inertiajs/react';
 import {
     UtensilsCrossed,
     Clock,
-    Truck,
     ChefHat,
     ShoppingBag,
     Plus,
@@ -32,7 +31,7 @@ export const PedidosRestauranteBanner = ({
                 </h3>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
                     Disfruta de nuestra gastronomía de alta cocina, platillos
-                    típicos y servicio a domicilio en Estelí.
+                    típicos en Estelí.
                 </p>
                 <div className="mt-5">
                     <Link
@@ -40,7 +39,7 @@ export const PedidosRestauranteBanner = ({
                         className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/20 hover:bg-primary/90"
                     >
                         <ShoppingBag className="size-4" />
-                        <span>Ver Menú y Pedir a Domicilio</span>
+                        <span>Ver menú del restaurante</span>
                     </Link>
                 </div>
             </div>
@@ -60,7 +59,7 @@ export const PedidosRestauranteBanner = ({
                             <div>
                                 <div className="flex items-center gap-2">
                                     <span className="text-xs font-black tracking-wider text-primary uppercase">
-                                        Comanda en Cocina / Delivery
+                                        Comanda en cocina
                                     </span>
                                     <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                                         {pedidoActivo.estado_label}
@@ -126,12 +125,6 @@ export const PedidosRestauranteBanner = ({
                                 <Clock className="size-3.5" />
                                 <span>{pedidoActivo.abierto_en}</span>
                             </span>
-                            {pedidoActivo.es_delivery && (
-                                <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
-                                    <Truck className="size-3.5" />
-                                    <span>Entrega a Domicilio</span>
-                                </span>
-                            )}
                         </div>
 
                         <Link

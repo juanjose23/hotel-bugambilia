@@ -6,7 +6,6 @@ namespace App\Repository\Models\Tesoreria;
 
 use App\Repository\Models\Catalogos\Catalogo;
 use App\Repository\Models\Catalogos\Ubicacion;
-use App\Repository\Models\Facturacion\FacturaSerie;
 use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -67,12 +66,6 @@ final class Caja extends Model implements AuditableContract
     public function sesiones(): HasMany
     {
         return $this->hasMany(SesionCaja::class, 'caja_id');
-    }
-
-    /** @return HasMany<FacturaSerie, $this> */
-    public function seriesFiscales(): HasMany
-    {
-        return $this->hasMany(FacturaSerie::class, 'caja_id');
     }
 
     /** @return HasManyThrough<AbastecimientoCaja, SesionCaja, $this> */

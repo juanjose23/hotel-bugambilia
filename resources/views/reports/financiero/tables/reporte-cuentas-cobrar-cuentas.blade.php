@@ -13,11 +13,11 @@
         @forelse($items as $cuenta)
             <tr>
                 <td><span class="sku-code">{{ $cuenta->numero_cuenta }}</span></td>
-                <td>{{ $cuenta->tipo_cuenta?->label() ?? 'General' }}</td>
+                <td>{{ $cuenta->tipo_cuenta?->getLabel() ?? 'General' }}</td>
                 <td>{{ $cuenta->cliente?->persona?->nombre_completo ?? 'Cliente General' }}</td>
-                <td class="amount" style="text-align: right;">$ {{ number_format((float) $cuenta->total, 2) }}</td>
-                <td class="amount positive" style="text-align: right; color: #047857; font-weight: bold;">$ {{ number_format((float) $cuenta->total_pagado, 2) }}</td>
-                <td class="amount danger" style="text-align: right; color: #b91c1c; font-weight: bold;">$ {{ number_format((float) $cuenta->saldo, 2) }}</td>
+                <td class="amount" style="text-align: right;">{{ $cuenta->moneda?->codigo ?? 'SIN_MONEDA' }} {{ number_format((float) $cuenta->total, 2) }}</td>
+                <td class="amount positive" style="text-align: right; color: #047857; font-weight: bold;">{{ $cuenta->moneda?->codigo ?? 'SIN_MONEDA' }} {{ number_format((float) $cuenta->total_pagado, 2) }}</td>
+                <td class="amount danger" style="text-align: right; color: #b91c1c; font-weight: bold;">{{ $cuenta->moneda?->codigo ?? 'SIN_MONEDA' }} {{ number_format((float) $cuenta->saldo, 2) }}</td>
             </tr>
         @empty
             <tr>

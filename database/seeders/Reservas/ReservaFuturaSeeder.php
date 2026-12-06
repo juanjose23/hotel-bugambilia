@@ -8,6 +8,7 @@ use App\Enums\Cuentas\EstadoCuenta;
 use App\Enums\Cuentas\EstadoPago;
 use App\Enums\Cuentas\MetodoPago;
 use App\Enums\Cuentas\TipoCuenta;
+use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReserva;
@@ -46,7 +47,7 @@ class ReservaFuturaSeeder extends Seeder
         }
 
         $clientes = Cliente::query()->with('persona')->get();
-        $habitaciones = Habitacion::query()->where('estado', 1)->orderByDesc('id')->get();
+        $habitaciones = Habitacion::query()->whereNotIn('estado', [EstadoEspacio::Inactivo, EstadoEspacio::Mantenimiento])->orderByDesc('id')->get();
 
         if ($clientes->isEmpty() || $habitaciones->isEmpty()) {
             return;

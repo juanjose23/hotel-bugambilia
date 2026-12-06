@@ -41,7 +41,7 @@ export const MisPedidos = ({
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-black tracking-wider text-primary uppercase">
-                                Restaurante & Delivery
+                                Restaurante
                             </span>
                             <span>·</span>
                             <span className="text-xs text-muted-foreground">
@@ -52,16 +52,16 @@ export const MisPedidos = ({
                             Mis Pedidos y Comandas
                         </h1>
                         <p className="mt-0.5 text-sm text-muted-foreground">
-                            Seguimiento de pedidos en cocina, entregas a
-                            domicilio y órdenes anteriores.
+                            Seguimiento de comandas en cocina y pedidos
+                            anteriores.
                         </p>
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <Link href="/restaurante">
+                        <Link href="/restaurante/reservar">
                             <Button className="h-10 cursor-pointer gap-2 rounded-2xl px-5 text-xs font-bold shadow-sm">
                                 <Plus className="size-4" />
-                                <span>Nuevo Pedido</span>
+                                <span>Reservar mesa</span>
                             </Button>
                         </Link>
                     </div>
@@ -75,14 +75,13 @@ export const MisPedidos = ({
                         </h3>
                         <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
                             Explora nuestro menú con platillos gourmet, cortes
-                            selectos y comida típica con entrega a domicilio en
-                            Estelí.
+                            selectos y comida típica en Estelí.
                         </p>
                         <div className="mt-6">
                             <Link href="/restaurante">
                                 <Button className="h-10 cursor-pointer gap-2 rounded-2xl px-6 text-xs font-bold">
                                     <ShoppingBag className="size-4" />
-                                    <span>Ver Menú del Restaurante</span>
+                                    <span>Reservar mesa</span>
                                 </Button>
                             </Link>
                         </div>

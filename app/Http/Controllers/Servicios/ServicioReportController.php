@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Servicios;
 
 use App\Actions\Servicios\Reportes\GenerarHistoricoPreciosExcelAction;
 use App\Actions\Servicios\Reportes\GenerarHistoricoPreciosPdfAction;
+use App\Enums\Reportes\FormatoReporte;
 use App\Http\Controllers\ReporteController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,13 +34,13 @@ class ServicioReportController extends ReporteController
         );
     }
 
-    public function historicoPreciosExcel(Request $request): StreamedResponse
+    public function historicoPreciosExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
         $this->authorize('Servicios:ReporteHistoricoPrecios');
 
-        return $this->historicoPreciosExcel->ejecutar(
-            $this->filtrosReporte($request)
-        );
+        $params = $this->filtrosReporte($request);
+
+        return $this->manejarReporte($request, 'HTB-SER-001', $params, fn () => $this->historicoPreciosExcel->ejecutar($params), FormatoReporte::Excel);
     }
 
     /** @return array{servicio_id: int|null, moneda_id: int|null, estado: int|null, categoria_id: int|null} */

@@ -79,9 +79,6 @@ class EspacioDefinicionSeeder extends Seeder
                     'horario_almuerzo' => '12:00 - 03:30 PM',
                     'horario_cena' => '06:00 - 10:00 PM',
                     'capacidad_mesas' => 25,
-                    'permite_delivery' => true,
-                    'costo_delivery' => 50.00,
-                    'pedido_minimo' => 150.00,
                 ],
                 'imagenes' => [
                     ['url' => '/images/restaurant-hero.jpg', 'orden' => 1],

@@ -22,13 +22,6 @@ use App\Filament\Resources\Cuentas\CuentaResource\Pages\ViewCuenta;
 use App\Filament\Resources\Cuentas\VentaResource\Pages\CreateVenta;
 use App\Filament\Resources\Cuentas\VentaResource\Pages\ListVentas;
 use App\Filament\Resources\Cuentas\VentaResource\Pages\ViewVenta;
-use App\Filament\Resources\Facturacion\FacturaAutorizacionDgiResource\Pages\CreateFacturaAutorizacionDgi;
-use App\Filament\Resources\Facturacion\FacturaAutorizacionDgiResource\Pages\EditFacturaAutorizacionDgi;
-use App\Filament\Resources\Facturacion\FacturaAutorizacionDgiResource\Pages\ListFacturaAutorizacionesDgi;
-use App\Filament\Resources\Facturacion\FacturaFolioResource\Pages\ListFacturaFolios;
-use App\Filament\Resources\Facturacion\FacturaSerieResource\Pages\CreateFacturaSerie;
-use App\Filament\Resources\Facturacion\FacturaSerieResource\Pages\EditFacturaSerie;
-use App\Filament\Resources\Facturacion\FacturaSerieResource\Pages\ListFacturaSeries;
 use App\Filament\Resources\Facturacion\PagoConciliacionResource\Pages\ListPagoConciliaciones;
 use App\Filament\Resources\Facturacion\PasarelaPagoResource\Pages\CreatePasarelaPago;
 use App\Filament\Resources\Facturacion\PasarelaPagoResource\Pages\EditPasarelaPago;
@@ -60,25 +53,9 @@ Route::get('facturacion-config', RedirigirFacturacionController::class)
     ->defaults('destino_facturacion', FacturacionConfigCluster::class)
     ->name('facturacion-config');
 
-Route::get('facturacion-config/facturacion/autorizaciones-dgi', RedirigirFacturacionController::class)
-    ->defaults('destino_facturacion', ListFacturaAutorizacionesDgi::class)
-    ->name('facturacion-config.resources.facturacion.autorizaciones-dgi.index');
-
-Route::get('facturacion-config/facturacion/autorizaciones-dgi/create', RedirigirFacturacionController::class)
-    ->defaults('destino_facturacion', CreateFacturaAutorizacionDgi::class)
-    ->name('facturacion-config.resources.facturacion.autorizaciones-dgi.create');
-
-Route::get('facturacion-config/facturacion/autorizaciones-dgi/{record}/edit', RedirigirFacturacionController::class)
-    ->defaults('destino_facturacion', EditFacturaAutorizacionDgi::class)
-    ->name('facturacion-config.resources.facturacion.autorizaciones-dgi.edit');
-
 Route::get('facturacion-config/facturacion/conciliacion', RedirigirFacturacionController::class)
     ->defaults('destino_facturacion', ListPagoConciliaciones::class)
     ->name('facturacion-config.resources.facturacion.conciliacion.index');
-
-Route::get('facturacion-config/facturacion/folios', RedirigirFacturacionController::class)
-    ->defaults('destino_facturacion', ListFacturaFolios::class)
-    ->name('facturacion-config.resources.facturacion.folios.index');
 
 Route::get('facturacion-config/facturacion/pasarelas', RedirigirFacturacionController::class)
     ->defaults('destino_facturacion', ListPasarelasPago::class)
@@ -91,18 +68,6 @@ Route::get('facturacion-config/facturacion/pasarelas/create', RedirigirFacturaci
 Route::get('facturacion-config/facturacion/pasarelas/{record}/edit', RedirigirFacturacionController::class)
     ->defaults('destino_facturacion', EditPasarelaPago::class)
     ->name('facturacion-config.resources.facturacion.pasarelas.edit');
-
-Route::get('facturacion-config/facturacion/series', RedirigirFacturacionController::class)
-    ->defaults('destino_facturacion', ListFacturaSeries::class)
-    ->name('facturacion-config.resources.facturacion.series.index');
-
-Route::get('facturacion-config/facturacion/series/create', RedirigirFacturacionController::class)
-    ->defaults('destino_facturacion', CreateFacturaSerie::class)
-    ->name('facturacion-config.resources.facturacion.series.create');
-
-Route::get('facturacion-config/facturacion/series/{record}/edit', RedirigirFacturacionController::class)
-    ->defaults('destino_facturacion', EditFacturaSerie::class)
-    ->name('facturacion-config.resources.facturacion.series.edit');
 
 Route::get('tesoreria/caja-chica', RedirigirFacturacionController::class)
     ->defaults('destino_facturacion', CajaChica::class)

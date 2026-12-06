@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Jobs\GenerarReporteJob;
+use App\Enums\Reportes\FormatoReporte;
+use App\Http\Controllers\Concerns\RespondeEstadoReporte;
+use App\Interactors\Reportes\SolicitarGeneracionReporte;
 use Barryvdh\DomPDF\PDF;
 use Closure;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 abstract class ReporteController extends Controller
 {
+    use RespondeEstadoReporte;
+
     protected function streamPdf(PDF $pdf, string $filename): Response
     {
         return $pdf->stream($filename);
@@ -31,20 +34,14 @@ abstract class ReporteController extends Controller
         string $codigoReporte,
         array $params,
         Closure $generadorInline,
+        FormatoReporte $formato = FormatoReporte::Pdf,
     ): Response|StreamedResponse|JsonResponse {
+        $solicitud = app(SolicitarGeneracionReporte::class)->ejecutar($codigoReporte, $params + $request->only(['segundo_plano']), $formato);
+        if ($solicitud->token !== null) {
+            return $this->responderEstadoReporte($request, $solicitud->token, $solicitud->codigo);
+        }
+
         return $generadorInline();
-    }
-
-    /** @param array<string, mixed> $params */
-    protected function despacharEnSegundoPlano(string $reportCode, array $params = []): RedirectResponse
-    {
-        GenerarReporteJob::dispatch(
-            codigoReporte: $reportCode,
-            parametros: $params,
-            usuarioId: (int) (auth()->id() ?? 0),
-        );
-
-        return back()->with('status', 'El reporte se esta generando. Recibiras una notificacion cuando este listo.');
     }
 
     protected function fechaRequest(Request $request, string $campo, string $porDefecto): string

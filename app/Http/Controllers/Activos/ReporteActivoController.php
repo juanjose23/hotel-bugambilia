@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Activos;
 
+use App\Enums\Reportes\FormatoReporte;
 use App\Http\Controllers\ReporteController;
 use App\Interactors\Activos\Reportes\GenerarReporteActivo;
 use App\Repository\Models\Activos\Activo;
@@ -33,15 +34,17 @@ final class ReporteActivoController extends ReporteController
         );
     }
 
-    public function inventarioGeneralExcel(Request $request): StreamedResponse
+    public function inventarioGeneralExcel(Request $request): Response|StreamedResponse|JsonResponse
     {
-        $result = $this->generarReporteActivo->execute('inventarioGeneralExcel', $request->all());
+        return $this->manejarReporte($request, 'HTB-ACT-001', $request->all(), function () use ($request): StreamedResponse {
+            $result = $this->generarReporteActivo->execute('inventarioGeneralExcel', $request->all());
 
-        if (! $result instanceof StreamedResponse) {
-            throw new \UnexpectedValueException("El reporte 'inventarioGeneralExcel' no generó un archivo Excel.");
-        }
+            if (! $result instanceof StreamedResponse) {
+                throw new \UnexpectedValueException("El reporte 'inventarioGeneralExcel' no generó un archivo Excel.");
+            }
 
-        return $result;
+            return $result;
+        }, FormatoReporte::Excel);
     }
 
     public function fichaActivoPdf(Request $request, Activo $activo): Response

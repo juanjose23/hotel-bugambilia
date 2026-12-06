@@ -42,7 +42,7 @@ export const DashboardSaludo = ({
                 <p className="mt-0.5 text-sm text-muted-foreground">
                     {tieneReservas
                         ? 'Gestiona tus reservas de suites, mesas de restaurante y servicios de forma ordenada.'
-                        : 'Seguimiento de pedidos de restaurante a domicilio, comandas y reservación de mesas.'}
+                        : 'Seguimiento de comandas y reservación de mesas.'}
                 </p>
             </div>
 

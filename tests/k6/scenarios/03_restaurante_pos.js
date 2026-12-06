@@ -14,10 +14,15 @@ export default function () {
 
     group('03. Restaurante, Menú y TPV', () => {
         // 1. Cargar vista pública del restaurante y menú
-        let resRest = http.get(`${BASE_URL}/restaurante`, { headers, tags: { name: 'GET /restaurante' } });
+        let resRest = http.get(`${BASE_URL}/restaurante`, {
+            headers,
+            tags: { name: 'GET /restaurante' },
+        });
         check(resRest, {
-            'Menú de restaurante carga con éxito (200)': (r) => r.status === 200,
-            'Tiempo de respuesta de menú es ágil (<1500ms)': (r) => r.timings.duration < 1500,
+            'Menú de restaurante carga con éxito (200)': (r) =>
+                r.status === 200,
+            'Tiempo de respuesta de menú es ágil (<1500ms)': (r) =>
+                r.timings.duration < 1500,
         });
 
         sleep(1);

@@ -8,10 +8,10 @@ Este inventario describe la estructura observada; no certifica por sí solo las 
 
 Registros: 311.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `plan_id` | bigint | NO |
-| `activo_id` | bigint | NO |
+| Columna     | Tipo   | Acepta NULL |
+| ----------- | ------ | ----------- |
+| `plan_id`   | bigint | NO          |
+| `activo_id` | bigint | NO          |
 
 Restricciones:
 
@@ -25,19 +25,19 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `usuario_id` | bigint | YES |
-| `tipo_job` | character varying | NO |
-| `nombre_job` | character varying | NO |
-| `tipo_ejecucion` | character varying | NO |
-| `estado` | character varying | NO |
-| `mensaje` | text | YES |
-| `ejecutado_en` | timestamp without time zone | YES |
-| `completado_en` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `usuario_id`     | bigint                      | YES         |
+| `tipo_job`       | character varying           | NO          |
+| `nombre_job`     | character varying           | NO          |
+| `tipo_ejecucion` | character varying           | NO          |
+| `estado`         | character varying           | NO          |
+| `mensaje`        | text                        | YES         |
+| `ejecutado_en`   | timestamp without time zone | YES         |
+| `completado_en`  | timestamp without time zone | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -53,16 +53,16 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `usuario_id` | bigint | YES |
-| `tipo_reporte` | character varying | NO |
-| `parametros` | json | YES |
-| `ruta_archivo` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna        | Tipo                        | Acepta NULL |
+| -------------- | --------------------------- | ----------- |
+| `id`           | bigint                      | NO          |
+| `usuario_id`   | bigint                      | YES         |
+| `tipo_reporte` | character varying           | NO          |
+| `parametros`   | json                        | YES         |
+| `ruta_archivo` | character varying           | YES         |
+| `created_at`   | timestamp without time zone | YES         |
+| `updated_at`   | timestamp without time zone | YES         |
+| `deleted_at`   | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -75,22 +75,22 @@ Restricciones:
 
 Registros: 95.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `user_type` | character varying | YES |
-| `user_id` | bigint | YES |
-| `event` | character varying | NO |
-| `auditable_type` | character varying | NO |
-| `auditable_id` | bigint | NO |
-| `old_values` | text | YES |
-| `new_values` | text | YES |
-| `url` | text | YES |
-| `ip_address` | inet | YES |
-| `user_agent` | character varying | YES |
-| `tags` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `user_type`      | character varying           | YES         |
+| `user_id`        | bigint                      | YES         |
+| `event`          | character varying           | NO          |
+| `auditable_type` | character varying           | NO          |
+| `auditable_id`   | bigint                      | NO          |
+| `old_values`     | text                        | YES         |
+| `new_values`     | text                        | YES         |
+| `url`            | text                        | YES         |
+| `ip_address`     | inet                        | YES         |
+| `user_agent`     | character varying           | YES         |
+| `tags`           | character varying           | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -104,11 +104,11 @@ Restricciones:
 
 Registros: 17.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `key` | character varying | NO |
-| `value` | text | NO |
-| `expiration` | bigint | NO |
+| Columna      | Tipo              | Acepta NULL |
+| ------------ | ----------------- | ----------- |
+| `key`        | character varying | NO          |
+| `value`      | text              | NO          |
+| `expiration` | bigint            | NO          |
 
 Restricciones:
 
@@ -121,11 +121,11 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `key` | character varying | NO |
-| `owner` | character varying | NO |
-| `expiration` | bigint | NO |
+| Columna      | Tipo              | Acepta NULL |
+| ------------ | ----------------- | ----------- |
+| `key`        | character varying | NO          |
+| `owner`      | character varying | NO          |
+| `expiration` | bigint            | NO          |
 
 Restricciones:
 
@@ -138,24 +138,24 @@ Restricciones:
 
 Registros: 3.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `tipo` | smallint | NO |
-| `modo_calculo` | smallint | NO |
-| `valor` | numeric | NO |
-| `base_calculo` | smallint | NO |
-| `orden` | smallint | NO |
-| `obligatorio` | boolean | NO |
-| `permite_modificacion` | boolean | NO |
-| `areas` | jsonb | YES |
-| `fecha_inicio` | date | YES |
-| `fecha_fin` | date | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `codigo`               | character varying           | NO          |
+| `nombre`               | character varying           | NO          |
+| `tipo`                 | smallint                    | NO          |
+| `modo_calculo`         | smallint                    | NO          |
+| `valor`                | numeric                     | NO          |
+| `base_calculo`         | smallint                    | NO          |
+| `orden`                | smallint                    | NO          |
+| `obligatorio`          | boolean                     | NO          |
+| `permite_modificacion` | boolean                     | NO          |
+| `areas`                | jsonb                       | YES         |
+| `fecha_inicio`         | date                        | YES         |
+| `fecha_fin`            | date                        | YES         |
+| `estado`               | smallint                    | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -183,14 +183,14 @@ Restricciones:
 
 Registros: 15.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `id`         | bigint                      | NO          |
+| `codigo`     | character varying           | NO          |
+| `nombre`     | character varying           | NO          |
+| `estado`     | integer                     | NO          |
+| `created_at` | timestamp without time zone | YES         |
+| `updated_at` | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -205,19 +205,19 @@ Restricciones:
 
 Registros: 134.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `catalogo_tipo_id` | bigint | NO |
-| `padre_id` | bigint | YES |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `prefijo` | character varying | YES |
-| `descripcion` | text | YES |
-| `orden` | integer | NO |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `catalogo_tipo_id` | bigint                      | NO          |
+| `padre_id`         | bigint                      | YES         |
+| `codigo`           | character varying           | NO          |
+| `nombre`           | character varying           | NO          |
+| `prefijo`          | character varying           | YES         |
+| `descripcion`      | text                        | YES         |
+| `orden`            | integer                     | NO          |
+| `estado`           | integer                     | NO          |
+| `created_at`       | timestamp without time zone | YES         |
+| `updated_at`       | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -236,16 +236,16 @@ Restricciones:
 
 Registros: 151.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `persona_id` | bigint | NO |
-| `catalogo_id` | bigint | NO |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `stripe_customer_id` | character varying | YES |
+| Columna              | Tipo                        | Acepta NULL |
+| -------------------- | --------------------------- | ----------- |
+| `id`                 | bigint                      | NO          |
+| `persona_id`         | bigint                      | NO          |
+| `catalogo_id`        | bigint                      | NO          |
+| `estado`             | integer                     | NO          |
+| `created_at`         | timestamp without time zone | YES         |
+| `updated_at`         | timestamp without time zone | YES         |
+| `deleted_at`         | timestamp without time zone | YES         |
+| `stripe_customer_id` | character varying           | YES         |
 
 Restricciones:
 
@@ -263,18 +263,18 @@ Restricciones:
 
 Registros: 22.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `colaborador_id` | bigint | NO |
-| `cargo_id` | bigint | NO |
-| `departamento_id` | bigint | YES |
-| `fecha_inicio` | date | NO |
-| `fecha_fin` | date | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `colaborador_id`  | bigint                      | NO          |
+| `cargo_id`        | bigint                      | NO          |
+| `departamento_id` | bigint                      | YES         |
+| `fecha_inicio`    | date                        | NO          |
+| `fecha_fin`       | date                        | YES         |
+| `estado`          | smallint                    | NO          |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `deleted_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -292,17 +292,17 @@ Restricciones:
 
 Registros: 16.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `colaborador_id` | bigint | NO |
-| `nombre` | character varying | NO |
-| `telefono` | character varying | NO |
-| `parentesco` | character varying | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `colaborador_id` | bigint                      | NO          |
+| `nombre`         | character varying           | NO          |
+| `telefono`       | character varying           | NO          |
+| `parentesco`     | character varying           | YES         |
+| `estado`         | smallint                    | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
+| `deleted_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -318,17 +318,17 @@ Restricciones:
 
 Registros: 15.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `colaborador_id` | bigint | NO |
-| `tipo_sangre` | character varying | YES |
-| `alergias` | text | YES |
-| `enfermedades_cronicas` | text | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                 | Tipo                        | Acepta NULL |
+| ----------------------- | --------------------------- | ----------- |
+| `id`                    | bigint                      | NO          |
+| `colaborador_id`        | bigint                      | NO          |
+| `tipo_sangre`           | character varying           | YES         |
+| `alergias`              | text                        | YES         |
+| `enfermedades_cronicas` | text                        | YES         |
+| `estado`                | smallint                    | NO          |
+| `created_at`            | timestamp without time zone | YES         |
+| `updated_at`            | timestamp without time zone | YES         |
+| `deleted_at`            | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -343,15 +343,15 @@ Restricciones:
 
 Registros: 30.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `colaborador_id` | bigint | NO |
-| `tipo` | character varying | NO |
-| `archivo` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `colaborador_id` | bigint                      | NO          |
+| `tipo`           | character varying           | NO          |
+| `archivo`        | character varying           | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
+| `deleted_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -366,17 +366,17 @@ Restricciones:
 
 Registros: 22.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `colaborador_id` | bigint | NO |
-| `salario` | numeric | NO |
-| `fecha_inicio` | date | NO |
-| `fecha_fin` | date | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `colaborador_id` | bigint                      | NO          |
+| `salario`        | numeric                     | NO          |
+| `fecha_inicio`   | date                        | NO          |
+| `fecha_fin`      | date                        | YES         |
+| `estado`         | smallint                    | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
+| `deleted_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -392,17 +392,17 @@ Restricciones:
 
 Registros: 15.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `persona_id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nss` | character varying | YES |
-| `fecha_ingreso` | date | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `persona_id`    | bigint                      | NO          |
+| `codigo`        | character varying           | NO          |
+| `nss`           | character varying           | YES         |
+| `fecha_ingreso` | date                        | YES         |
+| `estado`        | smallint                    | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
+| `deleted_at`    | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -418,18 +418,18 @@ Restricciones:
 
 Registros: 36039.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `model_type` | character varying | NO |
-| `model_id` | bigint | NO |
-| `estado_anterior` | character varying | YES |
-| `estado_nuevo` | character varying | NO |
-| `usuario_id` | bigint | YES |
-| `comentario` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `model_type`      | character varying           | NO          |
+| `model_id`        | bigint                      | NO          |
+| `estado_anterior` | character varying           | YES         |
+| `estado_nuevo`    | character varying           | NO          |
+| `usuario_id`      | bigint                      | YES         |
+| `comentario`      | text                        | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `deleted_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -444,20 +444,20 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `persona_id` | bigint | YES |
-| `tipo_conflicto` | character varying | NO |
-| `datos_providos` | json | NO |
-| `datos_existentes` | json | NO |
-| `estado` | character varying | NO |
-| `creado_por` | bigint | YES |
-| `resuelto_por` | bigint | YES |
-| `resuelto_en` | timestamp without time zone | YES |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `persona_id`       | bigint                      | YES         |
+| `tipo_conflicto`   | character varying           | NO          |
+| `datos_providos`   | json                        | NO          |
+| `datos_existentes` | json                        | NO          |
+| `estado`           | character varying           | NO          |
+| `creado_por`       | bigint                      | YES         |
+| `resuelto_por`     | bigint                      | YES         |
+| `resuelto_en`      | timestamp without time zone | YES         |
+| `notas`            | text                        | YES         |
+| `created_at`       | timestamp without time zone | YES         |
+| `updated_at`       | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -475,19 +475,19 @@ Restricciones:
 
 Registros: 59925.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `cotizacion_id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `cantidad` | numeric | NO |
-| `precio_unitario` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `es_elegido` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `cotizacion_id`        | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `cantidad`             | numeric                     | NO          |
+| `precio_unitario`      | numeric                     | NO          |
+| `subtotal`             | numeric                     | NO          |
+| `es_elegido`           | boolean                     | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -507,32 +507,32 @@ Restricciones:
 
 Registros: 15325.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `solicitud_id` | bigint | NO |
-| `proveedor_id` | bigint | NO |
-| `fecha_cotizacion` | date | NO |
-| `fecha_vencimiento` | date | YES |
-| `dias_entrega` | integer | NO |
-| `condicion_pago_id` | bigint | YES |
-| `subtotal` | numeric | NO |
-| `impuestos` | numeric | NO |
-| `costo_envio` | numeric | NO |
-| `descuento` | numeric | NO |
-| `total` | numeric | NO |
-| `moneda_id` | bigint | NO |
-| `tasa_cambio` | numeric | NO |
-| `archivo_pdf` | character varying | YES |
-| `es_elegida` | boolean | NO |
-| `estado` | integer | NO |
-| `observaciones` | text | YES |
-| `creada_por` | bigint | YES |
-| `elegida_por` | bigint | YES |
-| `elegida_en` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `solicitud_id`      | bigint                      | NO          |
+| `proveedor_id`      | bigint                      | NO          |
+| `fecha_cotizacion`  | date                        | NO          |
+| `fecha_vencimiento` | date                        | YES         |
+| `dias_entrega`      | integer                     | NO          |
+| `condicion_pago_id` | bigint                      | YES         |
+| `subtotal`          | numeric                     | NO          |
+| `impuestos`         | numeric                     | NO          |
+| `costo_envio`       | numeric                     | NO          |
+| `descuento`         | numeric                     | NO          |
+| `total`             | numeric                     | NO          |
+| `moneda_id`         | bigint                      | NO          |
+| `tasa_cambio`       | numeric                     | NO          |
+| `archivo_pdf`       | character varying           | YES         |
+| `es_elegida`        | boolean                     | NO          |
+| `estado`            | integer                     | NO          |
+| `observaciones`     | text                        | YES         |
+| `creada_por`        | bigint                      | YES         |
+| `elegida_por`       | bigint                      | YES         |
+| `elegida_en`        | timestamp without time zone | YES         |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
+| `deleted_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -562,29 +562,29 @@ Restricciones:
 
 Registros: 3.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `cuenta_id` | bigint | NO |
-| `cargo_id` | bigint | YES |
-| `tipo` | smallint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `modo_calculo` | smallint | NO |
-| `valor` | numeric | NO |
-| `base_calculo` | smallint | NO |
-| `base_monto` | numeric | NO |
-| `monto` | numeric | NO |
-| `origen_type` | character varying | YES |
-| `origen_id` | bigint | YES |
-| `aplicado_por` | bigint | YES |
-| `estado` | smallint | NO |
-| `observaciones` | text | YES |
-| `anulado_por` | bigint | YES |
-| `anulado_en` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `moneda_id` | bigint | NO |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `cuenta_id`     | bigint                      | NO          |
+| `cargo_id`      | bigint                      | YES         |
+| `tipo`          | smallint                    | NO          |
+| `codigo`        | character varying           | NO          |
+| `nombre`        | character varying           | NO          |
+| `modo_calculo`  | smallint                    | NO          |
+| `valor`         | numeric                     | NO          |
+| `base_calculo`  | smallint                    | NO          |
+| `base_monto`    | numeric                     | NO          |
+| `monto`         | numeric                     | NO          |
+| `origen_type`   | character varying           | YES         |
+| `origen_id`     | bigint                      | YES         |
+| `aplicado_por`  | bigint                      | YES         |
+| `estado`        | smallint                    | NO          |
+| `observaciones` | text                        | YES         |
+| `anulado_por`   | bigint                      | YES         |
+| `anulado_en`    | timestamp without time zone | YES         |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
+| `moneda_id`     | bigint                      | NO          |
 
 Restricciones:
 
@@ -616,28 +616,28 @@ Restricciones:
 
 Registros: 22075.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `cuenta_id` | bigint | NO |
-| `origen_type` | character varying | YES |
-| `origen_id` | bigint | YES |
-| `tipo_detalle` | smallint | YES |
-| `espacio_id` | bigint | YES |
-| `concepto` | character varying | NO |
-| `descripcion` | text | YES |
-| `cantidad` | numeric | NO |
-| `precio_unitario` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `total` | numeric | NO |
-| `estado` | smallint | NO |
-| `metadatos` | jsonb | YES |
-| `creador_id` | bigint | YES |
-| `anulado_por` | bigint | YES |
-| `anulado_en` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `moneda_id` | bigint | NO |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `cuenta_id`       | bigint                      | NO          |
+| `origen_type`     | character varying           | YES         |
+| `origen_id`       | bigint                      | YES         |
+| `tipo_detalle`    | smallint                    | YES         |
+| `espacio_id`      | bigint                      | YES         |
+| `concepto`        | character varying           | NO          |
+| `descripcion`     | text                        | YES         |
+| `cantidad`        | numeric                     | NO          |
+| `precio_unitario` | numeric                     | NO          |
+| `subtotal`        | numeric                     | NO          |
+| `total`           | numeric                     | NO          |
+| `estado`          | smallint                    | NO          |
+| `metadatos`       | jsonb                       | YES         |
+| `creador_id`      | bigint                      | YES         |
+| `anulado_por`     | bigint                      | YES         |
+| `anulado_en`      | timestamp without time zone | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `moneda_id`       | bigint                      | NO          |
 
 Restricciones:
 
@@ -661,34 +661,34 @@ Restricciones:
 
 Registros: 9771.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `numero_cuenta` | character varying | NO |
-| `tipo_cuenta` | smallint | NO |
-| `estado` | smallint | NO |
-| `cliente_id` | bigint | YES |
-| `estancia_id` | bigint | YES |
-| `reserva_id` | bigint | YES |
-| `moneda_id` | bigint | YES |
-| `limite_autorizado` | numeric | YES |
-| `subtotal` | numeric | NO |
-| `descuento_total` | numeric | NO |
-| `impuesto_total` | numeric | NO |
-| `cargo_servicio_total` | numeric | NO |
-| `propina_total` | numeric | NO |
-| `recargo_total` | numeric | NO |
-| `total` | numeric | NO |
-| `total_pagado` | numeric | NO |
-| `saldo` | numeric | NO |
-| `abierta_at` | timestamp without time zone | NO |
-| `cerrada_at` | timestamp without time zone | YES |
-| `abierta_por` | bigint | YES |
-| `cerrada_por` | bigint | YES |
-| `actualizado_por` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `numero_cuenta`        | character varying           | NO          |
+| `tipo_cuenta`          | smallint                    | NO          |
+| `estado`               | smallint                    | NO          |
+| `cliente_id`           | bigint                      | YES         |
+| `estancia_id`          | bigint                      | YES         |
+| `reserva_id`           | bigint                      | YES         |
+| `moneda_id`            | bigint                      | YES         |
+| `limite_autorizado`    | numeric                     | YES         |
+| `subtotal`             | numeric                     | NO          |
+| `descuento_total`      | numeric                     | NO          |
+| `impuesto_total`       | numeric                     | NO          |
+| `cargo_servicio_total` | numeric                     | NO          |
+| `propina_total`        | numeric                     | NO          |
+| `recargo_total`        | numeric                     | NO          |
+| `total`                | numeric                     | NO          |
+| `total_pagado`         | numeric                     | NO          |
+| `saldo`                | numeric                     | NO          |
+| `abierta_at`           | timestamp without time zone | NO          |
+| `cerrada_at`           | timestamp without time zone | YES         |
+| `abierta_por`          | bigint                      | YES         |
+| `cerrada_por`          | bigint                      | YES         |
+| `actualizado_por`      | bigint                      | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -721,16 +721,16 @@ Restricciones:
 
 Registros: 122.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `habitacion_id` | bigint | NO |
-| `capacidad_adultos` | integer | NO |
-| `capacidad_ninos` | integer | NO |
-| `medidas` | numeric | YES |
-| `vistas_legacy` | json | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `habitacion_id`     | bigint                      | NO          |
+| `capacidad_adultos` | integer                     | NO          |
+| `capacidad_ninos`   | integer                     | NO          |
+| `medidas`           | numeric                     | YES         |
+| `vistas_legacy`     | json                        | YES         |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -746,19 +746,19 @@ Restricciones:
 
 Registros: 356.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `devolucion_id` | bigint | NO |
-| `lote_id` | bigint | YES |
-| `recepcion_item_id` | bigint | YES |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `unidad_medida_id` | bigint | YES |
-| `cantidad_devolver` | numeric | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `devolucion_id`        | bigint                      | NO          |
+| `lote_id`              | bigint                      | YES         |
+| `recepcion_item_id`    | bigint                      | YES         |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `unidad_medida_id`     | bigint                      | YES         |
+| `cantidad_devolver`    | numeric                     | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -778,20 +778,20 @@ Restricciones:
 
 Registros: 142.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `orden_compra_id` | bigint | NO |
-| `recepcion_compra_id` | bigint | YES |
-| `fecha_devolucion` | date | NO |
-| `estado` | integer | NO |
-| `motivo` | text | NO |
-| `documento_externo` | character varying | YES |
-| `creado_por_id` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `codigo`              | character varying           | NO          |
+| `orden_compra_id`     | bigint                      | NO          |
+| `recepcion_compra_id` | bigint                      | YES         |
+| `fecha_devolucion`    | date                        | NO          |
+| `estado`              | integer                     | NO          |
+| `motivo`              | text                        | NO          |
+| `documento_externo`   | character varying           | YES         |
+| `creado_por_id`       | bigint                      | NO          |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
+| `deleted_at`          | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -812,14 +812,14 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `user_id` | bigint | NO |
-| `tour_name` | character varying | NO |
-| `completed_at` | timestamp without time zone | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna        | Tipo                        | Acepta NULL |
+| -------------- | --------------------------- | ----------- |
+| `id`           | bigint                      | NO          |
+| `user_id`      | bigint                      | NO          |
+| `tour_name`    | character varying           | NO          |
+| `completed_at` | timestamp without time zone | NO          |
+| `created_at`   | timestamp without time zone | YES         |
+| `updated_at`   | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -835,28 +835,28 @@ Restricciones:
 
 Registros: 13.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `padre_id` | bigint | YES |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `descripcion` | text | YES |
-| `tipo` | character varying | NO |
-| `capacidad_personas` | integer | NO |
-| `ubicacion_id` | bigint | YES |
-| `estado` | smallint | NO |
-| `orden` | integer | NO |
-| `meta_datos` | json | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `web` | boolean | NO |
-| `reservable` | boolean | NO |
-| `reservable_id` | bigint | YES |
-| `slug` | character varying | YES |
-| `ubicacion_cocina_id` | bigint | YES |
-| `ubicacion_bar_id` | bigint | YES |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `padre_id`            | bigint                      | YES         |
+| `codigo`              | character varying           | NO          |
+| `nombre`              | character varying           | NO          |
+| `descripcion`         | text                        | YES         |
+| `tipo`                | character varying           | NO          |
+| `capacidad_personas`  | integer                     | NO          |
+| `ubicacion_id`        | bigint                      | YES         |
+| `estado`              | smallint                    | NO          |
+| `orden`               | integer                     | NO          |
+| `meta_datos`          | json                        | YES         |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
+| `deleted_at`          | timestamp without time zone | YES         |
+| `web`                 | boolean                     | NO          |
+| `reservable`          | boolean                     | NO          |
+| `reservable_id`       | bigint                      | YES         |
+| `slug`                | character varying           | YES         |
+| `ubicacion_cocina_id` | bigint                      | YES         |
+| `ubicacion_bar_id`    | bigint                      | YES         |
 
 Restricciones:
 
@@ -885,26 +885,26 @@ Restricciones:
 
 Registros: 9702.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `reserva_id` | bigint | NO |
-| `habitacion_id` | bigint | YES |
-| `usuario_check_in_id` | bigint | YES |
-| `usuario_check_out_id` | bigint | YES |
-| `check_in_at` | timestamp without time zone | NO |
-| `check_out_at` | timestamp without time zone | YES |
-| `cantidad_llaves` | smallint | NO |
-| `estado` | smallint | NO |
-| `observaciones_entrada` | text | YES |
-| `observaciones_salida` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `reserva_detalle_id` | bigint | YES |
-| `fecha_entrada_programada` | timestamp without time zone | YES |
-| `fecha_salida_programada` | timestamp without time zone | YES |
-| `fecha_check_in_real` | timestamp without time zone | YES |
-| `fecha_check_out_real` | timestamp without time zone | YES |
+| Columna                    | Tipo                        | Acepta NULL |
+| -------------------------- | --------------------------- | ----------- |
+| `id`                       | bigint                      | NO          |
+| `reserva_id`               | bigint                      | NO          |
+| `habitacion_id`            | bigint                      | YES         |
+| `usuario_check_in_id`      | bigint                      | YES         |
+| `usuario_check_out_id`     | bigint                      | YES         |
+| `check_in_at`              | timestamp without time zone | NO          |
+| `check_out_at`             | timestamp without time zone | YES         |
+| `cantidad_llaves`          | smallint                    | NO          |
+| `estado`                   | smallint                    | NO          |
+| `observaciones_entrada`    | text                        | YES         |
+| `observaciones_salida`     | text                        | YES         |
+| `created_at`               | timestamp without time zone | YES         |
+| `updated_at`               | timestamp without time zone | YES         |
+| `reserva_detalle_id`       | bigint                      | YES         |
+| `fecha_entrada_programada` | timestamp without time zone | YES         |
+| `fecha_salida_programada`  | timestamp without time zone | YES         |
+| `fecha_check_in_real`      | timestamp without time zone | YES         |
+| `fecha_check_out_real`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -926,24 +926,24 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `factura_serie_id` | bigint | NO |
-| `numero_autorizacion` | character varying | NO |
-| `ruc_emisor` | character varying | NO |
-| `razon_social_emisor` | character varying | NO |
-| `nombre_comercial_emisor` | character varying | YES |
-| `direccion_emisor` | character varying | YES |
-| `fecha_autorizacion` | date | NO |
-| `vence_at` | date | YES |
-| `rango_desde` | bigint | NO |
-| `rango_hasta` | bigint | NO |
-| `pie_imprenta_fiscal` | character varying | YES |
-| `activa` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                   | Tipo                        | Acepta NULL |
+| ------------------------- | --------------------------- | ----------- |
+| `id`                      | bigint                      | NO          |
+| `factura_serie_id`        | bigint                      | NO          |
+| `numero_autorizacion`     | character varying           | NO          |
+| `ruc_emisor`              | character varying           | NO          |
+| `razon_social_emisor`     | character varying           | NO          |
+| `nombre_comercial_emisor` | character varying           | YES         |
+| `direccion_emisor`        | character varying           | YES         |
+| `fecha_autorizacion`      | date                        | NO          |
+| `vence_at`                | date                        | YES         |
+| `rango_desde`             | bigint                      | NO          |
+| `rango_hasta`             | bigint                      | NO          |
+| `pie_imprenta_fiscal`     | character varying           | YES         |
+| `activa`                  | boolean                     | NO          |
+| `created_at`              | timestamp without time zone | YES         |
+| `updated_at`              | timestamp without time zone | YES         |
+| `deleted_at`              | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -964,25 +964,25 @@ Restricciones:
 
 Registros: 22036.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `factura_id` | bigint | NO |
-| `venta_detalle_id` | bigint | YES |
-| `codigo` | character varying | YES |
-| `concepto` | character varying | NO |
-| `unidad_medida` | character varying | NO |
-| `cantidad` | numeric | NO |
-| `precio_unitario` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `descuento` | numeric | NO |
-| `iva_porcentaje` | numeric | NO |
-| `iva` | numeric | NO |
-| `total_linea` | numeric | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `origen_type` | character varying | YES |
-| `origen_id` | bigint | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `factura_id`       | bigint                      | NO          |
+| `venta_detalle_id` | bigint                      | YES         |
+| `codigo`           | character varying           | YES         |
+| `concepto`         | character varying           | NO          |
+| `unidad_medida`    | character varying           | NO          |
+| `cantidad`         | numeric                     | NO          |
+| `precio_unitario`  | numeric                     | NO          |
+| `subtotal`         | numeric                     | NO          |
+| `descuento`        | numeric                     | NO          |
+| `iva_porcentaje`   | numeric                     | NO          |
+| `iva`              | numeric                     | NO          |
+| `total_linea`      | numeric                     | NO          |
+| `created_at`       | timestamp without time zone | YES         |
+| `updated_at`       | timestamp without time zone | YES         |
+| `origen_type`      | character varying           | YES         |
+| `origen_id`        | bigint                      | YES         |
 
 Restricciones:
 
@@ -1007,23 +1007,23 @@ Restricciones:
 
 Registros: 9721.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `factura_serie_id` | bigint | NO |
-| `factura_autorizacion_dgi_id` | bigint | NO |
-| `factura_id` | bigint | YES |
-| `numero_correlativo` | bigint | NO |
-| `numero` | character varying | NO |
-| `estado` | smallint | NO |
-| `reservado_at` | timestamp without time zone | YES |
-| `emitido_at` | timestamp without time zone | YES |
-| `anulado_at` | timestamp without time zone | YES |
-| `fallido_at` | timestamp without time zone | YES |
-| `reservado_por` | bigint | YES |
-| `motivo` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                       | Tipo                        | Acepta NULL |
+| ----------------------------- | --------------------------- | ----------- |
+| `id`                          | bigint                      | NO          |
+| `factura_serie_id`            | bigint                      | NO          |
+| `factura_autorizacion_dgi_id` | bigint                      | NO          |
+| `factura_id`                  | bigint                      | YES         |
+| `numero_correlativo`          | bigint                      | NO          |
+| `numero`                      | character varying           | NO          |
+| `estado`                      | smallint                    | NO          |
+| `reservado_at`                | timestamp without time zone | YES         |
+| `emitido_at`                  | timestamp without time zone | YES         |
+| `anulado_at`                  | timestamp without time zone | YES         |
+| `fallido_at`                  | timestamp without time zone | YES         |
+| `reservado_por`               | bigint                      | YES         |
+| `motivo`                      | character varying           | YES         |
+| `created_at`                  | timestamp without time zone | YES         |
+| `updated_at`                  | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1046,18 +1046,18 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `sucursal_codigo` | character varying | YES |
-| `siguiente_numero` | bigint | NO |
-| `activa` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `caja_id` | bigint | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `codigo`           | character varying           | NO          |
+| `nombre`           | character varying           | NO          |
+| `sucursal_codigo`  | character varying           | YES         |
+| `siguiente_numero` | bigint                      | NO          |
+| `activa`           | boolean                     | NO          |
+| `created_at`       | timestamp without time zone | YES         |
+| `updated_at`       | timestamp without time zone | YES         |
+| `deleted_at`       | timestamp without time zone | YES         |
+| `caja_id`          | bigint                      | YES         |
 
 Restricciones:
 
@@ -1074,47 +1074,47 @@ Restricciones:
 
 Registros: 9726.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `factura_serie_id` | bigint | NO |
-| `factura_autorizacion_dgi_id` | bigint | YES |
-| `venta_id` | bigint | YES |
-| `cuenta_id` | bigint | YES |
-| `cliente_id` | bigint | YES |
-| `tipo` | smallint | NO |
-| `estado` | smallint | NO |
-| `numero` | character varying | NO |
-| `numero_correlativo` | bigint | NO |
-| `fecha_emision` | timestamp without time zone | YES |
-| `fecha_vencimiento` | date | YES |
-| `moneda_id` | bigint | NO |
-| `moneda_base_id` | bigint | NO |
-| `tasa_cambio_id` | bigint | YES |
-| `tasa_cambio` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `descuento_total` | numeric | NO |
-| `iva_total` | numeric | NO |
-| `servicio_total` | numeric | NO |
-| `propina_total` | numeric | NO |
-| `recargo_total` | numeric | NO |
-| `total` | numeric | NO |
-| `subtotal_base` | numeric | NO |
-| `iva_total_base` | numeric | NO |
-| `total_base` | numeric | NO |
-| `datos_receptor` | jsonb | YES |
-| `pdf_path` | character varying | YES |
-| `hash_documento` | character varying | YES |
-| `motivo_anulacion` | text | YES |
-| `anulada_at` | timestamp without time zone | YES |
-| `emitida_por` | bigint | YES |
-| `anulada_por` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `numero_autorizacion_dgi` | character varying | YES |
-| `rango_autorizado_desde` | bigint | YES |
-| `rango_autorizado_hasta` | bigint | YES |
+| Columna                       | Tipo                        | Acepta NULL |
+| ----------------------------- | --------------------------- | ----------- |
+| `id`                          | bigint                      | NO          |
+| `factura_serie_id`            | bigint                      | NO          |
+| `factura_autorizacion_dgi_id` | bigint                      | YES         |
+| `venta_id`                    | bigint                      | YES         |
+| `cuenta_id`                   | bigint                      | YES         |
+| `cliente_id`                  | bigint                      | YES         |
+| `tipo`                        | smallint                    | NO          |
+| `estado`                      | smallint                    | NO          |
+| `numero`                      | character varying           | NO          |
+| `numero_correlativo`          | bigint                      | NO          |
+| `fecha_emision`               | timestamp without time zone | YES         |
+| `fecha_vencimiento`           | date                        | YES         |
+| `moneda_id`                   | bigint                      | NO          |
+| `moneda_base_id`              | bigint                      | NO          |
+| `tasa_cambio_id`              | bigint                      | YES         |
+| `tasa_cambio`                 | numeric                     | NO          |
+| `subtotal`                    | numeric                     | NO          |
+| `descuento_total`             | numeric                     | NO          |
+| `iva_total`                   | numeric                     | NO          |
+| `servicio_total`              | numeric                     | NO          |
+| `propina_total`               | numeric                     | NO          |
+| `recargo_total`               | numeric                     | NO          |
+| `total`                       | numeric                     | NO          |
+| `subtotal_base`               | numeric                     | NO          |
+| `iva_total_base`              | numeric                     | NO          |
+| `total_base`                  | numeric                     | NO          |
+| `datos_receptor`              | jsonb                       | YES         |
+| `pdf_path`                    | character varying           | YES         |
+| `hash_documento`              | character varying           | YES         |
+| `motivo_anulacion`            | text                        | YES         |
+| `anulada_at`                  | timestamp without time zone | YES         |
+| `emitida_por`                 | bigint                      | YES         |
+| `anulada_por`                 | bigint                      | YES         |
+| `created_at`                  | timestamp without time zone | YES         |
+| `updated_at`                  | timestamp without time zone | YES         |
+| `deleted_at`                  | timestamp without time zone | YES         |
+| `numero_autorizacion_dgi`     | character varying           | YES         |
+| `rango_autorizado_desde`      | bigint                      | YES         |
+| `rango_autorizado_hasta`      | bigint                      | YES         |
 
 Restricciones:
 
@@ -1160,15 +1160,15 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `uuid` | character varying | NO |
-| `connection` | text | NO |
-| `queue` | text | NO |
-| `payload` | text | NO |
-| `exception` | text | NO |
-| `failed_at` | timestamp without time zone | NO |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `id`         | bigint                      | NO          |
+| `uuid`       | character varying           | NO          |
+| `connection` | text                        | NO          |
+| `queue`      | text                        | NO          |
+| `payload`    | text                        | NO          |
+| `exception`  | text                        | NO          |
+| `failed_at`  | timestamp without time zone | NO          |
 
 Restricciones:
 
@@ -1186,18 +1186,18 @@ Restricciones:
 
 Registros: 1.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `model_type` | character varying | NO |
-| `model_id` | bigint | NO |
-| `estado_anterior` | character varying | YES |
-| `estado_nuevo` | character varying | NO |
-| `usuario_id` | bigint | YES |
-| `comentario` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `model_type`      | character varying           | NO          |
+| `model_id`        | bigint                      | NO          |
+| `estado_anterior` | character varying           | YES         |
+| `estado_nuevo`    | character varying           | NO          |
+| `usuario_id`      | bigint                      | YES         |
+| `comentario`      | text                        | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `deleted_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1212,14 +1212,14 @@ Restricciones:
 
 Registros: 188.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `habitacion_id` | bigint | NO |
-| `catalogo_id` | bigint | NO |
-| `orden` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `habitacion_id` | bigint                      | NO          |
+| `catalogo_id`   | bigint                      | NO          |
+| `orden`         | smallint                    | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1236,21 +1236,21 @@ Restricciones:
 
 Registros: 122.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `numero` | integer | YES |
-| `slug` | character varying | NO |
-| `nombre` | character varying | NO |
-| `descripcion` | text | YES |
-| `categoria_id` | bigint | NO |
-| `ubicacion_id` | bigint | NO |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `reservable_id` | bigint | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `codigo`        | character varying           | NO          |
+| `numero`        | integer                     | YES         |
+| `slug`          | character varying           | NO          |
+| `nombre`        | character varying           | NO          |
+| `descripcion`   | text                        | YES         |
+| `categoria_id`  | bigint                      | NO          |
+| `ubicacion_id`  | bigint                      | NO          |
+| `estado`        | smallint                    | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
+| `deleted_at`    | timestamp without time zone | YES         |
+| `reservable_id` | bigint                      | YES         |
 
 Restricciones:
 
@@ -1274,17 +1274,17 @@ Restricciones:
 
 Registros: 490.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `url` | character varying | NO |
-| `public_id` | character varying | YES |
-| `orden` | integer | NO |
-| `imagenable_type` | character varying | NO |
-| `imagenable_id` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `url`             | character varying           | NO          |
+| `public_id`       | character varying           | YES         |
+| `orden`           | integer                     | NO          |
+| `imagenable_type` | character varying           | NO          |
+| `imagenable_id`   | bigint                      | NO          |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `deleted_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1299,22 +1299,22 @@ Restricciones:
 
 Registros: 32432.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `activo_id` | bigint | NO |
-| `asignable_type` | character varying | NO |
-| `asignable_id` | bigint | NO |
-| `fecha_inicio` | date | NO |
-| `fecha_fin` | date | YES |
-| `motivo` | character varying | YES |
-| `asignado_por_id` | bigint | YES |
-| `recibido_por_id` | bigint | YES |
-| `estado` | integer | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `activo_id`       | bigint                      | NO          |
+| `asignable_type`  | character varying           | NO          |
+| `asignable_id`    | bigint                      | NO          |
+| `fecha_inicio`    | date                        | NO          |
+| `fecha_fin`       | date                        | YES         |
+| `motivo`          | character varying           | YES         |
+| `asignado_por_id` | bigint                      | YES         |
+| `recibido_por_id` | bigint                      | YES         |
+| `estado`          | integer                     | NO          |
+| `notas`           | text                        | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `deleted_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1334,21 +1334,21 @@ Restricciones:
 
 Registros: 180.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `activo_id` | bigint | NO |
-| `fecha_baja` | date | NO |
-| `motivo_tipo` | character varying | NO |
-| `motivo_detalle` | text | NO |
-| `valor_residual` | numeric | YES |
-| `aprobado_por_id` | bigint | YES |
-| `creado_por_id` | bigint | NO |
-| `documento_soporte` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `codigo`            | character varying           | NO          |
+| `activo_id`         | bigint                      | NO          |
+| `fecha_baja`        | date                        | NO          |
+| `motivo_tipo`       | character varying           | NO          |
+| `motivo_detalle`    | text                        | NO          |
+| `valor_residual`    | numeric                     | YES         |
+| `aprobado_por_id`   | bigint                      | YES         |
+| `creado_por_id`     | bigint                      | NO          |
+| `documento_soporte` | character varying           | YES         |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
+| `deleted_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1370,27 +1370,27 @@ Restricciones:
 
 Registros: 32312.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo_inventario` | character varying | NO |
-| `individualizacion_id` | bigint | YES |
-| `recepcion_item_id` | bigint | YES |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `nombre_descriptivo` | character varying | YES |
-| `numero_serie` | character varying | YES |
-| `fecha_adquisicion` | date | NO |
-| `costo_adquisicion` | numeric | YES |
-| `moneda_id` | bigint | YES |
-| `proveedor_id` | bigint | YES |
-| `vida_util_meses` | integer | YES |
-| `fecha_garantia_fin` | date | YES |
-| `estado` | integer | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `codigo_inventario`    | character varying           | NO          |
+| `individualizacion_id` | bigint                      | YES         |
+| `recepcion_item_id`    | bigint                      | YES         |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `nombre_descriptivo`   | character varying           | YES         |
+| `numero_serie`         | character varying           | YES         |
+| `fecha_adquisicion`    | date                        | NO          |
+| `costo_adquisicion`    | numeric                     | YES         |
+| `moneda_id`            | bigint                      | YES         |
+| `proveedor_id`         | bigint                      | YES         |
+| `vida_util_meses`      | integer                     | YES         |
+| `fecha_garantia_fin`   | date                        | YES         |
+| `estado`               | integer                     | NO          |
+| `notas`                | text                        | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1413,18 +1413,18 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `fecha_toma` | date | NO |
-| `estado` | character varying | NO |
-| `creado_por_id` | bigint | YES |
-| `observaciones` | text | YES |
-| `datos_hoja` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `codigo`        | character varying           | NO          |
+| `fecha_toma`    | date                        | NO          |
+| `estado`        | character varying           | NO          |
+| `creado_por_id` | bigint                      | YES         |
+| `observaciones` | text                        | YES         |
+| `datos_hoja`    | text                        | YES         |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
+| `deleted_at`    | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1440,27 +1440,27 @@ Restricciones:
 
 Registros: 490562.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo_lote` | character varying | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `estado` | smallint | NO |
-| `cantidad_disponible` | numeric | NO |
-| `cantidad_inicial` | numeric | NO |
-| `costo_unitario` | numeric | YES |
-| `costo_total` | numeric | YES |
-| `ubicacion_id` | bigint | YES |
-| `ubicacion_detalle_id` | bigint | YES |
-| `fecha_vencimiento` | date | YES |
-| `lote_proveedor` | character varying | YES |
-| `proveedor_id` | bigint | YES |
-| `fecha_recepcion` | date | NO |
-| `recepcion_item_id` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `codigo_lote`          | character varying           | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `estado`               | smallint                    | NO          |
+| `cantidad_disponible`  | numeric                     | NO          |
+| `cantidad_inicial`     | numeric                     | NO          |
+| `costo_unitario`       | numeric                     | YES         |
+| `costo_total`          | numeric                     | YES         |
+| `ubicacion_id`         | bigint                      | YES         |
+| `ubicacion_detalle_id` | bigint                      | YES         |
+| `fecha_vencimiento`    | date                        | YES         |
+| `lote_proveedor`       | character varying           | YES         |
+| `proveedor_id`         | bigint                      | YES         |
+| `fecha_recepcion`      | date                        | NO          |
+| `recepcion_item_id`    | bigint                      | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1483,15 +1483,15 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `mantenimiento_id` | bigint | NO |
-| `tipo` | character varying | NO |
-| `canal` | character varying | NO |
-| `enviado_a` | bigint | YES |
-| `enviado_at` | timestamp without time zone | NO |
-| `metadata` | jsonb | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `mantenimiento_id` | bigint                      | NO          |
+| `tipo`             | character varying           | NO          |
+| `canal`            | character varying           | NO          |
+| `enviado_a`        | bigint                      | YES         |
+| `enviado_at`       | timestamp without time zone | NO          |
+| `metadata`         | jsonb                       | YES         |
 
 Restricciones:
 
@@ -1508,21 +1508,21 @@ Restricciones:
 
 Registros: 14078.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `plan_id` | bigint | YES |
-| `tipo` | character varying | YES |
-| `activo_id` | bigint | NO |
-| `fecha_programada` | date | NO |
-| `fecha_realizada` | date | YES |
-| `costo_real` | numeric | YES |
-| `realizado_por_id` | bigint | YES |
-| `estado` | integer | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `plan_id`          | bigint                      | YES         |
+| `tipo`             | character varying           | YES         |
+| `activo_id`        | bigint                      | NO          |
+| `fecha_programada` | date                        | NO          |
+| `fecha_realizada`  | date                        | YES         |
+| `costo_real`       | numeric                     | YES         |
+| `realizado_por_id` | bigint                      | YES         |
+| `estado`           | integer                     | NO          |
+| `notas`            | text                        | YES         |
+| `created_at`       | timestamp without time zone | YES         |
+| `updated_at`       | timestamp without time zone | YES         |
+| `deleted_at`       | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1540,23 +1540,23 @@ Restricciones:
 
 Registros: 1452750.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `tipo` | character varying | NO |
-| `lote_id` | bigint | YES |
-| `producto_id` | bigint | NO |
-| `cantidad` | numeric | NO |
-| `costo_unitario` | numeric | YES |
-| `costo_total` | numeric | YES |
-| `ubicacion_origen_id` | bigint | YES |
-| `ubicacion_destino_id` | bigint | YES |
-| `documento_tipo` | character varying | YES |
-| `documento_id` | bigint | YES |
-| `referencia` | character varying | YES |
-| `creado_por_id` | bigint | YES |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | NO |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `tipo`                 | character varying           | NO          |
+| `lote_id`              | bigint                      | YES         |
+| `producto_id`          | bigint                      | NO          |
+| `cantidad`             | numeric                     | NO          |
+| `costo_unitario`       | numeric                     | YES         |
+| `costo_total`          | numeric                     | YES         |
+| `ubicacion_origen_id`  | bigint                      | YES         |
+| `ubicacion_destino_id` | bigint                      | YES         |
+| `documento_tipo`       | character varying           | YES         |
+| `documento_id`         | bigint                      | YES         |
+| `referencia`           | character varying           | YES         |
+| `creado_por_id`        | bigint                      | YES         |
+| `notas`                | text                        | YES         |
+| `created_at`           | timestamp without time zone | NO          |
 
 Restricciones:
 
@@ -1576,24 +1576,24 @@ Restricciones:
 
 Registros: 5.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `nombre` | character varying | NO |
-| `tipo` | character varying | NO |
-| `proveedor_id` | bigint | YES |
-| `frecuencia_dias` | integer | YES |
-| `fecha_inicio` | date | NO |
-| `fecha_fin` | date | YES |
-| `costo_estimado` | numeric | YES |
-| `fecha_ultimo_mantenimiento` | date | YES |
-| `fecha_proximo_mantenimiento` | date | YES |
-| `moneda_id` | bigint | YES |
-| `descripcion` | text | YES |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                       | Tipo                        | Acepta NULL |
+| ----------------------------- | --------------------------- | ----------- |
+| `id`                          | bigint                      | NO          |
+| `nombre`                      | character varying           | NO          |
+| `tipo`                        | character varying           | NO          |
+| `proveedor_id`                | bigint                      | YES         |
+| `frecuencia_dias`             | integer                     | YES         |
+| `fecha_inicio`                | date                        | NO          |
+| `fecha_fin`                   | date                        | YES         |
+| `costo_estimado`              | numeric                     | YES         |
+| `fecha_ultimo_mantenimiento`  | date                        | YES         |
+| `fecha_proximo_mantenimiento` | date                        | YES         |
+| `moneda_id`                   | bigint                      | YES         |
+| `descripcion`                 | text                        | YES         |
+| `estado`                      | integer                     | NO          |
+| `created_at`                  | timestamp without time zone | YES         |
+| `updated_at`                  | timestamp without time zone | YES         |
+| `deleted_at`                  | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1612,13 +1612,13 @@ Restricciones:
 
 Registros: 37.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `prefijo` | character varying | NO |
-| `ultimo_numero` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `prefijo`       | character varying           | NO          |
+| `ultimo_numero` | integer                     | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1632,20 +1632,20 @@ Restricciones:
 
 Registros: 5012.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `recepcion_item_id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `cantidad_total` | integer | NO |
-| `cantidad_registrada` | integer | NO |
-| `estado` | integer | NO |
-| `registrado_por_id` | bigint | YES |
-| `fecha_completado` | timestamp without time zone | YES |
-| `notes` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `recepcion_item_id`    | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `cantidad_total`       | integer                     | NO          |
+| `cantidad_registrada`  | integer                     | NO          |
+| `estado`               | integer                     | NO          |
+| `registrado_por_id`    | bigint                      | YES         |
+| `fecha_completado`     | timestamp without time zone | YES         |
+| `notes`                | text                        | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1667,17 +1667,17 @@ Restricciones:
 
 Registros: 16017.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `lote_id` | bigint | YES |
-| `ubicacion_id` | bigint | NO |
-| `ubicacion_detalle_id` | bigint | YES |
-| `cantidad` | numeric | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `lote_id`              | bigint                      | YES         |
+| `ubicacion_id`         | bigint                      | NO          |
+| `ubicacion_detalle_id` | bigint                      | YES         |
+| `cantidad`             | numeric                     | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1697,18 +1697,18 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | character varying | NO |
-| `name` | character varying | NO |
-| `total_jobs` | integer | NO |
-| `pending_jobs` | integer | NO |
-| `failed_jobs` | integer | NO |
-| `failed_job_ids` | text | NO |
-| `options` | text | YES |
-| `cancelled_at` | integer | YES |
-| `created_at` | integer | NO |
-| `finished_at` | integer | YES |
+| Columna          | Tipo              | Acepta NULL |
+| ---------------- | ----------------- | ----------- |
+| `id`             | character varying | NO          |
+| `name`           | character varying | NO          |
+| `total_jobs`     | integer           | NO          |
+| `pending_jobs`   | integer           | NO          |
+| `failed_jobs`    | integer           | NO          |
+| `failed_job_ids` | text              | NO          |
+| `options`        | text              | YES         |
+| `cancelled_at`   | integer           | YES         |
+| `created_at`     | integer           | NO          |
+| `finished_at`    | integer           | YES         |
 
 Restricciones:
 
@@ -1725,15 +1725,15 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `queue` | character varying | NO |
-| `payload` | text | NO |
-| `attempts` | smallint | NO |
-| `reserved_at` | integer | YES |
-| `available_at` | integer | NO |
-| `created_at` | integer | NO |
+| Columna        | Tipo              | Acepta NULL |
+| -------------- | ----------------- | ----------- |
+| `id`           | bigint            | NO          |
+| `queue`        | character varying | NO          |
+| `payload`      | text              | NO          |
+| `attempts`     | smallint          | NO          |
+| `reserved_at`  | integer           | YES         |
+| `available_at` | integer           | NO          |
+| `created_at`   | integer           | NO          |
 
 Restricciones:
 
@@ -1749,28 +1749,28 @@ Restricciones:
 
 Registros: 26.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `horario_id` | bigint | YES |
-| `solicitud_id` | bigint | YES |
-| `limpiable_type` | character varying | NO |
-| `limpiable_id` | bigint | NO |
-| `turno_id` | bigint | NO |
-| `colaborador_id` | bigint | YES |
-| `carrito_id` | bigint | YES |
-| `fecha` | date | NO |
-| `hora_inicio` | time without time zone | YES |
-| `hora_fin` | time without time zone | YES |
-| `estado` | integer | NO |
-| `estado_previo` | integer | YES |
-| `detalles_checklist` | json | YES |
-| `consumos` | json | YES |
-| `observaciones` | text | YES |
-| `recordatorio_enviado_at` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                   | Tipo                        | Acepta NULL |
+| ------------------------- | --------------------------- | ----------- |
+| `id`                      | bigint                      | NO          |
+| `horario_id`              | bigint                      | YES         |
+| `solicitud_id`            | bigint                      | YES         |
+| `limpiable_type`          | character varying           | NO          |
+| `limpiable_id`            | bigint                      | NO          |
+| `turno_id`                | bigint                      | NO          |
+| `colaborador_id`          | bigint                      | YES         |
+| `carrito_id`              | bigint                      | YES         |
+| `fecha`                   | date                        | NO          |
+| `hora_inicio`             | time without time zone      | YES         |
+| `hora_fin`                | time without time zone      | YES         |
+| `estado`                  | integer                     | NO          |
+| `estado_previo`           | integer                     | YES         |
+| `detalles_checklist`      | json                        | YES         |
+| `consumos`                | json                        | YES         |
+| `observaciones`           | text                        | YES         |
+| `recordatorio_enviado_at` | timestamp without time zone | YES         |
+| `created_at`              | timestamp without time zone | YES         |
+| `updated_at`              | timestamp without time zone | YES         |
+| `deleted_at`              | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1791,14 +1791,14 @@ Restricciones:
 
 Registros: 135.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `horario_id` | bigint | NO |
-| `limpiable_type` | character varying | NO |
-| `limpiable_id` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `horario_id`     | bigint                      | NO          |
+| `limpiable_type` | character varying           | NO          |
+| `limpiable_id`   | bigint                      | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1813,19 +1813,19 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `nombre` | character varying | NO |
-| `lider_id` | bigint | YES |
-| `apoyo_id` | bigint | YES |
-| `hora_inicio` | time without time zone | NO |
-| `hora_fin` | time without time zone | NO |
-| `estado` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `es_lavanderia` | boolean | NO |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `nombre`        | character varying           | NO          |
+| `lider_id`      | bigint                      | YES         |
+| `apoyo_id`      | bigint                      | YES         |
+| `hora_inicio`   | time without time zone      | NO          |
+| `hora_fin`      | time without time zone      | NO          |
+| `estado`        | boolean                     | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
+| `deleted_at`    | timestamp without time zone | YES         |
+| `es_lavanderia` | boolean                     | NO          |
 
 Restricciones:
 
@@ -1843,19 +1843,19 @@ Restricciones:
 
 Registros: 20.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `turno_id` | bigint | YES |
-| `hora_estimada` | time without time zone | NO |
-| `frecuencia` | character varying | NO |
-| `dia_semana` | character varying | YES |
-| `checklist` | json | YES |
-| `activo` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `duracion_estimada_minutos` | smallint | NO |
+| Columna                     | Tipo                        | Acepta NULL |
+| --------------------------- | --------------------------- | ----------- |
+| `id`                        | bigint                      | NO          |
+| `turno_id`                  | bigint                      | YES         |
+| `hora_estimada`             | time without time zone      | NO          |
+| `frecuencia`                | character varying           | NO          |
+| `dia_semana`                | character varying           | YES         |
+| `checklist`                 | json                        | YES         |
+| `activo`                    | boolean                     | NO          |
+| `created_at`                | timestamp without time zone | YES         |
+| `updated_at`                | timestamp without time zone | YES         |
+| `deleted_at`                | timestamp without time zone | YES         |
+| `duracion_estimada_minutos` | smallint                    | NO          |
 
 Restricciones:
 
@@ -1871,16 +1871,16 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `lote_id` | bigint | YES |
-| `cantidad` | numeric | NO |
-| `estado` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `lote_id`              | bigint                      | YES         |
+| `cantidad`             | numeric                     | NO          |
+| `estado`               | character varying           | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1897,17 +1897,17 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `ejecucion_id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `sustituto_producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `sustituto_variante_id` | bigint | YES |
-| `cantidad` | numeric | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                 | Tipo                        | Acepta NULL |
+| ----------------------- | --------------------------- | ----------- |
+| `id`                    | bigint                      | NO          |
+| `ejecucion_id`          | bigint                      | NO          |
+| `producto_id`           | bigint                      | NO          |
+| `sustituto_producto_id` | bigint                      | NO          |
+| `producto_variante_id`  | bigint                      | YES         |
+| `sustituto_variante_id` | bigint                      | YES         |
+| `cantidad`              | numeric                     | NO          |
+| `created_at`            | timestamp without time zone | YES         |
+| `updated_at`            | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1927,13 +1927,13 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `turno_id` | bigint | NO |
-| `ubicacion_id` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna        | Tipo                        | Acepta NULL |
+| -------------- | --------------------------- | ----------- |
+| `id`           | bigint                      | NO          |
+| `turno_id`     | bigint                      | NO          |
+| `ubicacion_id` | bigint                      | NO          |
+| `created_at`   | timestamp without time zone | YES         |
+| `updated_at`   | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -1949,11 +1949,11 @@ Restricciones:
 
 Registros: 153.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | integer | NO |
-| `migration` | character varying | NO |
-| `batch` | integer | NO |
+| Columna     | Tipo              | Acepta NULL |
+| ----------- | ----------------- | ----------- |
+| `id`        | integer           | NO          |
+| `migration` | character varying | NO          |
+| `batch`     | integer           | NO          |
 
 Restricciones:
 
@@ -1966,11 +1966,11 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `permission_id` | bigint | NO |
-| `model_type` | character varying | NO |
-| `model_id` | bigint | NO |
+| Columna         | Tipo              | Acepta NULL |
+| --------------- | ----------------- | ----------- |
+| `permission_id` | bigint            | NO          |
+| `model_type`    | character varying | NO          |
+| `model_id`      | bigint            | NO          |
 
 Restricciones:
 
@@ -1984,11 +1984,11 @@ Restricciones:
 
 Registros: 24.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `role_id` | bigint | NO |
-| `model_type` | character varying | NO |
-| `model_id` | bigint | NO |
+| Columna      | Tipo              | Acepta NULL |
+| ------------ | ----------------- | ----------- |
+| `role_id`    | bigint            | NO          |
+| `model_type` | character varying | NO          |
+| `model_id`   | bigint            | NO          |
 
 Restricciones:
 
@@ -2002,16 +2002,16 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `simbolo` | character varying | NO |
-| `es_predeterminada` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `codigo`            | character varying           | NO          |
+| `nombre`            | character varying           | NO          |
+| `simbolo`           | character varying           | NO          |
+| `es_predeterminada` | boolean                     | NO          |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
+| `deleted_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2027,16 +2027,16 @@ Restricciones:
 
 Registros: 22.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | uuid | NO |
-| `type` | character varying | NO |
-| `notifiable_type` | character varying | NO |
-| `notifiable_id` | bigint | NO |
-| `data` | jsonb | NO |
-| `read_at` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | uuid                        | NO          |
+| `type`            | character varying           | NO          |
+| `notifiable_type` | character varying           | NO          |
+| `notifiable_id`   | bigint                      | NO          |
+| `data`            | jsonb                       | NO          |
+| `read_at`         | timestamp without time zone | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2051,19 +2051,19 @@ Restricciones:
 
 Registros: 25454.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `orden_compra_id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `unidad_medida_id` | bigint | YES |
-| `cantidad` | numeric | NO |
-| `precio_unitario` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `orden_compra_id`      | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `unidad_medida_id`     | bigint                      | YES         |
+| `cantidad`             | numeric                     | NO          |
+| `precio_unitario`      | numeric                     | NO          |
+| `subtotal`             | numeric                     | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2083,26 +2083,26 @@ Restricciones:
 
 Registros: 5102.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `proveedor_id` | bigint | NO |
-| `proveedor_contacto_id` | bigint | YES |
-| `solicitud_id` | bigint | YES |
-| `cotizacion_id` | bigint | YES |
-| `fecha_orden` | date | NO |
-| `fecha_entrega_estimada` | date | YES |
-| `condicion_pago_id` | bigint | YES |
-| `subtotal` | numeric | NO |
-| `impuestos` | numeric | NO |
-| `total` | numeric | NO |
-| `tasa_cambio` | numeric | NO |
-| `estado` | integer | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                  | Tipo                        | Acepta NULL |
+| ------------------------ | --------------------------- | ----------- |
+| `id`                     | bigint                      | NO          |
+| `codigo`                 | character varying           | NO          |
+| `proveedor_id`           | bigint                      | NO          |
+| `proveedor_contacto_id`  | bigint                      | YES         |
+| `solicitud_id`           | bigint                      | YES         |
+| `cotizacion_id`          | bigint                      | YES         |
+| `fecha_orden`            | date                        | NO          |
+| `fecha_entrega_estimada` | date                        | YES         |
+| `condicion_pago_id`      | bigint                      | YES         |
+| `subtotal`               | numeric                     | NO          |
+| `impuestos`              | numeric                     | NO          |
+| `total`                  | numeric                     | NO          |
+| `tasa_cambio`            | numeric                     | NO          |
+| `estado`                 | integer                     | NO          |
+| `notas`                  | text                        | YES         |
+| `created_at`             | timestamp without time zone | YES         |
+| `updated_at`             | timestamp without time zone | YES         |
+| `deleted_at`             | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2128,20 +2128,20 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `pago_transaccion_id` | bigint | NO |
-| `estado` | smallint | NO |
-| `monto_esperado` | numeric | NO |
-| `monto_recibido` | numeric | NO |
-| `diferencia` | numeric | NO |
-| `conciliada_at` | timestamp without time zone | YES |
-| `conciliada_por` | bigint | YES |
-| `observaciones` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `reembolsada_at` | timestamp without time zone | YES |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `pago_transaccion_id` | bigint                      | NO          |
+| `estado`              | smallint                    | NO          |
+| `monto_esperado`      | numeric                     | NO          |
+| `monto_recibido`      | numeric                     | NO          |
+| `diferencia`          | numeric                     | NO          |
+| `conciliada_at`       | timestamp without time zone | YES         |
+| `conciliada_por`      | bigint                      | YES         |
+| `observaciones`       | character varying           | YES         |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
+| `reembolsada_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2161,37 +2161,37 @@ Restricciones:
 
 Registros: 15.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `pasarela_pago_id` | bigint | NO |
-| `cuenta_id` | bigint | YES |
-| `venta_id` | bigint | YES |
-| `factura_id` | bigint | YES |
-| `pago_cuenta_id` | bigint | YES |
-| `referencia_interna` | character varying | NO |
-| `referencia_pasarela` | character varying | YES |
-| `idempotency_key` | character varying | NO |
-| `estado` | smallint | NO |
-| `moneda_id` | bigint | NO |
-| `moneda_base_id` | bigint | NO |
-| `monto` | numeric | NO |
-| `monto_base` | numeric | NO |
-| `tasa_cambio` | numeric | NO |
-| `solicitada_at` | timestamp without time zone | YES |
-| `autorizada_at` | timestamp without time zone | YES |
-| `capturada_at` | timestamp without time zone | YES |
-| `fallida_at` | timestamp without time zone | YES |
-| `reembolsada_at` | timestamp without time zone | YES |
-| `codigo_respuesta` | character varying | YES |
-| `mensaje_respuesta` | character varying | YES |
-| `request_payload` | jsonb | YES |
-| `response_payload` | jsonb | YES |
-| `webhook_payload` | jsonb | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `reserva_id` | bigint | YES |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `pasarela_pago_id`    | bigint                      | NO          |
+| `cuenta_id`           | bigint                      | YES         |
+| `venta_id`            | bigint                      | YES         |
+| `factura_id`          | bigint                      | YES         |
+| `pago_cuenta_id`      | bigint                      | YES         |
+| `referencia_interna`  | character varying           | NO          |
+| `referencia_pasarela` | character varying           | YES         |
+| `idempotency_key`     | character varying           | NO          |
+| `estado`              | smallint                    | NO          |
+| `moneda_id`           | bigint                      | NO          |
+| `moneda_base_id`      | bigint                      | NO          |
+| `monto`               | numeric                     | NO          |
+| `monto_base`          | numeric                     | NO          |
+| `tasa_cambio`         | numeric                     | NO          |
+| `solicitada_at`       | timestamp without time zone | YES         |
+| `autorizada_at`       | timestamp without time zone | YES         |
+| `capturada_at`        | timestamp without time zone | YES         |
+| `fallida_at`          | timestamp without time zone | YES         |
+| `reembolsada_at`      | timestamp without time zone | YES         |
+| `codigo_respuesta`    | character varying           | YES         |
+| `mensaje_respuesta`   | character varying           | YES         |
+| `request_payload`     | jsonb                       | YES         |
+| `response_payload`    | jsonb                       | YES         |
+| `webhook_payload`     | jsonb                       | YES         |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
+| `deleted_at`          | timestamp without time zone | YES         |
+| `reserva_id`          | bigint                      | YES         |
 
 Restricciones:
 
@@ -2223,22 +2223,22 @@ Restricciones:
 
 Registros: 19445.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `cuenta_id` | bigint | NO |
-| `venta_id` | bigint | YES |
-| `forma_pago` | smallint | NO |
-| `moneda_id` | bigint | YES |
-| `monto` | numeric | NO |
-| `propina` | numeric | NO |
-| `referencia_transaccion` | character varying | YES |
-| `estado` | smallint | NO |
-| `observaciones` | character varying | YES |
-| `usuario_id` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                  | Tipo                        | Acepta NULL |
+| ------------------------ | --------------------------- | ----------- |
+| `id`                     | bigint                      | NO          |
+| `cuenta_id`              | bigint                      | NO          |
+| `venta_id`               | bigint                      | YES         |
+| `forma_pago`             | smallint                    | NO          |
+| `moneda_id`              | bigint                      | YES         |
+| `monto`                  | numeric                     | NO          |
+| `propina`                | numeric                     | NO          |
+| `referencia_transaccion` | character varying           | YES         |
+| `estado`                 | smallint                    | NO          |
+| `observaciones`          | character varying           | YES         |
+| `usuario_id`             | bigint                      | YES         |
+| `created_at`             | timestamp without time zone | YES         |
+| `updated_at`             | timestamp without time zone | YES         |
+| `deleted_at`             | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2259,16 +2259,16 @@ Restricciones:
 
 Registros: 193.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo_iso2` | character varying | NO |
-| `codigo_iso3` | character varying | NO |
-| `nombre` | character varying | NO |
-| `codigo_telefono` | character varying | YES |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `codigo_iso2`     | character varying           | NO          |
+| `codigo_iso3`     | character varying           | NO          |
+| `nombre`          | character varying           | NO          |
+| `codigo_telefono` | character varying           | YES         |
+| `estado`          | integer                     | NO          |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2286,19 +2286,19 @@ Restricciones:
 
 Registros: 1.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `activa` | boolean | NO |
-| `modo_prueba` | boolean | NO |
-| `configuracion` | jsonb | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `proveedor` | character varying | YES |
-| `gestion` | character varying | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `codigo`        | character varying           | NO          |
+| `nombre`        | character varying           | NO          |
+| `activa`        | boolean                     | NO          |
+| `modo_prueba`   | boolean                     | NO          |
+| `configuracion` | jsonb                       | YES         |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
+| `deleted_at`    | timestamp without time zone | YES         |
+| `proveedor`     | character varying           | YES         |
+| `gestion`       | character varying           | YES         |
 
 Restricciones:
 
@@ -2314,11 +2314,11 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `email` | character varying | NO |
-| `token` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `email`      | character varying           | NO          |
+| `token`      | character varying           | NO          |
+| `created_at` | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2330,25 +2330,25 @@ Restricciones:
 
 Registros: 88077.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `pedido_id` | bigint | NO |
-| `plato_id` | bigint | YES |
-| `area_cocina` | character varying | NO |
-| `cantidad` | numeric | NO |
-| `precio_unitario` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `estado` | smallint | NO |
-| `notas` | text | YES |
-| `observaciones` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `bloqueo_stock_detalle` | json | YES |
-| `bloqueado_stock_en` | timestamp without time zone | YES |
-| `tipo_item` | character varying | NO |
-| `producto_id` | bigint | YES |
-| `producto_variante_id` | bigint | YES |
+| Columna                 | Tipo                        | Acepta NULL |
+| ----------------------- | --------------------------- | ----------- |
+| `id`                    | bigint                      | NO          |
+| `pedido_id`             | bigint                      | NO          |
+| `plato_id`              | bigint                      | YES         |
+| `area_cocina`           | character varying           | NO          |
+| `cantidad`              | numeric                     | NO          |
+| `precio_unitario`       | numeric                     | NO          |
+| `subtotal`              | numeric                     | NO          |
+| `estado`                | smallint                    | NO          |
+| `notas`                 | text                        | YES         |
+| `observaciones`         | text                        | YES         |
+| `created_at`            | timestamp without time zone | YES         |
+| `updated_at`            | timestamp without time zone | YES         |
+| `bloqueo_stock_detalle` | json                        | YES         |
+| `bloqueado_stock_en`    | timestamp without time zone | YES         |
+| `tipo_item`             | character varying           | NO          |
+| `producto_id`           | bigint                      | YES         |
+| `producto_variante_id`  | bigint                      | YES         |
 
 Restricciones:
 
@@ -2370,26 +2370,26 @@ Restricciones:
 
 Registros: 35292.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `mesa_id` | bigint | YES |
-| `mesero_id` | bigint | YES |
-| `cliente_id` | bigint | YES |
-| `cuenta_id` | bigint | YES |
-| `estado` | smallint | NO |
-| `subtotal` | numeric | NO |
-| `padre_pedido_id` | bigint | YES |
-| `consecutivo_comanda` | integer | NO |
-| `abierto_en` | timestamp without time zone | YES |
-| `cerrado_en` | timestamp without time zone | YES |
-| `cargado_en` | timestamp without time zone | YES |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `total` | numeric | NO |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `codigo`              | character varying           | NO          |
+| `mesa_id`             | bigint                      | YES         |
+| `mesero_id`           | bigint                      | YES         |
+| `cliente_id`          | bigint                      | YES         |
+| `cuenta_id`           | bigint                      | YES         |
+| `estado`              | smallint                    | NO          |
+| `subtotal`            | numeric                     | NO          |
+| `padre_pedido_id`     | bigint                      | YES         |
+| `consecutivo_comanda` | integer                     | NO          |
+| `abierto_en`          | timestamp without time zone | YES         |
+| `cerrado_en`          | timestamp without time zone | YES         |
+| `cargado_en`          | timestamp without time zone | YES         |
+| `notas`               | text                        | YES         |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
+| `deleted_at`          | timestamp without time zone | YES         |
+| `total`               | numeric                     | NO          |
 
 Restricciones:
 
@@ -2411,13 +2411,13 @@ Restricciones:
 
 Registros: 27.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `name` | character varying | NO |
-| `guard_name` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `id`         | bigint                      | NO          |
+| `name`       | character varying           | NO          |
+| `guard_name` | character varying           | NO          |
+| `created_at` | timestamp without time zone | YES         |
+| `updated_at` | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2431,18 +2431,18 @@ Restricciones:
 
 Registros: 175.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `primer_nombre` | character varying | NO |
-| `segundo_nombre` | character varying | YES |
-| `pais_id` | bigint | YES |
-| `tipo_persona` | character varying | NO |
-| `telefono` | character varying | YES |
-| `direccion` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `primer_nombre`  | character varying           | NO          |
+| `segundo_nombre` | character varying           | YES         |
+| `pais_id`        | bigint                      | YES         |
+| `tipo_persona`   | character varying           | NO          |
+| `telefono`       | character varying           | YES         |
+| `direccion`      | character varying           | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
+| `deleted_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2457,17 +2457,17 @@ Restricciones:
 
 Registros: 24.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `persona_id` | bigint | NO |
-| `razon_social` | character varying | NO |
-| `tipo_identificacion` | character varying | YES |
-| `numero_identificacion` | character varying | YES |
-| `fecha_constitucion` | date | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                 | Tipo                        | Acepta NULL |
+| ----------------------- | --------------------------- | ----------- |
+| `id`                    | bigint                      | NO          |
+| `persona_id`            | bigint                      | NO          |
+| `razon_social`          | character varying           | NO          |
+| `tipo_identificacion`   | character varying           | YES         |
+| `numero_identificacion` | character varying           | YES         |
+| `fecha_constitucion`    | date                        | YES         |
+| `created_at`            | timestamp without time zone | YES         |
+| `updated_at`            | timestamp without time zone | YES         |
+| `deleted_at`            | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2484,19 +2484,19 @@ Restricciones:
 
 Registros: 151.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `persona_id` | bigint | NO |
-| `primer_apellido` | character varying | NO |
-| `segundo_apellido` | character varying | YES |
-| `tipo_identificacion` | character varying | YES |
-| `numero_identificacion` | character varying | YES |
-| `sexo` | character varying | YES |
-| `fecha_nacimiento` | date | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                 | Tipo                        | Acepta NULL |
+| ----------------------- | --------------------------- | ----------- |
+| `id`                    | bigint                      | NO          |
+| `persona_id`            | bigint                      | NO          |
+| `primer_apellido`       | character varying           | NO          |
+| `segundo_apellido`      | character varying           | YES         |
+| `tipo_identificacion`   | character varying           | YES         |
+| `numero_identificacion` | character varying           | YES         |
+| `sexo`                  | character varying           | YES         |
+| `fecha_nacimiento`      | date                        | YES         |
+| `created_at`            | timestamp without time zone | YES         |
+| `updated_at`            | timestamp without time zone | YES         |
+| `deleted_at`            | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2514,22 +2514,22 @@ Restricciones:
 
 Registros: 19.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `categoria_id` | bigint | YES |
-| `producto_receta_id` | bigint | YES |
-| `descripcion` | text | YES |
-| `web` | boolean | NO |
-| `estado` | integer | NO |
-| `tiempo_preparacion` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `area_cocina` | character varying | NO |
-| `instrucciones_preparacion` | text | YES |
+| Columna                     | Tipo                        | Acepta NULL |
+| --------------------------- | --------------------------- | ----------- |
+| `id`                        | bigint                      | NO          |
+| `codigo`                    | character varying           | NO          |
+| `nombre`                    | character varying           | NO          |
+| `categoria_id`              | bigint                      | YES         |
+| `producto_receta_id`        | bigint                      | YES         |
+| `descripcion`               | text                        | YES         |
+| `web`                       | boolean                     | NO          |
+| `estado`                    | integer                     | NO          |
+| `tiempo_preparacion`        | character varying           | YES         |
+| `created_at`                | timestamp without time zone | YES         |
+| `updated_at`                | timestamp without time zone | YES         |
+| `deleted_at`                | timestamp without time zone | YES         |
+| `area_cocina`               | character varying           | NO          |
+| `instrucciones_preparacion` | text                        | YES         |
 
 Restricciones:
 
@@ -2548,18 +2548,18 @@ Restricciones:
 
 Registros: 3.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `politica_id` | bigint | NO |
-| `min_unidades` | integer | YES |
-| `max_unidades` | integer | YES |
-| `unidad` | smallint | NO |
-| `porcentaje` | numeric | NO |
-| `aplica_no_show` | boolean | NO |
-| `orden` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `politica_id`    | bigint                      | NO          |
+| `min_unidades`   | integer                     | YES         |
+| `max_unidades`   | integer                     | YES         |
+| `unidad`         | smallint                    | NO          |
+| `porcentaje`     | numeric                     | NO          |
+| `aplica_no_show` | boolean                     | NO          |
+| `orden`          | integer                     | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2576,15 +2576,15 @@ Restricciones:
 
 Registros: 1386.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `politica_id` | bigint | NO |
-| `politicaable_type` | character varying | NO |
-| `politicaable_id` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `politica_id`       | bigint                      | NO          |
+| `politicaable_type` | character varying           | NO          |
+| `politicaable_id`   | bigint                      | NO          |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
+| `deleted_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2600,16 +2600,16 @@ Restricciones:
 
 Registros: 21.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `titulo` | character varying | NO |
-| `descripcion` | text | YES |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `aplica_penalizacion` | boolean | NO |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `titulo`              | character varying           | NO          |
+| `descripcion`         | text                        | YES         |
+| `estado`              | integer                     | NO          |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
+| `deleted_at`          | timestamp without time zone | YES         |
+| `aplica_penalizacion` | boolean                     | NO          |
 
 Restricciones:
 
@@ -2624,21 +2624,21 @@ Restricciones:
 
 Registros: 717.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `priceable_type` | character varying | NO |
-| `priceable_id` | bigint | NO |
-| `moneda_id` | bigint | NO |
-| `precio` | numeric | NO |
-| `fecha_inicio` | date | NO |
-| `fecha_fin` | date | YES |
-| `estado` | integer | NO |
-| `es_oferta` | boolean | NO |
-| `tipo_precio` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `priceable_type` | character varying           | NO          |
+| `priceable_id`   | bigint                      | NO          |
+| `moneda_id`      | bigint                      | NO          |
+| `precio`         | numeric                     | NO          |
+| `fecha_inicio`   | date                        | NO          |
+| `fecha_fin`      | date                        | YES         |
+| `estado`         | integer                     | NO          |
+| `es_oferta`      | boolean                     | NO          |
+| `tipo_precio`    | character varying           | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
+| `deleted_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2658,20 +2658,20 @@ Restricciones:
 
 Registros: 11418.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `proceso_id` | bigint | NO |
-| `producto_destino_id` | bigint | NO |
-| `variante_destino_id` | bigint | YES |
-| `cantidad` | numeric | NO |
-| `peso_unitario` | numeric | YES |
-| `peso_total` | numeric | YES |
-| `costo_asignado` | numeric | NO |
-| `es_merma` | boolean | NO |
-| `ubicacion_destino_id` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `proceso_id`           | bigint                      | NO          |
+| `producto_destino_id`  | bigint                      | NO          |
+| `variante_destino_id`  | bigint                      | YES         |
+| `cantidad`             | numeric                     | NO          |
+| `peso_unitario`        | numeric                     | YES         |
+| `peso_total`           | numeric                     | YES         |
+| `costo_asignado`       | numeric                     | NO          |
+| `es_merma`             | boolean                     | NO          |
+| `ubicacion_destino_id` | bigint                      | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2691,26 +2691,26 @@ Restricciones:
 
 Registros: 2378.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `plato_id` | bigint | YES |
-| `cantidad_platos` | smallint | YES |
-| `producto_origen_id` | bigint | NO |
-| `variante_origen_id` | bigint | YES |
-| `cantidad_procesada` | numeric | NO |
-| `costo_total` | numeric | NO |
-| `realizado_por` | bigint | YES |
-| `observaciones` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `tipo_registro` | character varying | NO |
-| `confirmado_at` | timestamp without time zone | YES |
-| `lote_resultado_id` | bigint | YES |
-| `cantidad_obtenida` | numeric | YES |
-| `pedido_item_id` | bigint | YES |
+| Columna              | Tipo                        | Acepta NULL |
+| -------------------- | --------------------------- | ----------- |
+| `id`                 | bigint                      | NO          |
+| `codigo`             | character varying           | NO          |
+| `plato_id`           | bigint                      | YES         |
+| `cantidad_platos`    | smallint                    | YES         |
+| `producto_origen_id` | bigint                      | NO          |
+| `variante_origen_id` | bigint                      | YES         |
+| `cantidad_procesada` | numeric                     | NO          |
+| `costo_total`        | numeric                     | NO          |
+| `realizado_por`      | bigint                      | YES         |
+| `observaciones`      | text                        | YES         |
+| `created_at`         | timestamp without time zone | YES         |
+| `updated_at`         | timestamp without time zone | YES         |
+| `deleted_at`         | timestamp without time zone | YES         |
+| `tipo_registro`      | character varying           | NO          |
+| `confirmado_at`      | timestamp without time zone | YES         |
+| `lote_resultado_id`  | bigint                      | YES         |
+| `cantidad_obtenida`  | numeric                     | YES         |
+| `pedido_item_id`     | bigint                      | YES         |
 
 Restricciones:
 
@@ -2734,17 +2734,17 @@ Restricciones:
 
 Registros: 139.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `producto_padre_id` | bigint | NO |
-| `producto_variante_id` | bigint | NO |
-| `cantidad` | numeric | NO |
-| `lote_id` | bigint | YES |
-| `talla` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `producto_padre_id`    | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | NO          |
+| `cantidad`             | numeric                     | NO          |
+| `lote_id`              | bigint                      | YES         |
+| `talla`                | character varying           | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2761,21 +2761,21 @@ Restricciones:
 
 Registros: 733.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre_variante` | character varying | NO |
-| `atributos` | json | YES |
-| `unidad_medida_id` | bigint | YES |
-| `unidades_por_empaque` | numeric | NO |
-| `peso` | numeric | YES |
-| `volumen` | numeric | YES |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `codigo`               | character varying           | NO          |
+| `nombre_variante`      | character varying           | NO          |
+| `atributos`            | json                        | YES         |
+| `unidad_medida_id`     | bigint                      | YES         |
+| `unidades_por_empaque` | numeric                     | NO          |
+| `peso`                 | numeric                     | YES         |
+| `volumen`              | numeric                     | YES         |
+| `estado`               | integer                     | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2796,21 +2796,21 @@ Restricciones:
 
 Registros: 415.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `categoria_id` | bigint | NO |
-| `marca_id` | bigint | YES |
-| `nombre` | character varying | NO |
-| `descripcion` | text | YES |
-| `unidad_medida_id` | bigint | YES |
-| `tipo` | integer | YES |
-| `estado` | integer | NO |
-| `es_transformable` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `rendimiento_porciones` | numeric | NO |
+| Columna                 | Tipo                        | Acepta NULL |
+| ----------------------- | --------------------------- | ----------- |
+| `id`                    | bigint                      | NO          |
+| `categoria_id`          | bigint                      | NO          |
+| `marca_id`              | bigint                      | YES         |
+| `nombre`                | character varying           | NO          |
+| `descripcion`           | text                        | YES         |
+| `unidad_medida_id`      | bigint                      | YES         |
+| `tipo`                  | integer                     | YES         |
+| `estado`                | integer                     | NO          |
+| `es_transformable`      | boolean                     | NO          |
+| `created_at`            | timestamp without time zone | YES         |
+| `updated_at`            | timestamp without time zone | YES         |
+| `deleted_at`            | timestamp without time zone | YES         |
+| `rendimiento_porciones` | numeric                     | NO          |
 
 Restricciones:
 
@@ -2832,17 +2832,17 @@ Restricciones:
 
 Registros: 7.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `beneficio_id` | bigint | NO |
-| `tipo_regla` | character varying | NO |
-| `operador` | character varying | NO |
-| `valor_numerico` | numeric | YES |
-| `valor_texto` | character varying | YES |
-| `obligatoria` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `beneficio_id`   | bigint                      | NO          |
+| `tipo_regla`     | character varying           | NO          |
+| `operador`       | character varying           | NO          |
+| `valor_numerico` | numeric                     | YES         |
+| `valor_texto`    | character varying           | YES         |
+| `obligatoria`    | boolean                     | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2858,20 +2858,20 @@ Restricciones:
 
 Registros: 5.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `beneficio_id` | bigint | NO |
-| `cliente_id` | bigint | YES |
-| `reserva_id` | bigint | YES |
-| `cuenta_id` | bigint | YES |
-| `venta_id` | bigint | YES |
-| `monto_descuento` | numeric | NO |
-| `estado` | character varying | NO |
-| `usado_en` | timestamp without time zone | YES |
-| `metadata` | json | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `beneficio_id`    | bigint                      | NO          |
+| `cliente_id`      | bigint                      | YES         |
+| `reserva_id`      | bigint                      | YES         |
+| `cuenta_id`       | bigint                      | YES         |
+| `venta_id`        | bigint                      | YES         |
+| `monto_descuento` | numeric                     | NO          |
+| `estado`          | character varying           | NO          |
+| `usado_en`        | timestamp without time zone | YES         |
+| `metadata`        | json                        | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2890,26 +2890,26 @@ Restricciones:
 
 Registros: 11.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `promocion_id` | bigint | YES |
-| `segmento_cliente_id` | bigint | YES |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `tipo` | character varying | NO |
-| `valor` | numeric | YES |
-| `es_porcentaje` | boolean | NO |
-| `combinable` | boolean | NO |
-| `limite_usos_por_cliente` | smallint | YES |
-| `fecha_inicio` | date | YES |
-| `fecha_fin` | date | YES |
-| `activo` | boolean | NO |
-| `descripcion` | text | YES |
-| `metadata` | json | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                   | Tipo                        | Acepta NULL |
+| ------------------------- | --------------------------- | ----------- |
+| `id`                      | bigint                      | NO          |
+| `promocion_id`            | bigint                      | YES         |
+| `segmento_cliente_id`     | bigint                      | YES         |
+| `codigo`                  | character varying           | NO          |
+| `nombre`                  | character varying           | NO          |
+| `tipo`                    | character varying           | NO          |
+| `valor`                   | numeric                     | YES         |
+| `es_porcentaje`           | boolean                     | NO          |
+| `combinable`              | boolean                     | NO          |
+| `limite_usos_por_cliente` | smallint                    | YES         |
+| `fecha_inicio`            | date                        | YES         |
+| `fecha_fin`               | date                        | YES         |
+| `activo`                  | boolean                     | NO          |
+| `descripcion`             | text                        | YES         |
+| `metadata`                | json                        | YES         |
+| `created_at`              | timestamp without time zone | YES         |
+| `updated_at`              | timestamp without time zone | YES         |
+| `deleted_at`              | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2929,15 +2929,15 @@ Restricciones:
 
 Registros: 14.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `promocion_id` | bigint | NO |
-| `item_type` | character varying | NO |
-| `item_id` | bigint | NO |
-| `precio_especial` | numeric | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `promocion_id`    | bigint                      | NO          |
+| `item_type`       | character varying           | NO          |
+| `item_id`         | bigint                      | NO          |
+| `precio_especial` | numeric                     | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2952,25 +2952,25 @@ Restricciones:
 
 Registros: 6.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `descripcion` | text | YES |
-| `tipo_promocion_id` | bigint | YES |
-| `fecha_inicio` | date | NO |
-| `fecha_fin` | date | NO |
-| `descuento_porcentaje` | numeric | YES |
-| `descuento_monto` | numeric | YES |
-| `precio_paquete` | numeric | YES |
-| `estado` | integer | NO |
-| `web` | boolean | NO |
-| `condiciones` | text | YES |
-| `orden` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `codigo`               | character varying           | NO          |
+| `nombre`               | character varying           | NO          |
+| `descripcion`          | text                        | YES         |
+| `tipo_promocion_id`    | bigint                      | YES         |
+| `fecha_inicio`         | date                        | NO          |
+| `fecha_fin`            | date                        | NO          |
+| `descuento_porcentaje` | numeric                     | YES         |
+| `descuento_monto`      | numeric                     | YES         |
+| `precio_paquete`       | numeric                     | YES         |
+| `estado`               | integer                     | NO          |
+| `web`                  | boolean                     | NO          |
+| `condiciones`          | text                        | YES         |
+| `orden`                | integer                     | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -2990,18 +2990,18 @@ Restricciones:
 
 Registros: 12.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `proveedor_id` | bigint | NO |
-| `nombre` | character varying | NO |
-| `cargo` | character varying | YES |
-| `telefono` | character varying | YES |
-| `email` | character varying | YES |
-| `principal` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna        | Tipo                        | Acepta NULL |
+| -------------- | --------------------------- | ----------- |
+| `id`           | bigint                      | NO          |
+| `proveedor_id` | bigint                      | NO          |
+| `nombre`       | character varying           | NO          |
+| `cargo`        | character varying           | YES         |
+| `telefono`     | character varying           | YES         |
+| `email`        | character varying           | YES         |
+| `principal`    | boolean                     | NO          |
+| `created_at`   | timestamp without time zone | YES         |
+| `updated_at`   | timestamp without time zone | YES         |
+| `deleted_at`   | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3016,18 +3016,18 @@ Restricciones:
 
 Registros: 6.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `persona_id` | bigint | NO |
-| `tipo_proveedor_id` | bigint | YES |
-| `direccion_fiscal` | character varying | YES |
-| `notas` | text | YES |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `codigo`            | character varying           | NO          |
+| `persona_id`        | bigint                      | NO          |
+| `tipo_proveedor_id` | bigint                      | YES         |
+| `direccion_fiscal`  | character varying           | YES         |
+| `notas`             | text                        | YES         |
+| `estado`            | integer                     | NO          |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
+| `deleted_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3045,24 +3045,24 @@ Restricciones:
 
 Registros: 22891.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `recepcion_id` | bigint | NO |
-| `orden_item_id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `unidad_medida_id` | bigint | YES |
-| `cantidad_recibida` | numeric | NO |
-| `cantidad_rechazada` | numeric | NO |
-| `motivo_rechazo` | character varying | YES |
-| `nota` | text | YES |
-| `lote_proveedor` | character varying | YES |
-| `fecha_vencimiento` | date | YES |
-| `ubicacion_id` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `recepcion_id`         | bigint                      | NO          |
+| `orden_item_id`        | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `unidad_medida_id`     | bigint                      | YES         |
+| `cantidad_recibida`    | numeric                     | NO          |
+| `cantidad_rechazada`   | numeric                     | NO          |
+| `motivo_rechazo`       | character varying           | YES         |
+| `nota`                 | text                        | YES         |
+| `lote_proveedor`       | character varying           | YES         |
+| `fecha_vencimiento`    | date                        | YES         |
+| `ubicacion_id`         | bigint                      | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3084,20 +3084,20 @@ Restricciones:
 
 Registros: 4570.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `orden_compra_id` | bigint | NO |
-| `fecha_recepcion` | date | NO |
-| `guia_remision` | character varying | YES |
-| `recibido_por_id` | bigint | NO |
-| `ubicacion_id` | bigint | YES |
-| `estado` | integer | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `codigo`          | character varying           | NO          |
+| `orden_compra_id` | bigint                      | NO          |
+| `fecha_recepcion` | date                        | NO          |
+| `guia_remision`   | character varying           | YES         |
+| `recibido_por_id` | bigint                      | NO          |
+| `ubicacion_id`    | bigint                      | YES         |
+| `estado`          | integer                     | NO          |
+| `notas`           | text                        | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `deleted_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3118,18 +3118,18 @@ Restricciones:
 
 Registros: 160.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `tipo` | smallint | NO |
-| `nombre` | character varying | NO |
-| `capacidad` | smallint | YES |
-| `control_disponibilidad` | smallint | NO |
-| `duracion_minutos` | integer | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                  | Tipo                        | Acepta NULL |
+| ------------------------ | --------------------------- | ----------- |
+| `id`                     | bigint                      | NO          |
+| `tipo`                   | smallint                    | NO          |
+| `nombre`                 | character varying           | NO          |
+| `capacidad`              | smallint                    | YES         |
+| `control_disponibilidad` | smallint                    | NO          |
+| `duracion_minutos`       | integer                     | YES         |
+| `estado`                 | smallint                    | NO          |
+| `created_at`             | timestamp without time zone | YES         |
+| `updated_at`             | timestamp without time zone | YES         |
+| `deleted_at`             | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3144,31 +3144,31 @@ Restricciones:
 
 Registros: 10106.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `reserva_id` | bigint | NO |
-| `reservable_id` | bigint | NO |
-| `parent_id` | bigint | YES |
-| `estado` | smallint | NO |
-| `fecha_inicio` | timestamp without time zone | NO |
-| `fecha_fin` | timestamp without time zone | YES |
-| `cantidad` | integer | NO |
-| `adultos` | smallint | NO |
-| `ninos` | smallint | NO |
-| `precio_unitario` | numeric | NO |
-| `descuento` | numeric | NO |
-| `impuestos` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `hold_expires_at` | timestamp without time zone | YES |
-| `confirmado_at` | timestamp without time zone | YES |
-| `cancelado_at` | timestamp without time zone | YES |
-| `estancia_id` | bigint | YES |
-| `origen` | smallint | NO |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `reserva_id`      | bigint                      | NO          |
+| `reservable_id`   | bigint                      | NO          |
+| `parent_id`       | bigint                      | YES         |
+| `estado`          | smallint                    | NO          |
+| `fecha_inicio`    | timestamp without time zone | NO          |
+| `fecha_fin`       | timestamp without time zone | YES         |
+| `cantidad`        | integer                     | NO          |
+| `adultos`         | smallint                    | NO          |
+| `ninos`           | smallint                    | NO          |
+| `precio_unitario` | numeric                     | NO          |
+| `descuento`       | numeric                     | NO          |
+| `impuestos`       | numeric                     | NO          |
+| `subtotal`        | numeric                     | NO          |
+| `notas`           | text                        | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `deleted_at`      | timestamp without time zone | YES         |
+| `hold_expires_at` | timestamp without time zone | YES         |
+| `confirmado_at`   | timestamp without time zone | YES         |
+| `cancelado_at`    | timestamp without time zone | YES         |
+| `estancia_id`     | bigint                      | YES         |
+| `origen`          | smallint                    | NO          |
 
 Restricciones:
 
@@ -3196,15 +3196,15 @@ Restricciones:
 
 Registros: 10108.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `reserva_id` | bigint | NO |
-| `estado_anterior` | smallint | YES |
-| `estado_nuevo` | smallint | NO |
-| `motivo` | text | YES |
-| `usuario_id` | bigint | YES |
-| `created_at` | timestamp without time zone | NO |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `reserva_id`      | bigint                      | NO          |
+| `estado_anterior` | smallint                    | YES         |
+| `estado_nuevo`    | smallint                    | NO          |
+| `motivo`          | text                        | YES         |
+| `usuario_id`      | bigint                      | YES         |
+| `created_at`      | timestamp without time zone | NO          |
 
 Restricciones:
 
@@ -3220,20 +3220,20 @@ Restricciones:
 
 Registros: 10105.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `reserva_detalle_id` | bigint | NO |
-| `nombre` | character varying | NO |
-| `tipo_identificacion` | smallint | YES |
-| `identificacion` | character varying | YES |
-| `tipo_huesped` | smallint | NO |
-| `es_titular` | boolean | NO |
-| `fecha_nacimiento` | date | YES |
-| `telefono` | character varying | YES |
-| `email` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `reserva_detalle_id`  | bigint                      | NO          |
+| `nombre`              | character varying           | NO          |
+| `tipo_identificacion` | smallint                    | YES         |
+| `identificacion`      | character varying           | YES         |
+| `tipo_huesped`        | smallint                    | NO          |
+| `es_titular`          | boolean                     | NO          |
+| `fecha_nacimiento`    | date                        | YES         |
+| `telefono`            | character varying           | YES         |
+| `email`               | character varying           | YES         |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3249,15 +3249,15 @@ Restricciones:
 
 Registros: 3224.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `reserva_id` | bigint | NO |
-| `servicio_id` | bigint | NO |
-| `cantidad` | integer | NO |
-| `precio` | numeric | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna       | Tipo                        | Acepta NULL |
+| ------------- | --------------------------- | ----------- |
+| `id`          | bigint                      | NO          |
+| `reserva_id`  | bigint                      | NO          |
+| `servicio_id` | bigint                      | NO          |
+| `cantidad`    | integer                     | NO          |
+| `precio`      | numeric                     | NO          |
+| `created_at`  | timestamp without time zone | YES         |
+| `updated_at`  | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3274,39 +3274,39 @@ Restricciones:
 
 Registros: 10106.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo_reserva` | character varying | NO |
-| `cliente_id` | bigint | YES |
-| `nombre_cliente` | character varying | NO |
-| `telefono_cliente` | character varying | YES |
-| `email_cliente` | character varying | YES |
-| `tipo_reserva` | character varying | NO |
-| `habitacion_id` | bigint | YES |
-| `espacio_id` | bigint | YES |
-| `servicio_id` | bigint | YES |
-| `promocion_id` | bigint | YES |
-| `fecha_check_in` | date | NO |
-| `fecha_check_out` | date | YES |
-| `hora_reserva` | character varying | YES |
-| `adultos` | integer | NO |
-| `ninos` | integer | NO |
-| `acompanantes_legacy` | json | YES |
-| `estado` | smallint | NO |
-| `subtotal` | numeric | YES |
-| `descuento` | numeric | NO |
-| `total` | numeric | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `moneda_id` | bigint | YES |
-| `tipo_pago` | character varying | NO |
-| `total_pagado` | numeric | NO |
-| `saldo` | numeric | NO |
-| `solicita_cuenta` | boolean | NO |
-| `limite_cuenta_solicitado` | numeric | YES |
+| Columna                    | Tipo                        | Acepta NULL |
+| -------------------------- | --------------------------- | ----------- |
+| `id`                       | bigint                      | NO          |
+| `codigo_reserva`           | character varying           | NO          |
+| `cliente_id`               | bigint                      | YES         |
+| `nombre_cliente`           | character varying           | NO          |
+| `telefono_cliente`         | character varying           | YES         |
+| `email_cliente`            | character varying           | YES         |
+| `tipo_reserva`             | character varying           | NO          |
+| `habitacion_id`            | bigint                      | YES         |
+| `espacio_id`               | bigint                      | YES         |
+| `servicio_id`              | bigint                      | YES         |
+| `promocion_id`             | bigint                      | YES         |
+| `fecha_check_in`           | date                        | NO          |
+| `fecha_check_out`          | date                        | YES         |
+| `hora_reserva`             | character varying           | YES         |
+| `adultos`                  | integer                     | NO          |
+| `ninos`                    | integer                     | NO          |
+| `acompanantes_legacy`      | json                        | YES         |
+| `estado`                   | smallint                    | NO          |
+| `subtotal`                 | numeric                     | YES         |
+| `descuento`                | numeric                     | NO          |
+| `total`                    | numeric                     | NO          |
+| `notas`                    | text                        | YES         |
+| `created_at`               | timestamp without time zone | YES         |
+| `updated_at`               | timestamp without time zone | YES         |
+| `deleted_at`               | timestamp without time zone | YES         |
+| `moneda_id`                | bigint                      | YES         |
+| `tipo_pago`                | character varying           | NO          |
+| `total_pagado`             | numeric                     | NO          |
+| `saldo`                    | numeric                     | NO          |
+| `solicita_cuenta`          | boolean                     | NO          |
+| `limite_cuenta_solicitado` | numeric                     | YES         |
 
 Restricciones:
 
@@ -3337,14 +3337,14 @@ Restricciones:
 
 Registros: 324.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `reserva_id` | bigint | NO |
-| `tipo` | character varying | NO |
-| `datos` | jsonb | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `id`         | bigint                      | NO          |
+| `reserva_id` | bigint                      | NO          |
+| `tipo`       | character varying           | NO          |
+| `datos`      | jsonb                       | YES         |
+| `created_at` | timestamp without time zone | YES         |
+| `updated_at` | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3358,17 +3358,17 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `buffet_id` | bigint | NO |
-| `stock_id` | bigint | NO |
-| `cantidad_servida` | numeric | NO |
-| `sobrante` | numeric | NO |
-| `merma` | numeric | NO |
-| `costo_consumido` | numeric | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `buffet_id`        | bigint                      | NO          |
+| `stock_id`         | bigint                      | NO          |
+| `cantidad_servida` | numeric                     | NO          |
+| `sobrante`         | numeric                     | NO          |
+| `merma`            | numeric                     | NO          |
+| `costo_consumido`  | numeric                     | NO          |
+| `created_at`       | timestamp without time zone | YES         |
+| `updated_at`       | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3388,15 +3388,15 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `buffet_id` | bigint | NO |
-| `plato_id` | bigint | NO |
-| `producto_variante_id` | bigint | NO |
-| `porciones_previstas` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `buffet_id`            | bigint                      | NO          |
+| `plato_id`             | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | NO          |
+| `porciones_previstas`  | integer                     | NO          |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3416,28 +3416,28 @@ Restricciones:
 
 Registros: 1.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `nombre` | character varying | NO |
-| `fecha_servicio` | date | NO |
-| `reserva_id` | bigint | YES |
-| `moneda_id` | bigint | NO |
-| `modalidad` | character varying | NO |
-| `precio_persona` | numeric | NO |
-| `precio_paquete` | numeric | NO |
-| `comensales_previstos` | integer | NO |
-| `comensales_reales` | integer | NO |
-| `estado` | character varying | NO |
-| `cerrado_at` | timestamp without time zone | YES |
-| `cuenta_id` | bigint | YES |
-| `cargado_at` | timestamp without time zone | YES |
-| `personas_cobradas` | integer | NO |
-| `paquetes_cobrados` | integer | NO |
-| `creado_por` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `tipo_servicio` | character varying | NO |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `nombre`               | character varying           | NO          |
+| `fecha_servicio`       | date                        | NO          |
+| `reserva_id`           | bigint                      | YES         |
+| `moneda_id`            | bigint                      | NO          |
+| `modalidad`            | character varying           | NO          |
+| `precio_persona`       | numeric                     | NO          |
+| `precio_paquete`       | numeric                     | NO          |
+| `comensales_previstos` | integer                     | NO          |
+| `comensales_reales`    | integer                     | NO          |
+| `estado`               | character varying           | NO          |
+| `cerrado_at`           | timestamp without time zone | YES         |
+| `cuenta_id`            | bigint                      | YES         |
+| `cargado_at`           | timestamp without time zone | YES         |
+| `personas_cobradas`    | integer                     | NO          |
+| `paquetes_cobrados`    | integer                     | NO          |
+| `creado_por`           | bigint                      | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `tipo_servicio`        | character varying           | NO          |
 
 Restricciones:
 
@@ -3464,22 +3464,22 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `producto_materia_prima_id` | bigint | NO |
-| `variante_materia_prima_id` | bigint | NO |
-| `producto_bruto_id` | bigint | NO |
-| `variante_bruta_id` | bigint | NO |
-| `cantidad_bruta` | numeric | NO |
-| `cantidad_resultado` | numeric | NO |
-| `merma_estimada` | numeric | NO |
-| `unidad_medida_id` | bigint | YES |
-| `estado` | boolean | NO |
-| `observaciones` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                     | Tipo                        | Acepta NULL |
+| --------------------------- | --------------------------- | ----------- |
+| `id`                        | bigint                      | NO          |
+| `producto_materia_prima_id` | bigint                      | NO          |
+| `variante_materia_prima_id` | bigint                      | NO          |
+| `producto_bruto_id`         | bigint                      | NO          |
+| `variante_bruta_id`         | bigint                      | NO          |
+| `cantidad_bruta`            | numeric                     | NO          |
+| `cantidad_resultado`        | numeric                     | NO          |
+| `merma_estimada`            | numeric                     | NO          |
+| `unidad_medida_id`          | bigint                      | YES         |
+| `estado`                    | boolean                     | NO          |
+| `observaciones`             | text                        | YES         |
+| `created_at`                | timestamp without time zone | YES         |
+| `updated_at`                | timestamp without time zone | YES         |
+| `deleted_at`                | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3504,23 +3504,23 @@ Restricciones:
 
 Registros: 1.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `pedido_item_id` | bigint | NO |
-| `plato_id` | bigint | YES |
-| `producto_original_id` | bigint | YES |
-| `variante_original_id` | bigint | NO |
-| `producto_sustituto_id` | bigint | YES |
-| `variante_sustituta_id` | bigint | NO |
-| `cantidad_requerida` | numeric | NO |
-| `cantidad_usada` | numeric | NO |
-| `motivo` | character varying | YES |
-| `autorizado_por` | bigint | YES |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                 | Tipo                        | Acepta NULL |
+| ----------------------- | --------------------------- | ----------- |
+| `id`                    | bigint                      | NO          |
+| `pedido_item_id`        | bigint                      | NO          |
+| `plato_id`              | bigint                      | YES         |
+| `producto_original_id`  | bigint                      | YES         |
+| `variante_original_id`  | bigint                      | NO          |
+| `producto_sustituto_id` | bigint                      | YES         |
+| `variante_sustituta_id` | bigint                      | NO          |
+| `cantidad_requerida`    | numeric                     | NO          |
+| `cantidad_usada`        | numeric                     | NO          |
+| `motivo`                | character varying           | YES         |
+| `autorizado_por`        | bigint                      | YES         |
+| `estado`                | smallint                    | NO          |
+| `created_at`            | timestamp without time zone | YES         |
+| `updated_at`            | timestamp without time zone | YES         |
+| `deleted_at`            | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3544,19 +3544,19 @@ Restricciones:
 
 Registros: 17650.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `transformacion_id` | bigint | NO |
-| `producto_destino_id` | bigint | NO |
-| `variante_destino_id` | bigint | YES |
-| `ubicacion_destino_id` | bigint | YES |
-| `cantidad` | numeric | NO |
-| `costo_asignado` | numeric | NO |
-| `es_merma` | boolean | NO |
-| `observaciones` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `transformacion_id`    | bigint                      | NO          |
+| `producto_destino_id`  | bigint                      | NO          |
+| `variante_destino_id`  | bigint                      | YES         |
+| `ubicacion_destino_id` | bigint                      | YES         |
+| `cantidad`             | numeric                     | NO          |
+| `costo_asignado`       | numeric                     | NO          |
+| `es_merma`             | boolean                     | NO          |
+| `observaciones`        | text                        | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3576,20 +3576,20 @@ Restricciones:
 
 Registros: 3208.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `producto_origen_id` | bigint | NO |
-| `variante_origen_id` | bigint | NO |
-| `ubicacion_origen_id` | bigint | NO |
-| `cantidad_procesada` | numeric | NO |
-| `costo_total` | numeric | NO |
-| `realizado_por` | bigint | YES |
-| `observaciones` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `codigo`              | character varying           | NO          |
+| `producto_origen_id`  | bigint                      | NO          |
+| `variante_origen_id`  | bigint                      | NO          |
+| `ubicacion_origen_id` | bigint                      | NO          |
+| `cantidad_procesada`  | numeric                     | NO          |
+| `costo_total`         | numeric                     | NO          |
+| `realizado_por`       | bigint                      | YES         |
+| `observaciones`       | text                        | YES         |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
+| `deleted_at`          | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3611,17 +3611,17 @@ Restricciones:
 
 Registros: 17.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `costo_envio` | numeric | NO |
-| `activo` | boolean | NO |
-| `municipios` | json | NO |
-| `orden` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna       | Tipo                        | Acepta NULL |
+| ------------- | --------------------------- | ----------- |
+| `id`          | bigint                      | NO          |
+| `codigo`      | character varying           | NO          |
+| `nombre`      | character varying           | NO          |
+| `costo_envio` | numeric                     | NO          |
+| `activo`      | boolean                     | NO          |
+| `municipios`  | json                        | NO          |
+| `orden`       | integer                     | NO          |
+| `created_at`  | timestamp without time zone | YES         |
+| `updated_at`  | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3639,10 +3639,10 @@ Restricciones:
 
 Registros: 216.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `permission_id` | bigint | NO |
-| `role_id` | bigint | NO |
+| Columna         | Tipo   | Acepta NULL |
+| --------------- | ------ | ----------- |
+| `permission_id` | bigint | NO          |
+| `role_id`       | bigint | NO          |
 
 Restricciones:
 
@@ -3656,13 +3656,13 @@ Restricciones:
 
 Registros: 29.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `name` | character varying | NO |
-| `guard_name` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `id`         | bigint                      | NO          |
+| `name`       | character varying           | NO          |
+| `guard_name` | character varying           | NO          |
+| `created_at` | timestamp without time zone | YES         |
+| `updated_at` | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3676,16 +3676,16 @@ Restricciones:
 
 Registros: 1.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `clave` | character varying | YES |
-| `tipo` | character varying | YES |
-| `anio` | integer | YES |
-| `ultimo_valor` | bigint | NO |
-| `ultimo_numero` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `clave`         | character varying           | YES         |
+| `tipo`          | character varying           | YES         |
+| `anio`          | integer                     | YES         |
+| `ultimo_valor`  | bigint                      | NO          |
+| `ultimo_numero` | bigint                      | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3698,17 +3698,17 @@ Restricciones:
 
 Registros: 498.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `serviceable_type` | character varying | NO |
-| `serviceable_id` | bigint | NO |
-| `servicio_id` | bigint | NO |
-| `incluido` | boolean | NO |
-| `estado` | smallint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna            | Tipo                        | Acepta NULL |
+| ------------------ | --------------------------- | ----------- |
+| `id`               | bigint                      | NO          |
+| `serviceable_type` | character varying           | NO          |
+| `serviceable_id`   | bigint                      | NO          |
+| `servicio_id`      | bigint                      | NO          |
+| `incluido`         | boolean                     | NO          |
+| `estado`           | smallint                    | NO          |
+| `created_at`       | timestamp without time zone | YES         |
+| `updated_at`       | timestamp without time zone | YES         |
+| `deleted_at`       | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3725,20 +3725,20 @@ Restricciones:
 
 Registros: 25.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `categoria_id` | bigint | YES |
-| `descripcion` | text | YES |
-| `icono` | character varying | YES |
-| `estado` | integer | NO |
-| `web` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `reservable_id` | bigint | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `codigo`        | character varying           | NO          |
+| `nombre`        | character varying           | NO          |
+| `categoria_id`  | bigint                      | YES         |
+| `descripcion`   | text                        | YES         |
+| `icono`         | character varying           | YES         |
+| `estado`        | integer                     | NO          |
+| `web`           | boolean                     | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
+| `deleted_at`    | timestamp without time zone | YES         |
+| `reservable_id` | bigint                      | YES         |
 
 Restricciones:
 
@@ -3758,19 +3758,19 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `servicio_id` | bigint | NO |
-| `moneda_id` | bigint | NO |
-| `precio` | numeric | NO |
-| `fecha_inicio` | date | NO |
-| `fecha_fin` | date | YES |
-| `estado` | integer | NO |
-| `es_oferta` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna        | Tipo                        | Acepta NULL |
+| -------------- | --------------------------- | ----------- |
+| `id`           | bigint                      | NO          |
+| `servicio_id`  | bigint                      | NO          |
+| `moneda_id`    | bigint                      | NO          |
+| `precio`       | numeric                     | NO          |
+| `fecha_inicio` | date                        | NO          |
+| `fecha_fin`    | date                        | YES         |
+| `estado`       | integer                     | NO          |
+| `es_oferta`    | boolean                     | NO          |
+| `created_at`   | timestamp without time zone | YES         |
+| `updated_at`   | timestamp without time zone | YES         |
+| `deleted_at`   | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3793,14 +3793,14 @@ Restricciones:
 
 Registros: 1.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | character varying | NO |
-| `user_id` | bigint | YES |
-| `ip_address` | character varying | YES |
-| `user_agent` | text | YES |
-| `payload` | text | NO |
-| `last_activity` | integer | NO |
+| Columna         | Tipo              | Acepta NULL |
+| --------------- | ----------------- | ----------- |
+| `id`            | character varying | NO          |
+| `user_id`       | bigint            | YES         |
+| `ip_address`    | character varying | YES         |
+| `user_agent`    | text              | YES         |
+| `payload`       | text              | NO          |
+| `last_activity` | integer           | NO          |
 
 Restricciones:
 
@@ -3813,18 +3813,18 @@ Restricciones:
 
 Registros: 2.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `user_id` | bigint | NO |
-| `provider` | character varying | NO |
-| `provider_id` | character varying | NO |
-| `provider_email` | character varying | YES |
-| `avatar` | character varying | YES |
-| `provider_data` | json | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `user_id`        | bigint                      | NO          |
+| `provider`       | character varying           | NO          |
+| `provider_id`    | character varying           | NO          |
+| `provider_email` | character varying           | YES         |
+| `avatar`         | character varying           | YES         |
+| `provider_data`  | json                        | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
+| `deleted_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3840,19 +3840,19 @@ Restricciones:
 
 Registros: 30170.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `solicitud_id` | bigint | NO |
-| `producto_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `unidad_medida_id` | bigint | YES |
-| `cantidad_solicitada` | numeric | NO |
-| `cantidad_aprobada` | numeric | NO |
-| `observaciones` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `solicitud_id`         | bigint                      | NO          |
+| `producto_id`          | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `unidad_medida_id`     | bigint                      | YES         |
+| `cantidad_solicitada`  | numeric                     | NO          |
+| `cantidad_aprobada`    | numeric                     | NO          |
+| `observaciones`        | text                        | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3871,19 +3871,19 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `limpiable_type` | character varying | NO |
-| `limpiable_id` | bigint | NO |
-| `personal_id` | bigint | YES |
-| `creador_id` | bigint | YES |
-| `prioridad` | character varying | NO |
-| `estado` | integer | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `limpiable_type` | character varying           | NO          |
+| `limpiable_id`   | bigint                      | NO          |
+| `personal_id`    | bigint                      | YES         |
+| `creador_id`     | bigint                      | YES         |
+| `prioridad`      | character varying           | NO          |
+| `estado`         | integer                     | NO          |
+| `notas`          | text                        | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
+| `deleted_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3900,20 +3900,20 @@ Restricciones:
 
 Registros: 6185.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `colaborador_id` | bigint | NO |
-| `departamento_solicitante_id` | bigint | YES |
-| `fecha_solicitud` | date | NO |
-| `fecha_necesita` | date | YES |
-| `motivo` | text | YES |
-| `estado` | integer | NO |
-| `notas` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                       | Tipo                        | Acepta NULL |
+| ----------------------------- | --------------------------- | ----------- |
+| `id`                          | bigint                      | NO          |
+| `codigo`                      | character varying           | NO          |
+| `colaborador_id`              | bigint                      | NO          |
+| `departamento_solicitante_id` | bigint                      | YES         |
+| `fecha_solicitud`             | date                        | NO          |
+| `fecha_necesita`              | date                        | YES         |
+| `motivo`                      | text                        | YES         |
+| `estado`                      | integer                     | NO          |
+| `notas`                       | text                        | YES         |
+| `created_at`                  | timestamp without time zone | YES         |
+| `updated_at`                  | timestamp without time zone | YES         |
+| `deleted_at`                  | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3932,21 +3932,21 @@ Restricciones:
 
 Registros: 2004.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `stockable_type` | character varying | NO |
-| `stockable_id` | bigint | NO |
-| `producto_variante_id` | bigint | YES |
-| `lote_id` | bigint | YES |
-| `cantidad_ideal` | numeric | NO |
-| `cantidad_actual` | numeric | NO |
-| `estado` | character varying | YES |
-| `ultima_verificacion` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
-| `producto_id` | bigint | YES |
+| Columna                | Tipo                        | Acepta NULL |
+| ---------------------- | --------------------------- | ----------- |
+| `id`                   | bigint                      | NO          |
+| `stockable_type`       | character varying           | NO          |
+| `stockable_id`         | bigint                      | NO          |
+| `producto_variante_id` | bigint                      | YES         |
+| `lote_id`              | bigint                      | YES         |
+| `cantidad_ideal`       | numeric                     | NO          |
+| `cantidad_actual`      | numeric                     | NO          |
+| `estado`               | character varying           | YES         |
+| `ultima_verificacion`  | timestamp without time zone | YES         |
+| `created_at`           | timestamp without time zone | YES         |
+| `updated_at`           | timestamp without time zone | YES         |
+| `deleted_at`           | timestamp without time zone | YES         |
+| `producto_id`          | bigint                      | YES         |
 
 Restricciones:
 
@@ -3964,20 +3964,20 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `cliente_id` | bigint | NO |
-| `stripe_payment_method_id` | character varying | NO |
-| `stripe_customer_id` | character varying | NO |
-| `ultimo_digitos` | character varying | NO |
-| `marca` | character varying | NO |
-| `exp_month` | smallint | NO |
-| `exp_year` | smallint | NO |
-| `es_predeterminada` | boolean | NO |
-| `eliminado_at` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna                    | Tipo                        | Acepta NULL |
+| -------------------------- | --------------------------- | ----------- |
+| `id`                       | bigint                      | NO          |
+| `cliente_id`               | bigint                      | NO          |
+| `stripe_payment_method_id` | character varying           | NO          |
+| `stripe_customer_id`       | character varying           | NO          |
+| `ultimo_digitos`           | character varying           | NO          |
+| `marca`                    | character varying           | NO          |
+| `exp_month`                | smallint                    | NO          |
+| `exp_year`                 | smallint                    | NO          |
+| `es_predeterminada`        | boolean                     | NO          |
+| `eliminado_at`             | timestamp without time zone | YES         |
+| `created_at`               | timestamp without time zone | YES         |
+| `updated_at`               | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -3998,17 +3998,17 @@ Restricciones:
 
 Registros: 1.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `fecha` | date | NO |
-| `moneda_origen_id` | bigint | NO |
-| `moneda_destino_id` | bigint | NO |
-| `tasa` | numeric | NO |
-| `es_fija` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `fecha`             | date                        | NO          |
+| `moneda_origen_id`  | bigint                      | NO          |
+| `moneda_destino_id` | bigint                      | NO          |
+| `tasa`              | numeric                     | NO          |
+| `es_fija`           | boolean                     | NO          |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
+| `deleted_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4027,19 +4027,19 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `sesion_id` | bigint | NO |
-| `fondo_id` | bigint | NO |
-| `solicitante_id` | bigint | NO |
-| `aprobado_por` | bigint | YES |
-| `importe` | numeric | NO |
-| `referencia` | character varying | NO |
-| `estado` | character varying | NO |
-| `decision` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `sesion_id`      | bigint                      | NO          |
+| `fondo_id`       | bigint                      | NO          |
+| `solicitante_id` | bigint                      | NO          |
+| `aprobado_por`   | bigint                      | YES         |
+| `importe`        | numeric                     | NO          |
+| `referencia`     | character varying           | NO          |
+| `estado`         | character varying           | NO          |
+| `decision`       | text                        | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4060,11 +4060,11 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `caja_id` | bigint | NO |
-| `moneda_id` | bigint | NO |
+| Columna     | Tipo   | Acepta NULL |
+| ----------- | ------ | ----------- |
+| `id`        | bigint | NO          |
+| `caja_id`   | bigint | NO          |
+| `moneda_id` | bigint | NO          |
 
 Restricciones:
 
@@ -4080,16 +4080,16 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `ubicacion` | character varying | NO |
-| `activa` | boolean | NO |
-| `creada_por` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `id`         | bigint                      | NO          |
+| `codigo`     | character varying           | NO          |
+| `nombre`     | character varying           | NO          |
+| `ubicacion`  | character varying           | NO          |
+| `activa`     | boolean                     | NO          |
+| `creada_por` | bigint                      | NO          |
+| `created_at` | timestamp without time zone | YES         |
+| `updated_at` | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4107,24 +4107,24 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | uuid | NO |
-| `cuenta_id` | bigint | NO |
-| `fondo_id` | bigint | NO |
-| `usuario_id` | bigint | NO |
-| `importe` | numeric | NO |
-| `fecha` | date | NO |
-| `referencia` | character varying | NO |
-| `estado` | character varying | NO |
-| `decision` | text | YES |
-| `revisado_por` | bigint | YES |
-| `pago_cuenta_id` | bigint | YES |
-| `extracto_id` | bigint | YES |
-| `revisado_at` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `codigo`         | uuid                        | NO          |
+| `cuenta_id`      | bigint                      | NO          |
+| `fondo_id`       | bigint                      | NO          |
+| `usuario_id`     | bigint                      | NO          |
+| `importe`        | numeric                     | NO          |
+| `fecha`          | date                        | NO          |
+| `referencia`     | character varying           | NO          |
+| `estado`         | character varying           | NO          |
+| `decision`       | text                        | YES         |
+| `revisado_por`   | bigint                      | YES         |
+| `pago_cuenta_id` | bigint                      | YES         |
+| `extracto_id`    | bigint                      | YES         |
+| `revisado_at`    | timestamp without time zone | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4154,16 +4154,16 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `extracto_id` | bigint | NO |
-| `movimiento_id` | bigint | NO |
-| `pago_transaccion_id` | bigint | YES |
-| `comision` | numeric | NO |
-| `usuario_id` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna               | Tipo                        | Acepta NULL |
+| --------------------- | --------------------------- | ----------- |
+| `id`                  | bigint                      | NO          |
+| `extracto_id`         | bigint                      | NO          |
+| `movimiento_id`       | bigint                      | NO          |
+| `pago_transaccion_id` | bigint                      | YES         |
+| `comision`            | numeric                     | NO          |
+| `usuario_id`          | bigint                      | NO          |
+| `created_at`          | timestamp without time zone | YES         |
+| `updated_at`          | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4185,15 +4185,15 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `comprobante_id` | bigint | NO |
-| `usuario_id` | bigint | NO |
-| `decision` | character varying | NO |
-| `motivo` | text | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `comprobante_id` | bigint                      | NO          |
+| `usuario_id`     | bigint                      | NO          |
+| `decision`       | character varying           | NO          |
+| `motivo`         | text                        | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4210,19 +4210,19 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `pago_cuenta_id` | bigint | NO |
-| `sesion_id` | bigint | NO |
-| `solicitante_id` | bigint | NO |
-| `aprobado_por` | bigint | YES |
-| `importe` | numeric | NO |
-| `motivo` | character varying | NO |
-| `estado` | character varying | NO |
-| `decision` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `pago_cuenta_id` | bigint                      | NO          |
+| `sesion_id`      | bigint                      | NO          |
+| `solicitante_id` | bigint                      | NO          |
+| `aprobado_por`   | bigint                      | YES         |
+| `importe`        | numeric                     | NO          |
+| `motivo`         | character varying           | NO          |
+| `estado`         | character varying           | NO          |
+| `decision`       | text                        | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4244,18 +4244,18 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `sesion_id` | bigint | NO |
-| `fondo_id` | bigint | NO |
-| `entregado_por` | bigint | NO |
-| `recibido_por` | bigint | YES |
-| `importe` | numeric | NO |
-| `referencia` | character varying | NO |
-| `estado` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna         | Tipo                        | Acepta NULL |
+| --------------- | --------------------------- | ----------- |
+| `id`            | bigint                      | NO          |
+| `sesion_id`     | bigint                      | NO          |
+| `fondo_id`      | bigint                      | NO          |
+| `entregado_por` | bigint                      | NO          |
+| `recibido_por`  | bigint                      | YES         |
+| `importe`       | numeric                     | NO          |
+| `referencia`    | character varying           | NO          |
+| `estado`        | character varying           | NO          |
+| `created_at`    | timestamp without time zone | YES         |
+| `updated_at`    | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4277,15 +4277,15 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `comprobante_id` | bigint | NO |
-| `ruta` | character varying | NO |
-| `sha256` | character varying | NO |
-| `usuario_id` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `comprobante_id` | bigint                      | NO          |
+| `ruta`           | character varying           | NO          |
+| `sha256`         | character varying           | NO          |
+| `usuario_id`     | bigint                      | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4302,18 +4302,18 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `fondo_id` | bigint | NO |
-| `fecha` | date | NO |
-| `referencia` | character varying | NO |
-| `importe` | numeric | NO |
-| `soporte` | character varying | NO |
-| `sha256` | character varying | NO |
-| `registrado_por` | bigint | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `fondo_id`       | bigint                      | NO          |
+| `fecha`          | date                        | NO          |
+| `referencia`     | character varying           | NO          |
+| `importe`        | numeric                     | NO          |
+| `soporte`        | character varying           | NO          |
+| `sha256`         | character varying           | NO          |
+| `registrado_por` | bigint                      | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4335,20 +4335,20 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `tipo` | character varying | NO |
-| `moneda_id` | bigint | NO |
-| `responsable_id` | bigint | NO |
-| `banco` | character varying | YES |
-| `identificacion` | character varying | YES |
-| `limite_vale` | numeric | NO |
-| `activo` | boolean | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `codigo`         | character varying           | NO          |
+| `nombre`         | character varying           | NO          |
+| `tipo`           | character varying           | NO          |
+| `moneda_id`      | bigint                      | NO          |
+| `responsable_id` | bigint                      | NO          |
+| `banco`          | character varying           | YES         |
+| `identificacion` | character varying           | YES         |
+| `limite_vale`    | numeric                     | NO          |
+| `activo`         | boolean                     | NO          |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4370,20 +4370,20 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `clave_operacion` | uuid | NO |
-| `sesion_id` | bigint | NO |
-| `moneda_id` | bigint | NO |
-| `usuario_id` | bigint | NO |
-| `tipo` | character varying | NO |
-| `importe` | numeric | NO |
-| `concepto` | character varying | NO |
-| `referencia` | character varying | YES |
-| `pago_cuenta_id` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `clave_operacion` | uuid                        | NO          |
+| `sesion_id`       | bigint                      | NO          |
+| `moneda_id`       | bigint                      | NO          |
+| `usuario_id`      | bigint                      | NO          |
+| `tipo`            | character varying           | NO          |
+| `importe`         | numeric                     | NO          |
+| `concepto`        | character varying           | NO          |
+| `referencia`      | character varying           | YES         |
+| `pago_cuenta_id`  | bigint                      | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4408,17 +4408,17 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `fondo_id` | bigint | NO |
-| `operacion_id` | bigint | NO |
-| `usuario_id` | bigint | NO |
-| `importe` | numeric | NO |
-| `concepto` | character varying | NO |
-| `referencia` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna        | Tipo                        | Acepta NULL |
+| -------------- | --------------------------- | ----------- |
+| `id`           | bigint                      | NO          |
+| `fondo_id`     | bigint                      | NO          |
+| `operacion_id` | bigint                      | NO          |
+| `usuario_id`   | bigint                      | NO          |
+| `importe`      | numeric                     | NO          |
+| `concepto`     | character varying           | NO          |
+| `referencia`   | character varying           | NO          |
+| `created_at`   | timestamp without time zone | YES         |
+| `updated_at`   | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4440,16 +4440,16 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `clave` | uuid | NO |
-| `huella` | character varying | NO |
-| `tipo` | character varying | NO |
-| `usuario_id` | bigint | NO |
-| `resultado` | json | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna      | Tipo                        | Acepta NULL |
+| ------------ | --------------------------- | ----------- |
+| `id`         | bigint                      | NO          |
+| `clave`      | uuid                        | NO          |
+| `huella`     | character varying           | NO          |
+| `tipo`       | character varying           | NO          |
+| `usuario_id` | bigint                      | NO          |
+| `resultado`  | json                        | YES         |
+| `created_at` | timestamp without time zone | YES         |
+| `updated_at` | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4466,17 +4466,17 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `clave` | uuid | NO |
-| `cuenta_id` | bigint | NO |
-| `usuario_id` | bigint | NO |
-| `pago_cuenta_id` | bigint | NO |
-| `venta_id` | bigint | YES |
-| `huella_peticion` | character varying | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `clave`           | uuid                        | NO          |
+| `cuenta_id`       | bigint                      | NO          |
+| `usuario_id`      | bigint                      | NO          |
+| `pago_cuenta_id`  | bigint                      | NO          |
+| `venta_id`        | bigint                      | YES         |
+| `huella_peticion` | character varying           | NO          |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4498,17 +4498,17 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `sesion_id` | bigint | NO |
-| `moneda_id` | bigint | NO |
-| `apertura` | numeric | NO |
-| `esperado_cierre` | numeric | YES |
-| `contado` | numeric | YES |
-| `diferencia` | numeric | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `sesion_id`       | bigint                      | NO          |
+| `moneda_id`       | bigint                      | NO          |
+| `apertura`        | numeric                     | NO          |
+| `esperado_cierre` | numeric                     | YES         |
+| `contado`         | numeric                     | YES         |
+| `diferencia`      | numeric                     | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4526,21 +4526,21 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `codigo` | uuid | NO |
-| `caja_id` | bigint | NO |
-| `usuario_id` | bigint | NO |
-| `estado` | character varying | NO |
-| `origen_fondo` | text | NO |
-| `abierta_at` | timestamp without time zone | NO |
-| `contada_at` | timestamp without time zone | YES |
-| `cerrada_at` | timestamp without time zone | YES |
-| `cerrada_por` | bigint | YES |
-| `motivo_diferencia` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna             | Tipo                        | Acepta NULL |
+| ------------------- | --------------------------- | ----------- |
+| `id`                | bigint                      | NO          |
+| `codigo`            | uuid                        | NO          |
+| `caja_id`           | bigint                      | NO          |
+| `usuario_id`        | bigint                      | NO          |
+| `estado`            | character varying           | NO          |
+| `origen_fondo`      | text                        | NO          |
+| `abierta_at`        | timestamp without time zone | NO          |
+| `contada_at`        | timestamp without time zone | YES         |
+| `cerrada_at`        | timestamp without time zone | YES         |
+| `cerrada_por`       | bigint                      | YES         |
+| `motivo_diferencia` | text                        | YES         |
+| `created_at`        | timestamp without time zone | YES         |
+| `updated_at`        | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4562,25 +4562,25 @@ Restricciones:
 
 Registros: 0.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `fondo_id` | bigint | NO |
-| `solicitante_id` | bigint | NO |
-| `beneficiario` | character varying | NO |
-| `concepto` | character varying | NO |
-| `importe` | numeric | NO |
-| `vence_at` | date | NO |
-| `estado` | character varying | NO |
-| `aprobado_por` | bigint | YES |
-| `liquidado_por` | bigint | YES |
-| `gastado` | numeric | YES |
-| `devuelto` | numeric | YES |
-| `referencia` | character varying | YES |
-| `soporte` | character varying | YES |
-| `resolucion` | text | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna          | Tipo                        | Acepta NULL |
+| ---------------- | --------------------------- | ----------- |
+| `id`             | bigint                      | NO          |
+| `fondo_id`       | bigint                      | NO          |
+| `solicitante_id` | bigint                      | NO          |
+| `beneficiario`   | character varying           | NO          |
+| `concepto`       | character varying           | NO          |
+| `importe`        | numeric                     | NO          |
+| `vence_at`       | date                        | NO          |
+| `estado`         | character varying           | NO          |
+| `aprobado_por`   | bigint                      | YES         |
+| `liquidado_por`  | bigint                      | YES         |
+| `gastado`        | numeric                     | YES         |
+| `devuelto`       | numeric                     | YES         |
+| `referencia`     | character varying           | YES         |
+| `soporte`        | character varying           | YES         |
+| `resolucion`     | text                        | YES         |
+| `created_at`     | timestamp without time zone | YES         |
+| `updated_at`     | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4603,18 +4603,18 @@ Restricciones:
 
 Registros: 122.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `padre_id` | bigint | YES |
-| `tipo` | character varying | NO |
-| `nombre` | character varying | NO |
-| `descripcion` | text | YES |
-| `orden` | integer | NO |
-| `estado` | integer | NO |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna       | Tipo                        | Acepta NULL |
+| ------------- | --------------------------- | ----------- |
+| `id`          | bigint                      | NO          |
+| `padre_id`    | bigint                      | YES         |
+| `tipo`        | character varying           | NO          |
+| `nombre`      | character varying           | NO          |
+| `descripcion` | text                        | YES         |
+| `orden`       | integer                     | NO          |
+| `estado`      | integer                     | NO          |
+| `created_at`  | timestamp without time zone | YES         |
+| `updated_at`  | timestamp without time zone | YES         |
+| `deleted_at`  | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4631,20 +4631,20 @@ Restricciones:
 
 Registros: 30.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `persona_id` | bigint | YES |
-| `name` | character varying | NO |
-| `email` | character varying | YES |
-| `email_verified_at` | timestamp without time zone | YES |
-| `password` | character varying | NO |
-| `is_admin` | boolean | NO |
-| `password_change_required` | boolean | NO |
-| `remember_token` | character varying | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `deleted_at` | timestamp without time zone | YES |
+| Columna                    | Tipo                        | Acepta NULL |
+| -------------------------- | --------------------------- | ----------- |
+| `id`                       | bigint                      | NO          |
+| `persona_id`               | bigint                      | YES         |
+| `name`                     | character varying           | NO          |
+| `email`                    | character varying           | YES         |
+| `email_verified_at`        | timestamp without time zone | YES         |
+| `password`                 | character varying           | NO          |
+| `is_admin`                 | boolean                     | NO          |
+| `password_change_required` | boolean                     | NO          |
+| `remember_token`           | character varying           | YES         |
+| `created_at`               | timestamp without time zone | YES         |
+| `updated_at`               | timestamp without time zone | YES         |
+| `deleted_at`               | timestamp without time zone | YES         |
 
 Restricciones:
 
@@ -4661,25 +4661,25 @@ Restricciones:
 
 Registros: 22045.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `venta_id` | bigint | NO |
-| `concepto` | character varying | NO |
-| `cantidad` | numeric | NO |
-| `precio_unitario` | numeric | NO |
-| `subtotal` | numeric | NO |
-| `descuento` | numeric | NO |
-| `impuesto` | numeric | NO |
-| `servicio` | numeric | NO |
-| `propina` | numeric | NO |
-| `recargo` | numeric | NO |
-| `total_linea` | numeric | NO |
-| `origen_type` | character varying | YES |
-| `origen_id` | bigint | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
-| `moneda_id` | bigint | NO |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `venta_id`        | bigint                      | NO          |
+| `concepto`        | character varying           | NO          |
+| `cantidad`        | numeric                     | NO          |
+| `precio_unitario` | numeric                     | NO          |
+| `subtotal`        | numeric                     | NO          |
+| `descuento`       | numeric                     | NO          |
+| `impuesto`        | numeric                     | NO          |
+| `servicio`        | numeric                     | NO          |
+| `propina`         | numeric                     | NO          |
+| `recargo`         | numeric                     | NO          |
+| `total_linea`     | numeric                     | NO          |
+| `origen_type`     | character varying           | YES         |
+| `origen_id`       | bigint                      | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
+| `moneda_id`       | bigint                      | NO          |
 
 Restricciones:
 
@@ -4707,27 +4707,27 @@ Restricciones:
 
 Registros: 9735.
 
-| Columna | Tipo | Acepta NULL |
-|---|---|---|
-| `id` | bigint | NO |
-| `numero_venta` | character varying | NO |
-| `cuenta_id` | bigint | YES |
-| `cliente_id` | bigint | YES |
-| `moneda_id` | bigint | YES |
-| `subtotal` | numeric | NO |
-| `descuento_total` | numeric | NO |
-| `impuesto_total` | numeric | NO |
-| `servicio_total` | numeric | NO |
-| `propina_total` | numeric | NO |
-| `recargo_total` | numeric | NO |
-| `total` | numeric | NO |
-| `estado` | smallint | NO |
-| `datos_fiscales` | jsonb | YES |
-| `creada_por` | bigint | YES |
-| `anulada_por` | bigint | YES |
-| `anulada_en` | timestamp without time zone | YES |
-| `created_at` | timestamp without time zone | YES |
-| `updated_at` | timestamp without time zone | YES |
+| Columna           | Tipo                        | Acepta NULL |
+| ----------------- | --------------------------- | ----------- |
+| `id`              | bigint                      | NO          |
+| `numero_venta`    | character varying           | NO          |
+| `cuenta_id`       | bigint                      | YES         |
+| `cliente_id`      | bigint                      | YES         |
+| `moneda_id`       | bigint                      | YES         |
+| `subtotal`        | numeric                     | NO          |
+| `descuento_total` | numeric                     | NO          |
+| `impuesto_total`  | numeric                     | NO          |
+| `servicio_total`  | numeric                     | NO          |
+| `propina_total`   | numeric                     | NO          |
+| `recargo_total`   | numeric                     | NO          |
+| `total`           | numeric                     | NO          |
+| `estado`          | smallint                    | NO          |
+| `datos_fiscales`  | jsonb                       | YES         |
+| `creada_por`      | bigint                      | YES         |
+| `anulada_por`     | bigint                      | YES         |
+| `anulada_en`      | timestamp without time zone | YES         |
+| `created_at`      | timestamp without time zone | YES         |
+| `updated_at`      | timestamp without time zone | YES         |
 
 Restricciones:
 

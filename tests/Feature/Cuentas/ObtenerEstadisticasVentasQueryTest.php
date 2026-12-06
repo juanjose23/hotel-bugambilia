@@ -34,8 +34,6 @@ test('calcula estadisticas de ventas correctamente sin errores con base vacia o 
             'todas',
             'emitidas',
             'anuladas',
-            'con_factura',
-            'sin_factura',
         ]);
 
     $moneda = Moneda::query()->firstOrCreate(

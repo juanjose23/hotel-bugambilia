@@ -52,7 +52,8 @@ abstract class DuskTestCase extends BaseTestCase
      */
     protected function driver(): RemoteWebDriver
     {
-        $driverUrl = $_ENV['DUSK_DRIVER_URL'] ?? env('DUSK_DRIVER_URL') ?? 'http://localhost:9515';
+        $driverUrl = (string) ($_ENV['DUSK_DRIVER_URL'] ?? env('DUSK_DRIVER_URL') ?? '');
+        $driverUrl = $driverUrl !== '' ? $driverUrl : 'http://localhost:9515';
 
         return match ($this->browserName()) {
             'firefox' => RemoteWebDriver::create($driverUrl, $this->firefoxCapabilities()),

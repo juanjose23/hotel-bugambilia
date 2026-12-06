@@ -56,14 +56,14 @@ final class KpisInteligenciaNegocioWidget extends StatsOverviewWidget
         $adr = (float) ($kpis['adr'] ?? 0.0);
         $revpar = (float) ($kpis['revpar'] ?? 0.0);
         $cobrado = (float) ($kpis['cobrado'] ?? 0.0);
-        $facturado = (float) ($kpis['facturado'] ?? 0.0);
+        $ventas = (float) ($kpis['ventas'] ?? 0.0);
         $restaurante = (float) ($kpis['restaurante'] ?? 0.0);
         $cuentasPorCobrar = (float) ($kpis['cuentas_por_cobrar'] ?? 0.0);
 
         $deltaIngresos = $this->deltaPct($ingresos, $this->anterior($anterior, 'ingresos_reservas'));
         $deltaOcupacion = $this->deltaPuntos($ocupacion, $this->anterior($anterior, 'ocupacion'));
         $deltaCobrado = $this->deltaPct($cobrado, $this->anterior($anterior, 'cobrado'));
-        $deltaFacturado = $this->deltaPct($facturado, $this->anterior($anterior, 'facturado'));
+        $deltaVentas = $this->deltaPct($ventas, $this->anterior($anterior, 'ventas'));
         $deltaRestaurante = $this->deltaPct($restaurante, $this->anterior($anterior, 'restaurante'));
         $deltaCuentasPorCobrar = $this->deltaPct($cuentasPorCobrar, $this->anterior($anterior, 'cuentas_por_cobrar'));
 
@@ -90,11 +90,11 @@ final class KpisInteligenciaNegocioWidget extends StatsOverviewWidget
                 ->descriptionColor($this->colorDelta($deltaCobrado))
                 ->color('primary'),
 
-            Stat::make('Facturado (fiscal)', MonedaHelper::formatear($facturado))
-                ->description('Documentos emitidos · '.$this->textoDelta($deltaFacturado))
-                ->descriptionIcon($this->iconoDelta($deltaFacturado))
-                ->descriptionColor($this->colorDelta($deltaFacturado))
-                ->chart($this->pluckSerie($series, 'facturado_por_dia', 'total'))
+            Stat::make('Ventas registradas', MonedaHelper::formatear($ventas))
+                ->description('Documentos emitidos · '.$this->textoDelta($deltaVentas))
+                ->descriptionIcon($this->iconoDelta($deltaVentas))
+                ->descriptionColor($this->colorDelta($deltaVentas))
+                ->chart($this->pluckSerie($series, 'ventas_por_dia', 'total'))
                 ->chartColor('#0EA5E9')
                 ->color('info'),
 

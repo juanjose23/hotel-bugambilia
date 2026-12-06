@@ -8,7 +8,7 @@ import {
     Utensils,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { DepartamentoDelivery, MesaData, RestauranteData } from '../types';
+import type { MesaData, RestauranteData } from '../types';
 
 export const OCASIONES_RAPIDAS = [
     '🎂 Cumpleaños',
@@ -211,26 +211,7 @@ export const mesasPorDefecto: MesaData[] = [
     },
 ];
 
-export const departamentosPorDefecto: DepartamentoDelivery[] = [
-    {
-        codigo: 'EST',
-        nombre: 'Estelí',
-        activo: true,
-        costo_envio: 50.0,
-        municipios: [
-            'Estelí',
-            'La Trinidad',
-            'Condega',
-            'Pueblo Nuevo',
-            'San Juan de Limay',
-            'San Nicolás',
-        ],
-    },
-];
-
-export const crearRestaurantePorDefecto = (
-    departamentos_delivery: DepartamentoDelivery[] = departamentosPorDefecto,
-): RestauranteData => ({
+export const crearRestaurantePorDefecto = (): RestauranteData => ({
     id: 1,
     nombre: 'Restaurante Bugambilias',
     descripcion:
@@ -248,8 +229,4 @@ export const crearRestaurantePorDefecto = (
     horario_cena: '06:00 - 10:00 PM',
     whatsapp_reservas: '+50588888888',
     telefono_reservas: '+505 8713 6805',
-    permite_delivery: true,
-    costo_delivery: 50,
-    pedido_minimo: 0,
-    departamentos_delivery,
 });

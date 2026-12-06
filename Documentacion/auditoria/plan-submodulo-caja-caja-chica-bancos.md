@@ -12,18 +12,18 @@ Cada etapa debe entregar pantallas utilizables, reglas de negocio, autorizacione
 
 ## 2. Menú propuesto
 
-| Pantalla | Trabajo del usuario | Resultado |
-| --- | --- | --- |
-| Inicio financiero | Revisar cajas abiertas, saldos por moneda, cobros por canal, documentos pendientes y diferencias | Accesos directos y pendientes del día |
-| Gestión de cajas | Crear caja de recepción, restaurante/bar o caja chica; asignar ubicación, responsable, monedas y límites | Catálogo de cajas y fondos autorizados |
-| Mi turno de caja | Abrir turno, cobrar, registrar ingreso/egreso autorizado, consultar movimientos y entregar turno | Operación diaria atribuida a un responsable |
-| Arqueos y cierres | Contar por moneda/denominación, comparar, justificar, solicitar aprobación y cerrar | Corte histórico con cuadre o diferencia registrada |
-| Caja chica | Administrar fondo, gastos menores, vales pendientes, liquidaciones y reposiciones | Fondo controlado y gastos respaldados |
-| Bancos | Configurar cuentas, registrar depósitos, transferencias propias, comisiones y movimientos | Libro por cuenta bancaria y moneda |
-| Comprobantes pendientes | Revisar imágenes de transferencias o depósitos y aprobar, rechazar o pedir aclaración | Pago aplicado una sola vez tras verificarlo |
-| Conciliación bancaria | Comparar movimientos internos con extracto o liquidación independiente | Partidas conciliadas, diferencias y pendientes |
-| Facturación | Emitir, consultar, reimprimir, ajustar o anular según permisos; controlar series y folios | Documentos vinculados a sus cuentas y ventas |
-| Auditoría y reportes | Consultar quién hizo cada operación y comparar cierres, pagos, documentos y bancos | Evidencia para supervisión y revisión del hotel |
+| Pantalla                | Trabajo del usuario                                                                                      | Resultado                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Inicio financiero       | Revisar cajas abiertas, saldos por moneda, cobros por canal, documentos pendientes y diferencias         | Accesos directos y pendientes del día              |
+| Gestión de cajas        | Crear caja de recepción, restaurante/bar o caja chica; asignar ubicación, responsable, monedas y límites | Catálogo de cajas y fondos autorizados             |
+| Mi turno de caja        | Abrir turno, cobrar, registrar ingreso/egreso autorizado, consultar movimientos y entregar turno         | Operación diaria atribuida a un responsable        |
+| Arqueos y cierres       | Contar por moneda/denominación, comparar, justificar, solicitar aprobación y cerrar                      | Corte histórico con cuadre o diferencia registrada |
+| Caja chica              | Administrar fondo, gastos menores, vales pendientes, liquidaciones y reposiciones                        | Fondo controlado y gastos respaldados              |
+| Bancos                  | Configurar cuentas, registrar depósitos, transferencias propias, comisiones y movimientos                | Libro por cuenta bancaria y moneda                 |
+| Comprobantes pendientes | Revisar imágenes de transferencias o depósitos y aprobar, rechazar o pedir aclaración                    | Pago aplicado una sola vez tras verificarlo        |
+| Conciliación bancaria   | Comparar movimientos internos con extracto o liquidación independiente                                   | Partidas conciliadas, diferencias y pendientes     |
+| Facturación             | Emitir, consultar, reimprimir, ajustar o anular según permisos; controlar series y folios                | Documentos vinculados a sus cuentas y ventas       |
+| Auditoría y reportes    | Consultar quién hizo cada operación y comparar cierres, pagos, documentos y bancos                       | Evidencia para supervisión y revisión del hotel    |
 
 ## 3. Crear una caja
 
@@ -105,16 +105,16 @@ Se permitirán arqueos de control durante el turno y un arqueo de cierre.
 
 Ejemplo exclusivamente ilustrativo, todo en córdobas:
 
-| Concepto | Importe |
-| --- | ---: |
-| Fondo inicial | 1.000 |
-| Efectivo recibido de un cliente | +550 |
-| Vuelto entregado | -50 |
-| Gasto autorizado | -100 |
-| Retiro documentado a tesorería | -200 |
-| Efectivo esperado al corte | **1.200** |
-| Efectivo contado | **1.180** |
-| Diferencia | **-20: faltante** |
+| Concepto                        |           Importe |
+| ------------------------------- | ----------------: |
+| Fondo inicial                   |             1.000 |
+| Efectivo recibido de un cliente |              +550 |
+| Vuelto entregado                |               -50 |
+| Gasto autorizado                |              -100 |
+| Retiro documentado a tesorería  |              -200 |
+| Efectivo esperado al corte      |         **1.200** |
+| Efectivo contado                |         **1.180** |
+| Diferencia                      | **-20: faltante** |
 
 El sistema conserva el faltante y su resolución. No cambia ventas, pagos ni importes esperados para forzar un cuadre. Tampoco convierte una diferencia en un gasto sin autorización.
 
@@ -211,15 +211,15 @@ Reportes mínimos:
 
 ## 13. Orden de construcción
 
-| Etapa | Entrega visible y funcional | Condición de terminado |
-| --- | --- | --- |
+| Etapa                             | Entrega visible y funcional                                                                               | Condición de terminado                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | 0. Seguridad y reglas financieras | Corregir las fallas críticas ya reproducidas y definir límites, responsables y tratamiento de diferencias | No se acreditan transferencias sin revisión; permisos, tasas y documentos consistentes |
-| 1. Cajas y fondos | Gestión de cajas, responsables, monedas y procedencia del fondo | Puede crearse una caja real de demostración con su fondo trazable |
-| 2. Mi turno y movimientos | Apertura, cobro integrado, ingresos, gastos/retiros autorizados y consulta | Cada movimiento queda vinculado a sesión, actor y origen; no hay duplicados |
-| 3. Arqueo y cierre | Conteo, cuadre/descuadre, aprobación, cierre y entrega | Cuadre correcto; faltante/sobrante conservado; cierre inmutable e idempotente |
-| 4. Caja chica y bancos | Fondo, vales, liquidaciones, reposiciones, cuentas bancarias y depósitos | Se conserva el dinero entre fondos y no se duplican gastos |
-| 5. Comprobantes y conciliación | Portal de evidencias, bandeja de aprobación y conciliación independiente | Una aprobación genera un pago; una imagen o captura no concilia por sí sola |
-| 6. Auditoría y aceptación | Reportes y ensayo integral con roles distintos | Casos críticos aprobados y personal responsable capaz de reconstruir las operaciones |
+| 1. Cajas y fondos                 | Gestión de cajas, responsables, monedas y procedencia del fondo                                           | Puede crearse una caja real de demostración con su fondo trazable                      |
+| 2. Mi turno y movimientos         | Apertura, cobro integrado, ingresos, gastos/retiros autorizados y consulta                                | Cada movimiento queda vinculado a sesión, actor y origen; no hay duplicados            |
+| 3. Arqueo y cierre                | Conteo, cuadre/descuadre, aprobación, cierre y entrega                                                    | Cuadre correcto; faltante/sobrante conservado; cierre inmutable e idempotente          |
+| 4. Caja chica y bancos            | Fondo, vales, liquidaciones, reposiciones, cuentas bancarias y depósitos                                  | Se conserva el dinero entre fondos y no se duplican gastos                             |
+| 5. Comprobantes y conciliación    | Portal de evidencias, bandeja de aprobación y conciliación independiente                                  | Una aprobación genera un pago; una imagen o captura no concilia por sí sola            |
+| 6. Auditoría y aceptación         | Reportes y ensayo integral con roles distintos                                                            | Casos críticos aprobados y personal responsable capaz de reconstruir las operaciones   |
 
 La primera entrega de desarrollo debe permitir ver **Gestión de cajas** y **Mi turno**, crear una caja de demostración, abrirla y registrar movimientos. Se conecta a los cobros existentes durante esa etapa. El trabajo posterior completa los controles de cierre y los demás fondos.
 
@@ -263,8 +263,6 @@ Se implementaron Gestión de cajas, Mi turno y Arqueos y cierres en la demostrac
 
 Quedaron implementados fondos y bancos, caja chica, comprobantes privados con aprobación contra extracto, conciliación manual, liquidación de capturas con comisión, devoluciones de efectivo, entregas y fondos para turnos. Se validaron 89 pruebas integradas y cuatro casos simultáneos. El alcance operativo y las limitaciones están en [Guía de tesorería](tesoreria-bancos-caja-chica-comprobantes.md). Esta actualización complementa la primera entrega y mantiene pendiente la activación real.
 
-
 ## Activación principal local — 29/10/2026
 
 La activación en la base principal local ya se completó. Consulta [el informe de activación](activacion-tesoreria-proyecto-principal.md) para el respaldo, la conservación del historial, los perfiles y la configuración inicial necesaria. No corresponde a un despliegue remoto.
-

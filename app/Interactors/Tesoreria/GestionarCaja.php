@@ -135,6 +135,24 @@ final readonly class GestionarCaja
         });
     }
 
+    public function asegurarTurnoAbierto(int $actorId): SesionCaja
+    {
+        return DB::transaction(function () use ($actorId): SesionCaja {
+            $this->autorizar($actorId, 'Operar:Caja');
+            $actual = $this->cajas->activaUsuario($actorId);
+            if ($actual === null) {
+                throw new DomainException('Abre tu turno de caja antes de registrar pagos.');
+            }
+
+            $s = $this->cajas->bloquearSesion($actual->id);
+            if ($s->estado !== 'abierta') {
+                throw new DomainException('El turno no está abierto para registrar pagos.');
+            }
+
+            return $s;
+        });
+    }
+
     public function registrarEfectivo(int $actorId, PagoCuenta $pago, int $monedaId, float $recibido, float $vuelto): void
     {
         DB::transaction(function () use ($actorId, $pago, $monedaId, $recibido, $vuelto): void {
