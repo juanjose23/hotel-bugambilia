@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interactors\Clientes;
 
+use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Repository\Models\Servicios\Servicio;
 use App\Repository\Queries\Clientes\CatalogoPortalQuery;
 
@@ -43,6 +44,7 @@ final class ObtenerCatalogoServiciosEstancia
                 'moneda_simbolo' => $monedaSimbolo,
                 'imagen' => $imagen,
                 'requiere_reserva' => (bool) $s->reservable_id,
+                'disponible' => $s->reservable_id === null || $s->reservable?->estado === EstadoRecursoReservable::ACTIVO,
             ];
         })->filter()->values()->all();
     }

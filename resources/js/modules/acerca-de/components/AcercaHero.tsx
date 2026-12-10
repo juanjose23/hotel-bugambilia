@@ -15,7 +15,7 @@ export const AcercaHero = () => {
             aria-label="Presentación de Hotel Bugambilias"
             className="relative bg-background pt-4 pb-10 md:py-16"
         >
-            <div className="container mx-auto px-4 sm:px-6">
+            <div className="site-container px-4 sm:px-6">
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
                     {/* 1. EN MÓVIL: Fotografía destacada arriba para impacto visual instantáneo */}
                     <div className="relative order-1 lg:order-2 lg:col-span-5">
@@ -47,17 +47,17 @@ export const AcercaHero = () => {
                     {/* 2. Contenido Editorial con Contraste y Legibilidad Nítida */}
                     <div className="order-2 text-center lg:order-1 lg:col-span-7 lg:text-left">
                         {/* Badge de Marca con Alto Contraste en Claro y Oscuro */}
-                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-primary dark:border-rose-500/40 dark:bg-rose-950/60 dark:text-rose-200">
-                            <Building2 className="size-3.5 text-primary dark:text-rose-300" />
+                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-primary dark:border-rose-500/40">
+                            <Building2 className="size-3.5 text-primary" />
                             <span className="text-[11px] font-black tracking-wider uppercase">
                                 Hotel Bugambilias • Estelí
                             </span>
                         </div>
 
                         {/* Título Principal de Alto Impacto */}
-                        <h1 className="mt-4 text-2xl font-black tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+                        <h1 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
                             Un refugio de hospitalidad donde{' '}
-                            <span className="text-primary dark:text-rose-400">
+                            <span className="text-primary">
                                 te sientes en casa
                             </span>
                         </h1>
@@ -110,7 +110,7 @@ export const AcercaHero = () => {
                                 })}
                             >
                                 <MessageSquare
-                                    className="size-3.5 text-primary dark:text-rose-400"
+                                    className="size-3.5 text-primary"
                                     aria-hidden="true"
                                 />
                                 <span>Contáctanos</span>
@@ -130,7 +130,7 @@ export const AcercaHero = () => {
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <HeartHandshake
-                                    className="size-3.5 text-primary dark:text-rose-400"
+                                    className="size-3.5 text-primary"
                                     aria-hidden="true"
                                 />
                                 <span className="text-foreground">

@@ -40,6 +40,8 @@ export interface RespuestaReservaMesaBackend {
     mesa_nombre: string;
     mesas_unidas: string[];
     requiere_pago_stripe: boolean;
+    estado: string;
+    url_pago?: string | null;
     stripe_pago: Record<string, unknown> | null;
     whatsapp_url: string;
     url_detalle?: string;

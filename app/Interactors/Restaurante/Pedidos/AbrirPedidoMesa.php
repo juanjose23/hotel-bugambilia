@@ -47,6 +47,7 @@ final readonly class AbrirPedidoMesa
         ?int $clienteId = null,
         ?string $notas = null,
         array $items = [],
+        ?string $codigoPedido = null,
     ): Pedido {
         if ($mesa instanceof Espacio) {
             if (! in_array($mesa->estado, [EstadoEspacio::Disponible, EstadoEspacio::Reservado], true)) {
@@ -71,8 +72,8 @@ final readonly class AbrirPedidoMesa
             $notasResueltas = "Atención: {$clienteTemporal}";
         }
 
-        return DB::transaction(function () use ($mesa, $meseroId, $clienteId, $notasResueltas, $items): Pedido {
-            $codigo = 'PED-'.date('Ymd').'-'.strtoupper(Str::random(6));
+        return DB::transaction(function () use ($mesa, $meseroId, $clienteId, $notasResueltas, $items, $codigoPedido): Pedido {
+            $codigo = $codigoPedido ?? ('PED-'.date('Ymd').'-'.strtoupper(Str::random(6)));
 
             $cuentaExistenteId = null;
             if ($mesa instanceof Espacio) {

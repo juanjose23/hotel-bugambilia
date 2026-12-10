@@ -1,5 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { Heart, Users, Crown, Hotel, ArrowRight } from 'lucide-react';
+import {
+    Heart,
+    Users,
+    Crown,
+    Hotel,
+    ArrowRight,
+    CalendarCheck,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
@@ -37,12 +44,17 @@ export const RoomCard = ({
         room.imagenes && room.imagenes.length > 0
             ? room.imagenes
             : room.imagen
-              ? [room.imagen]
-              : [];
+                ? [room.imagen]
+                : [];
 
     const precioNoche = Number(room.precio ?? room.precio_desde ?? 0);
     const moneda = room.moneda || '$';
     const totalEstancia = noches > 0 ? precioNoche * noches : null;
+    const hayFechas = Boolean(checkIn && checkOut);
+    const disponibilidadTexto =
+        room.disponibles !== undefined && room.total !== undefined
+            ? `${room.disponibles} de ${room.total} disponibles`
+            : 'Disponible para tus fechas';
 
     if (api) {
         api.on('select', () => {
@@ -68,13 +80,13 @@ export const RoomCard = ({
     const urlDetalle = `/habitaciones/${room.slug}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
 
     return (
-        <div className="group relative flex h-full flex-col justify-between rounded-3xl border border-border/70 bg-card p-3 font-sans shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-lg">
+        <div className="group relative flex h-full min-w-0 flex-col justify-between rounded-2xl font-sans">
             {/* Contenedor de Imagen con Relación de Aspecto Fija (4:3 uniforme) */}
             <div>
-                <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-2xl bg-muted shadow-xs">
+                <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-2xl bg-muted">
                     {imagenes.length > 0 ? (
                         <Carousel setApi={setApi} className="h-full w-full">
-                            <CarouselContent className="-ml-0 h-full">
+                            <CarouselContent className="ml-0 h-full">
                                 {imagenes.map((imgUrl, index) => (
                                     <CarouselItem
                                         key={index}
@@ -87,7 +99,7 @@ export const RoomCard = ({
                                             <img
                                                 src={imgUrl}
                                                 alt={`${room.nombre} - foto ${index + 1}`}
-                                                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                                                className="h-full w-full object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                                                 loading={
                                                     index === 0
                                                         ? 'eager'
@@ -102,19 +114,18 @@ export const RoomCard = ({
                             {/* Botones de navegación en hover */}
                             {imagenes.length > 1 && (
                                 <>
-                                    <CarouselPrevious className="left-2 size-7 opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-90 hover:scale-110 hover:opacity-100" />
-                                    <CarouselNext className="right-2 size-7 opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-90 hover:scale-110 hover:opacity-100" />
+                                    <CarouselPrevious className="left-2 size-9 shadow-md" />
+                                    <CarouselNext className="right-2 size-9 shadow-md" />
 
                                     {/* Puntos indicadores */}
                                     <div className="pointer-events-none absolute right-0 bottom-2.5 left-0 flex justify-center gap-1">
                                         {imagenes.map((_, dotIdx) => (
                                             <span
                                                 key={dotIdx}
-                                                className={`size-1.5 rounded-full transition-all duration-200 ${
-                                                    actual === dotIdx
-                                                        ? 'w-3 bg-white shadow-xs'
-                                                        : 'bg-white/60'
-                                                }`}
+                                                className={`size-1.5 rounded-full transition-all duration-200 ${actual === dotIdx
+                                                    ? 'w-3 bg-white shadow-xs'
+                                                    : 'bg-white/60'
+                                                    }`}
                                             />
                                         ))}
                                     </div>
@@ -133,7 +144,7 @@ export const RoomCard = ({
                     {/* Categoría Badge */}
                     {room.categoria && (
                         <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex items-center gap-1 rounded-full border border-white/20 bg-background/90 px-2.5 py-0.5 text-[10px] font-black text-foreground shadow-xs backdrop-blur-md">
-                            <Crown className="size-2.5 text-primary dark:text-rose-400" />
+                            <Crown className="size-2.5 text-primary" />
                             <span>{room.categoria}</span>
                         </div>
                     )}
@@ -149,14 +160,13 @@ export const RoomCard = ({
                             setEsFavorito(!esFavorito);
                         }}
                         aria-label="Guardar en favoritos"
-                        className="absolute top-2.5 right-2.5 z-10 size-7 rounded-full p-0 transition-transform hover:bg-black/20 active:scale-75"
+                        className="absolute top-2.5 right-2.5 z-10 size-11 rounded-full bg-background/90 p-0 hover:bg-background"
                     >
                         <Heart
-                            className={`size-4 transition-colors ${
-                                esFavorito
-                                    ? 'fill-rose-500 text-rose-500'
-                                    : 'fill-black/30 stroke-[2.2] text-white'
-                            }`}
+                            className={`size-4 transition-colors ${esFavorito
+                                ? 'fill-rose-500 text-rose-500'
+                                : 'fill-black/30 stroke-[2.2] text-white'
+                                }`}
                         />
                     </Button>
                 </div>
@@ -188,6 +198,13 @@ export const RoomCard = ({
                             </span>
                         ) : null}
                     </div>
+
+                    {hayFechas && room.disponible_fechas !== false && (
+                        <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                            <CalendarCheck className="size-3" />
+                            <span>{disponibilidadTexto}</span>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -207,7 +224,7 @@ export const RoomCard = ({
 
                         {/* Precio total de la estancia si hay fechas seleccionadas */}
                         {totalEstancia !== null && (
-                            <div className="mt-0.5 text-xs font-bold text-primary dark:text-rose-400">
+                            <div className="mt-0.5 text-xs font-bold text-primary">
                                 {moneda}
                                 {totalEstancia.toLocaleString()} total ·{' '}
                                 {noches} {noches === 1 ? 'noche' : 'noches'}
@@ -217,7 +234,7 @@ export const RoomCard = ({
 
                     <Link
                         href={urlDetalle}
-                        className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-3 py-1.5 text-xs font-black text-primary transition-all hover:bg-primary hover:text-primary-foreground dark:bg-rose-950/50 dark:text-rose-300"
+                        className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-3 py-1.5 text-xs font-black text-primary transition-all hover:bg-primary hover:text-primary-foreground"
                     >
                         <span>{noches > 0 ? 'Seleccionar' : 'Ver suite'}</span>
                         <ArrowRight className="size-3.5" />

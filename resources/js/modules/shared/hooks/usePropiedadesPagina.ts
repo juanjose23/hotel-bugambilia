@@ -6,6 +6,8 @@ export interface UsuarioAuth {
     name: string;
     email: string;
     is_admin?: boolean;
+    tipo_cliente?: string | null;
+    codigo_tipo_cliente?: string | null;
     persona?: {
         id: number;
         nombre_completo: string;

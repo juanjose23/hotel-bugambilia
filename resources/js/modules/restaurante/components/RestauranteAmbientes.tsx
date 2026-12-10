@@ -28,7 +28,7 @@ export const RestauranteAmbientes = ({
         >
             <div className="flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
                 <div>
-                    <span className="text-xs font-black tracking-widest text-primary uppercase dark:text-rose-400">
+                    <span className="text-xs font-black tracking-widest text-primary uppercase">
                         Nuestros Espacios y Distribución
                     </span>
                     <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
@@ -53,7 +53,7 @@ export const RestauranteAmbientes = ({
                                 : 'text-muted-foreground hover:text-foreground'
                         }`}
                     >
-                        <LayoutGrid className="size-4 text-primary dark:text-rose-400" />
+                        <LayoutGrid className="size-4 text-primary" />
                         <span>Ambientes</span>
                     </Button>
 
@@ -68,7 +68,7 @@ export const RestauranteAmbientes = ({
                                 : 'text-muted-foreground hover:text-foreground'
                         }`}
                     >
-                        <MapPin className="size-4 text-primary dark:text-rose-400" />
+                        <MapPin className="size-4 text-primary" />
                         <span>Plano de Mesas</span>
                     </Button>
                 </div>
@@ -94,33 +94,43 @@ export const RestauranteAmbientes = ({
                                     className="size-full object-cover transition duration-500 group-hover:scale-105"
                                     loading="lazy"
                                 />
-                                <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-xs font-bold text-white shadow-xs backdrop-blur-md">
-                                    <Users className="size-3 text-amber-300" />
-                                    <span>{ambiente.capacidad} pers.</span>
-                                    {ambiente.mesas_count > 0 && (
-                                        <>
-                                            <span className="opacity-40">
-                                                &middot;
+                                {(ambiente.capacidad > 0 ||
+                                    ambiente.mesas_count > 0) && (
+                                    <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-xs font-bold text-white shadow-xs backdrop-blur-md">
+                                        <Users className="size-3 text-amber-300" />
+                                        {ambiente.capacidad > 0 && (
+                                            <span>
+                                                {ambiente.capacidad} pers.
                                             </span>
+                                        )}
+                                        {ambiente.capacidad > 0 &&
+                                            ambiente.mesas_count > 0 && (
+                                                <span className="opacity-40">
+                                                    &middot;
+                                                </span>
+                                            )}
+                                        {ambiente.mesas_count > 0 && (
                                             <span className="text-amber-200">
                                                 {ambiente.mesas_count} mesas
                                             </span>
-                                        </>
-                                    )}
-                                </div>
+                                        )}
+                                    </div>
+                                )}
                                 <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-background/90 px-2.5 py-0.5 text-[10px] font-black text-foreground uppercase backdrop-blur-md">
                                     {ambiente.zona}
                                 </span>
                             </div>
 
                             <div className="flex grow flex-col p-5">
-                                <h3 className="text-base font-black tracking-tight text-foreground transition-colors group-hover:text-primary dark:group-hover:text-rose-400">
+                                <h3 className="text-base font-black tracking-tight text-foreground transition-colors group-hover:text-primary">
                                     {ambiente.nombre}
                                 </h3>
 
-                                <p className="mt-2 grow text-xs leading-relaxed text-muted-foreground">
-                                    {ambiente.descripcion}
-                                </p>
+                                {ambiente.descripcion && (
+                                    <p className="mt-2 grow text-xs leading-relaxed text-muted-foreground">
+                                        {ambiente.descripcion}
+                                    </p>
+                                )}
 
                                 {ambiente.caracteristicas &&
                                     ambiente.caracteristicas.length > 0 && (
@@ -132,7 +142,7 @@ export const RestauranteAmbientes = ({
                                                         key={idx}
                                                         className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground"
                                                     >
-                                                        <Check className="size-2.5 text-primary dark:text-rose-400" />
+                                                        <Check className="size-2.5 text-primary" />
                                                         {caract}
                                                     </span>
                                                 ))}
@@ -147,6 +157,7 @@ export const RestauranteAmbientes = ({
                 <div className="mt-8">
                     <RestaurantePlanoMesasVisual
                         mesas={mesas}
+                        ambientes={ambientes}
                         alAbrirReserva={alAbrirReserva}
                     />
                 </div>

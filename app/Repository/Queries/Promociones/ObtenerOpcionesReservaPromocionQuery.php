@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Queries\Promociones;
 
+use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Enums\HabitacionesEspacios\TipoEspacio;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Models\Habitaciones\Habitacion;
@@ -34,7 +35,7 @@ final readonly class ObtenerOpcionesReservaPromocionQuery
             return [];
         }
         $opciones = [];
-        foreach (Habitacion::query()->where('web', true)->where('estado', 1)->get() as $habitacion) {
+        foreach (Habitacion::query()->where('web', true)->where('estado', '!=', EstadoEspacio::Inactivo->value)->get() as $habitacion) {
             $opciones[] = $this->opcion($habitacion);
         }
         foreach (Servicio::query()->where('web', true)->where('estado', 1)->get() as $servicio) {

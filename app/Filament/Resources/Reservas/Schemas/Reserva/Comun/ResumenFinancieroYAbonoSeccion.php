@@ -243,7 +243,14 @@ final class ResumenFinancieroYAbonoSeccion
         $resumen = ResumenFinancieroVistaPrevia::calcular($get);
         $pagado = (float) ($record->total_pagado ?? 0);
         $total = is_numeric($resumen['total'] ?? null) ? (float) $resumen['total'] : 0.0;
+        $porcentaje = is_numeric($record->porcentaje_anticipo ?? null)
+            ? (float) $record->porcentaje_anticipo
+            : 50.0;
 
-        return round(max(0.0, ($total * 0.5) - $pagado), 2);
+        if ($porcentaje <= 0.0 || $porcentaje > 100.0) {
+            $porcentaje = 50.0;
+        }
+
+        return round(max(0.0, ($total * $porcentaje / 100) - $pagado), 2);
     }
 }

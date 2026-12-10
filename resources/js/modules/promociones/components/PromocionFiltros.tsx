@@ -102,7 +102,7 @@ export const PromocionFiltros = ({
                     )}
 
                     <div className="hidden items-center gap-1.5 text-xs font-bold text-muted-foreground sm:flex">
-                        <SlidersHorizontal className="size-3 text-primary dark:text-rose-400" />
+                        <SlidersHorizontal className="size-3 text-primary" />
                         <span>
                             {totalResultados}{' '}
                             {totalResultados === 1 ? 'oferta' : 'ofertas'}

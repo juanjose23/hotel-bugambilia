@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from '@inertiajs/react';
 import { format } from 'date-fns';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -92,6 +93,20 @@ export const useReservaMesaForm = ({
 
                 if (consulta === ultimaConsulta.current && !signal?.aborted) {
                     setDisponibilidad(data);
+
+                    const horaActual = getValues('hora');
+                    const primeraHora = data.horarios_disponibles[0]?.hora;
+
+                    if (
+                        primeraHora &&
+                        !data.horarios_disponibles.some(
+                            (horario) => horario.hora === horaActual,
+                        )
+                    ) {
+                        setValue('hora', primeraHora, {
+                            shouldValidate: true,
+                        });
+                    }
                 }
             } catch (err) {
                 if (consulta === ultimaConsulta.current && !signal?.aborted) {
@@ -109,7 +124,7 @@ export const useReservaMesaForm = ({
                 }
             }
         },
-        [getValues, clearErrors, setError],
+        [getValues, clearErrors, setError, setValue],
     );
 
     useEffect(() => {
@@ -177,6 +192,23 @@ export const useReservaMesaForm = ({
 
         try {
             const reservaDatos = await restaurantService.crearReservaMesa(data);
+
+            if (reservaDatos.requiere_pago_stripe) {
+                const urlPago = reservaDatos.url_pago;
+
+                if (!urlPago) {
+                    throw new Error(
+                        'La reserva está pendiente. No se recibió el enlace de pago.',
+                    );
+                }
+
+                await new Promise<void>((resolve) => {
+                    router.visit(urlPago, { onFinish: () => resolve() });
+                });
+
+                return;
+            }
+
             setReservaCreada(reservaDatos);
         } catch (err: unknown) {
             const msg =

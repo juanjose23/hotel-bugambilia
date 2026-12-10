@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Restaurante;
 
+use App\Http\Requests\Concerns\ReutilizaContactoDeReserva;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class CrearReservaMesaPublicaRequest extends FormRequest
 {
+    use ReutilizaContactoDeReserva;
+
     public function authorize(): bool
     {
         return true;

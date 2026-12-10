@@ -21,6 +21,8 @@ Route::post('/pagos/stripe/reservas/intento', [StripeReservaPaymentController::c
     ->name('pagos.stripe.reservas.intento');
 Route::post('/pagos/stripe/reservas/confirmar', [StripeReservaPaymentController::class, 'confirmarCliente'])
     ->name('pagos.stripe.reservas.confirmar');
+Route::post('/pagos/stripe/reservas/finalizar', [StripeReservaPaymentController::class, 'finalizarReserva'])
+    ->name('pagos.stripe.reservas.finalizar');
 Route::post('/stripe/webhook', [StripeReservaPaymentController::class, 'webhook'])
     ->name('stripe.webhook');
 

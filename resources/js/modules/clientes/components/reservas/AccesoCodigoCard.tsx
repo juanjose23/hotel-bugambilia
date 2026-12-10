@@ -26,7 +26,7 @@ export const AccesoCodigoCard = ({
             className={`rounded-3xl border border-border/80 bg-card p-6 shadow-sm transition-all sm:p-8 ${className}`}
         >
             <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                     <KeyRound className="size-5" />
                 </div>
                 <div>

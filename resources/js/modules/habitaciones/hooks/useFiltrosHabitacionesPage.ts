@@ -1,6 +1,8 @@
-import { router } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { useMemo, useState, useTransition } from 'react';
+import { extraerParametrosUrl } from '@/modules/shared/mappers';
 import type { RoomItem } from '@/modules/shared/types';
+import { filtrarHabitacionesAction } from '../actions';
 
 interface UseFiltrosHabitacionesPageProps {
     rooms: RoomItem[];
@@ -19,18 +21,15 @@ export const useFiltrosHabitacionesPage = ({
     initialCheckOut = '',
     initialHuespedes = 'todos',
 }: UseFiltrosHabitacionesPageProps) => {
-    // Leer parámetros de URL si no vienen por props
-    const urlParams =
-        typeof window !== 'undefined'
-            ? new URLSearchParams(window.location.search)
-            : null;
-    const defaultCheckIn = initialCheckIn || urlParams?.get('check_in') || '';
-    const defaultCheckOut =
-        initialCheckOut || urlParams?.get('check_out') || '';
+    const { url } = usePage();
+    const urlParams = extraerParametrosUrl(url);
+
+    const defaultCheckIn = initialCheckIn || urlParams.get('check_in') || '';
+    const defaultCheckOut = initialCheckOut || urlParams.get('check_out') || '';
     const defaultHuespedes =
         initialHuespedes !== 'todos'
             ? initialHuespedes
-            : urlParams?.get('huespedes') || 'todos';
+            : urlParams.get('huespedes') || 'todos';
 
     const [categoria, setCategoria] = useState<string>(
         selectedCategory || 'todas',
@@ -44,7 +43,6 @@ export const useFiltrosHabitacionesPage = ({
     >('popular');
     const [isPending, startTransition] = useTransition();
 
-    // Cálculo reactivo de noches
     const noches = useMemo(() => {
         if (!checkIn || !checkOut) {
             return 0;
@@ -65,41 +63,25 @@ export const useFiltrosHabitacionesPage = ({
     const manejarCambioCategoria = (nuevaCat: string) => {
         startTransition(() => {
             setCategoria(nuevaCat);
-            router.get(
-                '/habitaciones',
-                {
-                    categoria: nuevaCat === 'todas' ? undefined : nuevaCat,
-                    buscar: buscar || undefined,
-                    huespedes: huespedes === 'todos' ? undefined : huespedes,
-                    check_in: checkIn || undefined,
-                    check_out: checkOut || undefined,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace: true,
-                },
-            );
+            filtrarHabitacionesAction({
+                categoria: nuevaCat === 'todas' ? undefined : nuevaCat,
+                buscar: buscar || undefined,
+                huespedes: huespedes === 'todos' ? undefined : huespedes,
+                check_in: checkIn || undefined,
+                check_out: checkOut || undefined,
+            });
         });
     };
 
     const manejarSubmitBusqueda = () => {
         startTransition(() => {
-            router.get(
-                '/habitaciones',
-                {
-                    categoria: categoria === 'todas' ? undefined : categoria,
-                    buscar: buscar || undefined,
-                    huespedes: huespedes === 'todos' ? undefined : huespedes,
-                    check_in: checkIn || undefined,
-                    check_out: checkOut || undefined,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace: true,
-                },
-            );
+            filtrarHabitacionesAction({
+                categoria: categoria === 'todas' ? undefined : categoria,
+                buscar: buscar || undefined,
+                huespedes: huespedes === 'todos' ? undefined : huespedes,
+                check_in: checkIn || undefined,
+                check_out: checkOut || undefined,
+            });
         });
     };
 
@@ -111,14 +93,7 @@ export const useFiltrosHabitacionesPage = ({
             setCheckIn('');
             setCheckOut('');
             setOrden('popular');
-            router.get(
-                '/habitaciones',
-                {},
-                {
-                    preserveState: true,
-                    replace: true,
-                },
-            );
+            filtrarHabitacionesAction({});
         });
     };
 

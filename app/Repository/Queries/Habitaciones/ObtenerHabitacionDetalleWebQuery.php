@@ -15,7 +15,7 @@ final readonly class ObtenerHabitacionDetalleWebQuery
         $query = Habitacion::query()->with([
             'categoria', 'ubicacion', 'detalle', 'vistas', 'imagenes', 'precios.moneda',
             'politicas.penalizaciones', 'servicioAsignaciones.servicio', 'inventarioFijo.activo.producto.categoria',
-        ])->activas();
+        ])->visiblesWeb();
 
         if (ctype_digit($slug)) {
             /** @var Habitacion|null $habitacion */

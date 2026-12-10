@@ -5,12 +5,12 @@ import {
     Loader2,
     MapPin,
     CheckCircle2,
-    Sparkles,
+    UsersRound,
     ChevronDown,
     ChevronUp,
     UtensilsCrossed,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { AvailabilitySkeleton } from '@/modules/shared/components/skeletons/PageSkeleton';
 import { Button } from '@/modules/shared/components/ui/button';
@@ -21,16 +21,14 @@ import {
 } from '@/modules/shared/components/ui/field';
 import { Input } from '@/modules/shared/components/ui/input';
 import {
+    iconoTurno,
     iconoTurnoRapido,
     OPCIONES_COMENSALES,
-    TURNOS_RESTAURANTE,
 } from '../../constants';
 import type { FormReservaMesa } from '../../schemas/reservaMesaSchema';
 import type { DisponibilidadMesasResponse } from '../../services/restauranteService';
-import type { MesaData } from '../../types';
+import type { AmbienteData, MesaData } from '../../types';
 import { RestaurantePlanoMesasVisual } from '../RestaurantePlanoMesasVisual';
-
-export type TurnoFiltro = 'todos' | 'Desayuno' | 'Almuerzo' | 'Cena';
 
 export interface PasoMesaHorarioProps {
     register: UseFormRegister<FormReservaMesa>;
@@ -41,6 +39,7 @@ export interface PasoMesaHorarioProps {
     adultosSeleccionados: number;
     espacioIdSeleccionado: number | null | undefined;
     mesas: MesaData[];
+    ambientes?: AmbienteData[];
     cambiarFecha: (fecha: string) => void;
     seleccionarHora: (hora: string) => void;
     ajustarComensales: (delta: number) => void;
@@ -58,6 +57,7 @@ export const RestaurantePasoMesaHorario = ({
     adultosSeleccionados,
     espacioIdSeleccionado,
     mesas,
+    ambientes = [],
     cambiarFecha,
     seleccionarHora,
     ajustarComensales,
@@ -65,10 +65,8 @@ export const RestaurantePasoMesaHorario = ({
     seleccionarMesaEnPlano,
     variante = 'pagina',
 }: PasoMesaHorarioProps) => {
-    const [filtroTurno, setFiltroTurno] = useState<TurnoFiltro>('todos');
+    const [filtroTurno, setFiltroTurno] = useState<string>('todos');
     const [mostrarPlanoAvanzado, setMostrarPlanoAvanzado] = useState(false);
-    const [zonaPreferencia, setZonaPreferencia] =
-        useState<string>('cualquiera');
     const [mesaSeleccionadaManual, setMesaSeleccionadaManual] =
         useState<MesaData | null>(null);
 
@@ -80,13 +78,41 @@ export const RestaurantePasoMesaHorario = ({
         ? disponibilidad?.mesa_asignada
         : null;
 
+    const turnosDisponibles = useMemo(() => {
+        const turnos = new Set(
+            (disponibilidad?.horarios_disponibles ?? []).map(
+                (slot) => slot.turno,
+            ),
+        );
+
+        return ['todos', ...Array.from(turnos)];
+    }, [disponibilidad]);
+
+    const turnoActivo = turnosDisponibles.includes(filtroTurno)
+        ? filtroTurno
+        : 'todos';
+
+    const opcionesComensales = useMemo(() => {
+        const capacidades = Array.from(
+            new Set(
+                mesas
+                    .map((mesa) => mesa.capacidad)
+                    .filter((capacidad) => capacidad > 0),
+            ),
+        ).sort((a, b) => a - b);
+
+        return capacidades.length > 0
+            ? capacidades.slice(0, 6)
+            : OPCIONES_COMENSALES;
+    }, [mesas]);
+
     const horariosFiltrados =
         disponibilidad?.horarios_disponibles.filter((slot) => {
-            if (filtroTurno === 'todos') {
+            if (turnoActivo === 'todos') {
                 return true;
             }
 
-            return slot.turno === filtroTurno;
+            return slot.turno === turnoActivo;
         }) ?? [];
 
     const manejarSeleccionMesa = (mesa: MesaData) => {
@@ -103,7 +129,7 @@ export const RestaurantePasoMesaHorario = ({
                 }`}
             >
                 <div className="flex items-center gap-3 border-b border-border/60 pb-4">
-                    <div className="flex size-10 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary dark:text-rose-400">
+                    <div className="flex size-10 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
                         <UtensilsCrossed className="size-5" />
                     </div>
                     <div>
@@ -143,7 +169,7 @@ export const RestaurantePasoMesaHorario = ({
                     <Field>
                         <FieldLabel className="flex items-center justify-between text-xs font-bold text-foreground">
                             <span className="flex items-center gap-1.5">
-                                <Users className="size-3.5 text-primary dark:text-rose-400" />
+                                <Users className="size-3.5 text-primary" />
                                 Personas *
                             </span>
                             <span className="text-[11px] font-normal text-muted-foreground">
@@ -196,7 +222,7 @@ export const RestaurantePasoMesaHorario = ({
                     <span className="text-xs font-bold text-muted-foreground">
                         Atajos rápidos:
                     </span>
-                    {OPCIONES_COMENSALES.map((num) => (
+                    {opcionesComensales.map((num) => (
                         <Button
                             key={num}
                             type="button"
@@ -234,19 +260,20 @@ export const RestaurantePasoMesaHorario = ({
 
                     {/* Selector de Turno */}
                     <div className="flex items-center gap-1.5 rounded-2xl border border-border/60 bg-muted/40 p-1 text-xs">
-                        {TURNOS_RESTAURANTE.map((turno) => {
-                            const activo = filtroTurno === turno.id;
-                            const Icon = turno.icono;
+                        {turnosDisponibles.map((turno) => {
+                            const activo = turnoActivo === turno;
+                            const Icon =
+                                turno === 'todos'
+                                    ? UtensilsCrossed
+                                    : iconoTurno(turno);
 
                             return (
                                 <Button
-                                    key={turno.id}
+                                    key={turno}
                                     type="button"
                                     variant={activo ? 'default' : 'ghost'}
                                     size="sm"
-                                    onClick={() =>
-                                        setFiltroTurno(turno.id as TurnoFiltro)
-                                    }
+                                    onClick={() => setFiltroTurno(turno)}
                                     className={`flex h-auto flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition-all ${
                                         activo
                                             ? 'bg-background font-black text-foreground shadow-xs'
@@ -254,7 +281,9 @@ export const RestaurantePasoMesaHorario = ({
                                     }`}
                                 >
                                     <Icon className="size-3.5" />
-                                    <span>{turno.label}</span>
+                                    <span>
+                                        {turno === 'todos' ? 'Todos' : turno}
+                                    </span>
                                 </Button>
                             );
                         })}
@@ -322,7 +351,7 @@ export const RestaurantePasoMesaHorario = ({
             >
                 <div className="flex items-center justify-between">
                     <div>
-                        <span className="text-[11px] font-black tracking-wider text-primary uppercase dark:text-rose-400">
+                        <span className="text-[11px] font-black tracking-wider text-primary uppercase">
                             Disponibilidad Confirmada
                         </span>
                         <h4 className="mt-0.5 text-base font-black text-foreground">
@@ -330,18 +359,18 @@ export const RestaurantePasoMesaHorario = ({
                         </h4>
                     </div>
 
-                    <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-black text-emerald-600 dark:text-emerald-400">
+                    <div className="flex items-center gap-1.5 rounded-full bg-success-surface px-3 py-1 text-xs font-black text-success">
                         <CheckCircle2 className="size-4" />
                         <span>Mesa Garantizada</span>
                     </div>
                 </div>
 
                 {/* Tarjeta de Mesa Asignada */}
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 dark:bg-rose-950/20">
+                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <div className="flex items-center gap-2">
-                                <Sparkles className="size-4 text-primary dark:text-rose-400" />
+                                <UsersRound className="size-4 text-primary" />
                                 <span className="text-sm font-black text-foreground">
                                     {disponibilidad?.requiere_union
                                         ? `Mesa unida para ${adultosSeleccionados} personas`
@@ -355,34 +384,6 @@ export const RestaurantePasoMesaHorario = ({
                                     ? `Unión de mesas (${disponibilidad.mesas_sugeridas_union.map((m) => m.nombre).join(' + ')}) preparada para tu grupo.`
                                     : 'Mesa compatible con tu horario y grupo sin demoras a la llegada.'}
                             </p>
-                        </div>
-
-                        {/* Preferencia de Ambiente */}
-                        <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-center">
-                            <span className="mr-1 text-[11px] font-bold text-muted-foreground">
-                                Ambiente:
-                            </span>
-                            {['Cualquiera', 'Interior', 'Terraza'].map(
-                                (zona) => (
-                                    <button
-                                        key={zona}
-                                        type="button"
-                                        onClick={() =>
-                                            setZonaPreferencia(
-                                                zona.toLowerCase(),
-                                            )
-                                        }
-                                        className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
-                                            zonaPreferencia ===
-                                            zona.toLowerCase()
-                                                ? 'bg-primary text-primary-foreground shadow-xs'
-                                                : 'border border-border bg-background text-muted-foreground hover:text-foreground'
-                                        }`}
-                                    >
-                                        {zona}
-                                    </button>
-                                ),
-                            )}
                         </div>
                     </div>
                 </div>
@@ -419,6 +420,7 @@ export const RestaurantePasoMesaHorario = ({
                             </p>
                             <RestaurantePlanoMesasVisual
                                 mesas={mesas}
+                                ambientes={ambientes}
                                 mesaSeleccionadaId={
                                     mesaSeleccionadaManual?.id ||
                                     mesaAsignada?.id ||

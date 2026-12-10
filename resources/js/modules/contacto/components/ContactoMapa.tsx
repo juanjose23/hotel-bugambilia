@@ -27,7 +27,7 @@ export const ContactoMapa = () => {
 
                 <div className="mt-4 space-y-2.5 rounded-2xl border border-border/80 bg-background/60 p-4 text-xs">
                     <div className="flex items-start gap-2 text-foreground">
-                        <MapPin className="size-4 shrink-0 text-primary dark:text-rose-400" />
+                        <MapPin className="size-4 shrink-0 text-primary" />
                         <span className="font-semibold">
                             Salida Sur Estelí, Restaurante Absoluto 1c. Oeste,
                             2c. Sur, 1c. Oeste.
@@ -69,7 +69,7 @@ export const ContactoMapa = () => {
                                 'cursor-pointer rounded-full border-border bg-card text-xs font-bold text-foreground hover:bg-accent active:scale-95',
                         })}
                     >
-                        <Navigation className="size-3.5 text-primary dark:text-rose-400" />
+                        <Navigation className="size-3.5 text-primary" />
                         <span>Abrir en Google Maps</span>
                     </a>
 

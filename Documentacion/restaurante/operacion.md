@@ -65,23 +65,23 @@ Un error de validación exige corregir la entrada; un error después de un enví
 
 **Pruebas relacionadas por referencia de clase (no ejecutadas en esta actualización):** [RestauranteInterfazBrowserTest](../../tests/Browser/RestauranteInterfazBrowserTest.php); [FlujoRestauranteTest](../../tests/Feature/Restaurante/FlujoRestauranteTest.php); [UnirMesasTest](../../tests/Feature/Restaurante/UnirMesasTest.php); [VentaProductosRestauranteTest](../../tests/Feature/Restaurante/VentaProductosRestauranteTest.php)
 
-### RESTAURANTE-03 — Pedido público, kiosco y delivery
+### RESTAURANTE-03 — Pedido público y kiosco
 
-**Responsable y acceso:** Cliente; mesero/POS; cocina; encargado de entrega; cajero. Aplican los controles de acceso indicados arriba según la acción.
+**Responsable y acceso:** Cliente; mesero/POS; cocina; cajero. Aplican los controles de acceso indicados arriba según la acción.
 
-**Disparador y entradas:** Carrito, modalidad, cliente, dirección/zona y pago.
+**Disparador y entradas:** Carrito, modalidad, cliente y pago.
 
 **Secuencia:**
 
 1. Crear pedido.
 2. preparar cuenta.
 3. confirmar kiosco/canal.
-4. validar zona y condiciones.
+4. validar condiciones.
 5. enviar a cocina según flujo.
 
-**Salida y efecto:** Pedido público con cuenta y estado real; entrega y cobro continúan por sus operaciones.
+**Salida y efecto:** Pedido público con cuenta y estado real; el cobro continúa por sus operaciones.
 
-**Excepciones y recuperación:** Zona no atendida, importe/precio cambiado o pago pendiente; no prometer entrega sólo por crear carrito.
+**Excepciones y recuperación:** Importe/precio cambiado o pago pendiente; no prometer el pedido sólo por crear carrito.
 
 **Aceptación por ejecutar:** comprobar la salida descrita con un caso válido; repetir con estado/entrada inválidos y con un actor sin permiso/propiedad cuando corresponda. En operaciones monetarias o físicas, comparar saldos y movimientos antes/después, incluidos reintentos sólo si existe garantía de idempotencia.
 

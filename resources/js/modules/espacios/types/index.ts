@@ -74,12 +74,16 @@ export interface EspaciosPageProps {
 }
 
 export interface EspacioDetalleProps {
+    fechaMinima: string;
+    whatsappEventos?: string | null;
     space: EspacioItem;
     similarSpaces?: EspacioSimilarItem[];
     opcionesReserva?: Record<string, unknown>;
 }
 
 export interface EspacioReservarProps {
+    fechaMinima: string;
+    whatsappEventos?: string | null;
     space: EspacioItem;
     similarSpaces?: EspacioSimilarItem[];
     opcionesReserva?: Record<string, unknown>;

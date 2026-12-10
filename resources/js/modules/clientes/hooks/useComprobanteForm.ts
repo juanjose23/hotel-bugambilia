@@ -4,19 +4,19 @@ import { useForm } from 'react-hook-form';
 import { comprobanteSchema } from '../schemas/comprobanteSchema';
 import type { ComprobanteForm } from '../schemas/comprobanteSchema';
 
-export function useComprobanteForm(cuentaId: number) {
+export function useComprobanteForm(cuentaId: number, fechaActual: string) {
     const form = useForm<ComprobanteForm>({
         resolver: zodResolver(comprobanteSchema),
         defaultValues: {
             banco_id: '',
             importe: '',
-            fecha: new Date().toLocaleDateString('en-CA'),
+            fecha: fechaActual,
             referencia: '',
-            clave: crypto.randomUUID(),
+            clave: '',
             aclaracion_id: null,
         },
     });
-    const enviar = form.handleSubmit(async (values) => {
+    const validarYEnviar = form.handleSubmit(async (values) => {
         const data = new FormData();
         data.set('banco_id', values.banco_id);
         data.set('importe', values.importe);
@@ -45,9 +45,9 @@ export function useComprobanteForm(cuentaId: number) {
                     form.reset({
                         banco_id: '',
                         importe: '',
-                        fecha: new Date().toLocaleDateString('en-CA'),
+                        fecha: fechaActual,
                         referencia: '',
-                        clave: crypto.randomUUID(),
+                        clave: '',
                         aclaracion_id: null,
                     });
                 },
@@ -55,6 +55,14 @@ export function useComprobanteForm(cuentaId: number) {
             }),
         );
     });
+
+    const enviar: typeof validarYEnviar = (evento) => {
+        if (!form.getValues('clave')) {
+            form.setValue('clave', crypto.randomUUID());
+        }
+
+        return validarYEnviar(evento);
+    };
 
     return { form, enviar };
 }

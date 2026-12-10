@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
-import { useMemo, useState, useTransition } from 'react';
-import type { ServicioItem } from '../types';
+import { useState } from 'react';
+import type { ServicioItem } from '../dtos';
 
 interface UseFiltrosServiciosProps {
     services: ServicioItem[];
@@ -17,24 +17,25 @@ export const useFiltrosServicios = ({
         selectedCategory || 'todas',
     );
     const [buscar, setBuscar] = useState<string>(searchQuery || '');
-    const [isPending, startTransition] = useTransition();
+    const [isPending, setIsPending] = useState(false);
+    const opciones = {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        onStart: () => setIsPending(true),
+        onFinish: () => setIsPending(false),
+    };
 
     const manejarCambioCategoria = (nuevaCat: string) => {
-        startTransition(() => {
-            setCategoria(nuevaCat);
-            router.get(
-                '/servicios',
-                {
-                    categoria: nuevaCat === 'todas' ? undefined : nuevaCat,
-                    buscar: buscar || undefined,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace: true,
-                },
-            );
-        });
+        setCategoria(nuevaCat);
+        router.get(
+            '/servicios',
+            {
+                categoria: nuevaCat === 'todas' ? undefined : nuevaCat,
+                buscar: buscar || undefined,
+            },
+            opciones,
+        );
     };
 
     const manejarCambioBusqueda = (nuevaBusqueda: string) => {
@@ -43,61 +44,23 @@ export const useFiltrosServicios = ({
 
     const manejarSubmitBusqueda = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        startTransition(() => {
-            router.get(
-                '/servicios',
-                {
-                    categoria: categoria === 'todas' ? undefined : categoria,
-                    buscar: buscar || undefined,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace: true,
-                },
-            );
-        });
+        router.get(
+            '/servicios',
+            {
+                categoria: categoria === 'todas' ? undefined : categoria,
+                buscar: buscar || undefined,
+            },
+            opciones,
+        );
     };
 
     const manejarReset = () => {
-        startTransition(() => {
-            setCategoria('todas');
-            setBuscar('');
-            router.get(
-                '/servicios',
-                {},
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace: true,
-                },
-            );
-        });
+        setCategoria('todas');
+        setBuscar('');
+        router.get('/servicios', {}, opciones);
     };
 
-    // Filtrado del cliente para respuesta inmediata
-    const serviciosFiltrados = useMemo(() => {
-        return services.filter((servicio) => {
-            const coincideCategoria =
-                categoria === 'todas' ||
-                servicio.categoria
-                    ?.toLowerCase()
-                    .includes(categoria.toLowerCase());
-
-            const terminoBusqueda = buscar.toLowerCase().trim();
-            const coincideBusqueda =
-                !terminoBusqueda ||
-                servicio.nombre.toLowerCase().includes(terminoBusqueda) ||
-                (servicio.descripcion
-                    ?.toLowerCase()
-                    .includes(terminoBusqueda) ??
-                    false) ||
-                (servicio.categoria?.toLowerCase().includes(terminoBusqueda) ??
-                    false);
-
-            return coincideCategoria && coincideBusqueda;
-        });
-    }, [services, categoria, buscar]);
+    const serviciosFiltrados = services;
 
     return {
         filtros: { categoria, buscar },

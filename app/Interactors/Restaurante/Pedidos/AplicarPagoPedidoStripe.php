@@ -52,7 +52,7 @@ final readonly class AplicarPagoPedidoStripe
                 || (is_numeric($importe) ? (int) $importe : -1) !== $this->montoMenor->ejecutar((float) $transaccion->monto, $transaccion->moneda->codigo)) {
                 throw new DomainException('El importe, moneda o cuenta del pago no coincide con el pedido.');
             }
-            $confirmada = $this->confirmarPago->ejecutar($transaccion, $referencia, $webhook !== [] ? $webhook : $intent);
+            $confirmada = $this->confirmarPago->ejecutar($transaccion, $referencia, $webhook !== [] ? $webhook : $intent, capturaStripeVerificada: true);
             $this->persistencia->actualizar($confirmada, ['response_payload' => $intent]);
 
             return $confirmada->refresh();

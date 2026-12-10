@@ -46,7 +46,7 @@ final class PortalReservasController extends Controller
             ]);
         }
 
-        $dashboardData = $this->obtenerDashboard->ejecutar($user);
+        $dashboardData = $this->obtenerDashboard->ejecutar($user, incluirPedidos: false);
 
         return Inertia::render('portal/MisReservas', [
             'reservas_activas' => $dashboardData['reservas_activas'],

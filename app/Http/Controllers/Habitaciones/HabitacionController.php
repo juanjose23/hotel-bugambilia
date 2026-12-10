@@ -22,12 +22,16 @@ final class HabitacionController extends Controller
     {
         $categoria = $request->string('categoria')->toString();
         $busqueda = $request->string('buscar')->toString();
-        $huespedes = $request->integer('huespedes');
+        $huespedes = $request->integer('huespedes', $request->integer('personas'));
+        $checkIn = $this->parseFecha($request->string('check_in')->toString());
+        $checkOut = $this->parseFecha($request->string('check_out')->toString());
 
         $paginator = $interactor->ejecutar(
             categoria: $categoria !== '' ? $categoria : null,
             busqueda: $busqueda !== '' ? $busqueda : null,
             huespedes: $huespedes > 0 ? $huespedes : null,
+            checkIn: $checkIn,
+            checkOut: $checkOut,
         );
 
         return Inertia::render('habitaciones/Habitaciones', [
@@ -37,6 +41,19 @@ final class HabitacionController extends Controller
             'searchQuery' => $busqueda,
             'pagination' => FormatearPaginacion::ejecutar($paginator),
         ]);
+    }
+
+    private function parseFecha(string $valor): ?CarbonImmutable
+    {
+        if (trim($valor) === '') {
+            return null;
+        }
+
+        try {
+            return CarbonImmutable::parse($valor)->startOfDay();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     public function show(string $slug, ObtenerHabitacionDetalle $interactor): Response

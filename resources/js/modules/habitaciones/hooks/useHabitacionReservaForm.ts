@@ -1,9 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { usePage } from '@inertiajs/react';
 import { useForm, useWatch } from 'react-hook-form';
 import {
     calcularNoches,
     verificarConflictoFechas,
 } from '@/modules/reservas/utils/reservaCalculos';
+import { extraerParametrosUrl } from '@/modules/shared/mappers';
+import { abrirConsultaHabitacionWhatsAppAction } from '../actions';
+import { mapearMensajeWhatsAppHabitacion } from '../mappers';
 import type { HabitacionReservaFormValues } from '../schemas/habitacionReservaSchema';
 import { habitacionReservaSchema } from '../schemas/habitacionReservaSchema';
 import type { HabitacionDetalleData } from '../types';
@@ -19,14 +23,13 @@ export const useHabitacionReservaForm = ({
     telefonoWhatsApp = '50587136805',
     diasAgotados = [],
 }: UseHabitacionReservaFormProps) => {
-    const urlParams =
-        typeof window !== 'undefined'
-            ? new URLSearchParams(window.location.search)
-            : null;
-    const initialCheckIn = urlParams?.get('check_in') || '';
-    const initialCheckOut = urlParams?.get('check_out') || '';
+    const { url } = usePage();
+    const urlParams = extraerParametrosUrl(url);
+
+    const initialCheckIn = urlParams.get('check_in') || '';
+    const initialCheckOut = urlParams.get('check_out') || '';
     const initialHuespedes =
-        urlParams?.get('huespedes') || String(room.capacidad || 2);
+        urlParams.get('huespedes') || String(room.capacidad || 2);
 
     const form = useForm<HabitacionReservaFormValues>({
         resolver: zodResolver(habitacionReservaSchema),
@@ -62,26 +65,18 @@ export const useHabitacionReservaForm = ({
     );
 
     const onSubmit = (data: HabitacionReservaFormValues) => {
-        const moneda = room.moneda || '$';
-        const telefonoLimpio = telefonoWhatsApp.replace(/\D/g, '');
-        const mensaje =
-            `¡Hola Hotel Bugambilias! 👋\n\n` +
-            `Deseo reservar la suite:\n` +
-            `🏨 *${room.nombre}* (${room.categoria || 'Habitación'})\n` +
-            `📅 *Llegada:* ${data.check_in}\n` +
-            `📅 *Salida:* ${data.check_out}\n` +
-            `🌙 *Noches:* ${noches}\n` +
-            `👥 *Huéspedes:* ${data.huespedes} personas\n` +
-            `💵 *Total estimado:* ${moneda}${totalEstimado}\n` +
-            (data.notas ? `📝 *Notas:* ${data.notas}\n\n` : `\n`) +
-            `¿Tienen disponibilidad para estas fechas?`;
-
-        const url = `https://wa.me/${telefonoLimpio}?text=${encodeURIComponent(mensaje)}`;
-
-        window.open(url, '_blank', 'noopener,noreferrer');
+        const enlace = mapearMensajeWhatsAppHabitacion(
+            room,
+            data,
+            noches,
+            totalEstimado,
+            telefonoWhatsApp,
+        );
+        abrirConsultaHabitacionWhatsAppAction(enlace);
     };
 
     return {
+        form,
         register,
         handleSubmit: handleSubmit(onSubmit),
         setValue,

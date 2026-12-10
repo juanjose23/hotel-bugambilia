@@ -31,23 +31,19 @@ final class EspacioController extends Controller
         ObtenerEspacioDetalle $interactor,
         ObtenerOpcionesReserva $opciones,
     ): Response|RedirectResponse {
-        $detalle = $interactor->ejecutar($slug);
-        $space = $detalle['space'];
-
-        if (! empty($space['es_restaurante']) || (is_string($space['tipo'] ?? null) && strtolower($space['tipo']) === 'restaurante') || $slug === 'restaurante') {
-            return to_route('restaurante');
-        }
-
-        $rawId = $space['id'] ?? null;
-        $espacioId = is_numeric($rawId) ? (int) $rawId : 0;
-
-        return Inertia::render('espacios/EspacioDetalle', [
-            ...$detalle,
-            'opcionesReserva' => $opciones->ejecutar($espacioId),
-        ]);
+        return $this->renderizarEspacio('espacios/EspacioDetalle', $slug, $interactor, $opciones);
     }
 
     public function mostrarReserva(
+        string|int $slug,
+        ObtenerEspacioDetalle $interactor,
+        ObtenerOpcionesReserva $opciones,
+    ): Response|RedirectResponse {
+        return $this->renderizarEspacio('espacios/EspacioReservar', $slug, $interactor, $opciones);
+    }
+
+    private function renderizarEspacio(
+        string $pagina,
         string|int $slug,
         ObtenerEspacioDetalle $interactor,
         ObtenerOpcionesReserva $opciones,
@@ -62,8 +58,10 @@ final class EspacioController extends Controller
         $rawId = $space['id'] ?? null;
         $espacioId = is_numeric($rawId) ? (int) $rawId : 0;
 
-        return Inertia::render('espacios/EspacioReservar', [
+        return Inertia::render($pagina, [
             ...$detalle,
+            'fechaMinima' => now('America/Managua')->toDateString(),
+            'whatsappEventos' => config('hotel.eventos.whatsapp'),
             'opcionesReserva' => $opciones->ejecutar($espacioId),
         ]);
     }

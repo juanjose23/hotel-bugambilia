@@ -38,7 +38,7 @@ export const HeaderMenuMovil = ({
                     className={buttonVariants({
                         variant: 'outline',
                         size: 'icon',
-                        className: 'cursor-pointer rounded-full',
+                        className: 'size-11 rounded-full',
                     })}
                     aria-label="Abrir menú"
                 >
@@ -49,7 +49,7 @@ export const HeaderMenuMovil = ({
                         <>
                             <DropdownMenuLabel className="rounded-lg bg-muted/40 p-2.5">
                                 <div className="flex items-center gap-2.5">
-                                    <div className="flex size-7 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-rose-400 text-[10px] font-black text-white">
+                                    <div className="flex size-7 items-center justify-center rounded-full bg-linear-to-tr from-primary to-rose-400 text-[10px] font-black text-white">
                                         {iniciales}
                                     </div>
                                     <div className="min-w-0 flex-1">
@@ -85,7 +85,7 @@ export const HeaderMenuMovil = ({
                                     onClick={() => {
                                         window.location.href = '/admin';
                                     }}
-                                    className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary dark:text-rose-400"
+                                    className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary"
                                 >
                                     <LayoutDashboard className="size-3.5" />
                                     <span>Panel Admin</span>

@@ -24,6 +24,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class EspacioResource extends Resource
@@ -41,6 +42,12 @@ class EspacioResource extends Resource
     protected static ?string $pluralModelLabel = 'Ambientes y Espacios';
 
     protected static ?int $navigationSort = 2;
+
+    /** @return Builder<Espacio> */
+    public static function getEloquentQuery(): Builder
+    {
+        return Espacio::query()->with(['ubicacion', 'padre.ubicacion']);
+    }
 
     public static function form(Schema $schema): Schema
     {

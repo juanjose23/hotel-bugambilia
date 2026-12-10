@@ -16,6 +16,7 @@ use App\Interactors\Facturacion\Stripe\MarcarPagoStripeFallido;
 use App\Interactors\Facturacion\Stripe\ProcesarReembolsoStripeWebhook;
 use App\Interactors\Facturacion\Stripe\ResolverReservaPagoStripe;
 use App\Interactors\Reservas\Gestion\CancelarReservaPorPagoFallido;
+use App\Interactors\Reservas\Gestion\FinalizarReservaPasarela;
 use App\Interactors\Restaurante\Pedidos\AplicarPagoPedidoStripe;
 use App\Repository\Queries\Facturacion\ObtenerTransaccionPorReferenciaQuery;
 use DomainException;
@@ -126,6 +127,56 @@ final class StripeReservaPaymentController extends Controller
         ]);
     }
 
+    public function finalizarReserva(
+        Request $request,
+        FinalizarReservaPasarela $finalizarReserva,
+    ): JsonResponse {
+        /** @var array{payment_intent_id: string} $datos */
+        $datos = $request->validate([
+            'payment_intent_id' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $reserva = $finalizarReserva->ejecutar((string) $datos['payment_intent_id']);
+        } catch (StripeApiException $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => 'No se pudo verificar el pago con Stripe. Intente nuevamente.',
+                'error' => 'stripe_api_error',
+                'details' => app()->hasDebugModeEnabled() ? $exception->details() : null,
+            ], 502);
+        } catch (DomainException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => app()->hasDebugModeEnabled()
+                    ? $exception->getMessage()
+                    : 'No se pudo completar la reserva.',
+            ], 500);
+        }
+
+        $reserva->loadMissing('habitacion');
+
+        return response()->json([
+            'message' => "Reserva {$reserva->codigo_reserva} confirmada correctamente.",
+            'reserva' => [
+                'id' => $reserva->id,
+                'codigo_reserva' => $reserva->codigo_reserva,
+                'tipo_pago' => $reserva->tipo_pago->value,
+                'estado' => $reserva->estado->value,
+                'total' => (float) $reserva->total,
+                'total_pagado' => (float) $reserva->total_pagado,
+                'saldo' => (float) $reserva->saldo,
+                'fecha_check_in' => $reserva->fecha_check_in?->format('Y-m-d'),
+                'fecha_check_out' => $reserva->fecha_check_out?->format('Y-m-d'),
+                'habitacion_nombre' => $reserva->habitacion?->nombre,
+            ],
+        ]);
+    }
+
     public function webhook(
         Request $request,
         VerificarFirmaWebhookStripe $verificarFirma,
@@ -134,6 +185,7 @@ final class StripeReservaPaymentController extends Controller
         ProcesarReembolsoStripeWebhook $procesarReembolso,
         CancelarReservaPorPagoFallido $cancelarPorPagoFallido,
         AplicarPagoPedidoStripe $aplicarPagoPedido,
+        FinalizarReservaPasarela $finalizarReserva,
         ObtenerTransaccionPorReferenciaQuery $transacciones,
     ): JsonResponse {
         $payload = $request->getContent();
@@ -199,9 +251,24 @@ final class StripeReservaPaymentController extends Controller
         try {
             $registrada = $transacciones->ejecutar($paymentIntentId);
             $pedidoId = $registrada?->request_payload['pedido_id'] ?? null;
-            $transaccion = is_numeric($pedidoId)
-                ? $aplicarPagoPedido->ejecutar((int) $pedidoId, $paymentIntentId, $object, $evento)
-                : $confirmarPago->ejecutarParaReserva($paymentIntentId, $evento);
+
+            $esBorradorReserva = ! is_numeric($pedidoId)
+                && $registrada !== null
+                && $registrada->reserva_id === null
+                && ($registrada->request_payload['tipo_flujo'] ?? null) === 'reserva';
+
+            if ($esBorradorReserva) {
+                $finalizarReserva->ejecutar($paymentIntentId);
+                $transaccion = $transacciones->ejecutar($paymentIntentId);
+            } elseif (is_numeric($pedidoId)) {
+                $transaccion = $aplicarPagoPedido->ejecutar((int) $pedidoId, $paymentIntentId, $object, $evento);
+            } else {
+                $transaccion = $confirmarPago->ejecutarParaReserva($paymentIntentId, $evento);
+            }
+
+            if ($transaccion === null) {
+                return response()->json(['message' => 'No se encontró la transacción del pago.'], 404);
+            }
         } catch (DomainException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }

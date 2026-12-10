@@ -10,15 +10,12 @@ use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Enums\Restaurante\EstadoItemPedido;
 use App\Enums\Restaurante\EstadoPedido;
 use App\Enums\Restaurante\MotivoTransicionMesa;
-use App\Enums\Shared\EstadoGeneral;
 use App\Interactors\Cuentas\Gestion\RecalcularCuenta;
 use App\Interactors\Restaurante\Cocina\AnularItemPedido;
 use App\Interactors\Restaurante\Mesas\CambiarEstadoMesa;
 use App\Notifications\Restaurante\NotificadorRestaurante;
 use App\Repository\Models\Restaurante\Pedido;
-use App\Repository\Persistencia\Cuentas\CuentaRepositorioInterface;
 use App\Repository\Persistencia\Restaurante\RestauranteRepositorioInterface;
-use App\Repository\Queries\Restaurante\Pedidos\ObtenerCargoEnvioPedidoQuery;
 use App\Repository\Queries\Restaurante\Pedidos\ObtenerPedidoParaConfirmacionPagoQuery;
 use App\Repository\Queries\Restaurante\Pedidos\ObtenerSeguimientoPedidoQuery;
 use App\WebServices\Stripe\StripePaymentIntentClient;
@@ -34,9 +31,7 @@ final readonly class CancelarPedido
         private ValidarTransicionPedido $validarTransicion,
         private AnularItemPedido $anularItem,
         private ObtenerPedidoParaConfirmacionPagoQuery $pedidosBloqueados,
-        private ObtenerCargoEnvioPedidoQuery $cargoEnvio,
         private ObtenerSeguimientoPedidoQuery $seguimiento,
-        private CuentaRepositorioInterface $cuentas,
         private RecalcularCuenta $recalcularCuenta,
         private StripePaymentIntentClient $stripe,
 
@@ -64,10 +59,6 @@ final readonly class CancelarPedido
                 }
             }
 
-            $envio = $this->cargoEnvio->ejecutar($pedido);
-            if ($envio !== null && ! $pedido->items->contains(fn ($item): bool => $item->estado === EstadoItemPedido::SERVIDO)) {
-                $this->cuentas->actualizarDetalle($envio, ['estado' => EstadoGeneral::Inactivo->value, 'anulado_en' => now()]);
-            }
             if ($cuenta !== null) {
                 $this->recalcularCuenta->ejecutar($cuenta);
             }

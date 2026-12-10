@@ -22,6 +22,8 @@
     --color-accent-foreground: var(--accent-foreground);
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-success-surface: var(--success-surface);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
@@ -118,6 +120,8 @@
     --popover-foreground: oklch(0.18 0.02 260);
     --primary: oklch(0.3 0.19 358);
     --primary-foreground: oklch(1 0 0);
+    --success: var(--color-emerald-700);
+    --success-surface: color-mix(in oklab, var(--color-emerald-500) 10%, transparent);
     --secondary: oklch(0.96 0.005 260);
     --secondary-foreground: oklch(0.3 0.19 358);
     --muted: oklch(0.96 0.005 260);
@@ -162,6 +166,7 @@
     --popover-foreground: oklch(0.96 0.005 260);
     --primary: oklch(0.48 0.18 358);
     --primary-foreground: oklch(1 0 0);
+    --success: var(--color-emerald-400);
     --secondary: oklch(0.22 0.01 260);
     --secondary-foreground: oklch(0.96 0.005 260);
     --muted: oklch(0.22 0.01 260);
@@ -319,4 +324,20 @@
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
     }
+}
+
+@utility site-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.public-site {
+    --hotel-accent: #153930;
+    --public-scroll-offset: 8rem;
+}
+
+.public-site :where([id]) {
+    scroll-margin-block-start: var(--public-scroll-offset);
 }
