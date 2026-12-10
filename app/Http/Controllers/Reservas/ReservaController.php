@@ -13,6 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Reservas\CrearReservaRequest;
 use App\Interactors\Reservas\Gestion\CancelarReserva;
 use App\Interactors\Reservas\Gestion\CrearReserva;
+use App\Interactors\Reservas\Gestion\ResolverClienteDeCuenta;
 use App\Repository\Models\Reservas\Reserva;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -28,27 +29,40 @@ final class ReservaController extends Controller
         private readonly CancelarReserva $cancelarReserva,
     ) {}
 
-    public function crear(CrearReservaRequest $request): JsonResponse|RedirectResponse
+    public function crear(CrearReservaRequest $request, ResolverClienteDeCuenta $resolverCliente): JsonResponse|RedirectResponse
     {
         $datos = $request->validated();
         $datos['origen_pago_reserva'] = 'publico';
+
+        if ($request->routeIs('espacios.reservas.crear', 'servicios.reservas.crear')) {
+            $esServicio = $request->routeIs('servicios.reservas.crear');
+            $datos['tipo_reserva'] = $esServicio ? 'servicio' : 'restaurante';
+            $datos[$esServicio ? 'reserva_servicio_publica' : 'reserva_evento_publica'] = true;
+            $datos['tipo_pago_reserva'] = 'pago_completo';
+            $datos['canal_pago_reserva'] = 'stripe';
+        }
         $servicios = is_array($datos['servicios_adicionales'] ?? null) ? $datos['servicios_adicionales'] : [];
         $espacios = is_array($datos['espacios_adicionales'] ?? null) ? $datos['espacios_adicionales'] : [];
 
         try {
-            $resultado = $this->crearReserva->ejecutarConPasarela(
+            $resultado = $this->crearReserva->prepararConPasarela(
                 datos: $datos,
                 serviciosAdicionales: $servicios,
                 espaciosAdicionales: $espacios,
-                clienteId: $request->user()?->persona?->cliente?->id,
+                clienteId: $resolverCliente->ejecutar($request->user())?->id,
             );
             $reserva = $resultado->reserva;
 
             if ($request->expectsJson()) {
-                return $this->construirRespuestaJson($reserva, $resultado);
+                return $this->construirRespuestaJson($resultado);
             }
 
             $destino = $this->resolverDestinoRedirect($resultado);
+
+            if ($destino === null) {
+                return back()->withErrors(['error' => 'Debes completar el pago para confirmar la reserva.']);
+            }
+
             $codigo = $reserva->codigo_reserva;
 
             return redirect($destino)
@@ -77,11 +91,12 @@ final class ReservaController extends Controller
     /**
      * Construye la respuesta JSON con los datos de la reserva y Stripe.
      */
-    private function construirRespuestaJson(Reserva $reserva, ReservaPasarelaResultado $resultado): JsonResponse
+    private function construirRespuestaJson(ReservaPasarelaResultado $resultado): JsonResponse
     {
         $stripePago = $resultado->stripePago;
 
         $stripeData = $stripePago !== null ? [
+            'payment_intent_id' => $stripePago['payment_intent_id'],
             'client_secret' => $stripePago['client_secret'],
             'publishable_key' => $stripePago['publishable_key'],
             'transaccion_id' => $stripePago['transaccion']->id,
@@ -89,28 +104,40 @@ final class ReservaController extends Controller
             'moneda' => $stripePago['moneda'],
         ] : null;
 
+        if ($resultado->requierePagoStripe) {
+            return response()->json([
+                'message' => 'Reserva preparada. Completa el pago para confirmarla.',
+                'reserva' => null,
+                'requiere_pago_stripe' => true,
+                'stripe_pago' => $stripeData,
+            ]);
+        }
+
+        $reserva = $resultado->reserva;
+
         return response()->json([
             'message' => "Reserva creada correctamente. Código de confirmación: {$reserva->codigo_reserva}.",
             'reserva' => [
                 'id' => $reserva->id,
                 'codigo_reserva' => $reserva->codigo_reserva,
                 'tipo_pago' => $reserva->tipo_pago->value,
+                'estado' => strtolower($reserva->estado->name),
             ],
-            'requiere_pago_stripe' => $resultado->requierePagoStripe,
-            'stripe_pago' => $stripeData,
+            'requiere_pago_stripe' => false,
+            'stripe_pago' => null,
         ]);
     }
 
     /**
      * Resuelve la URL de destino para el redirect post-creación.
      */
-    private function resolverDestinoRedirect(ReservaPasarelaResultado $resultado): string
+    private function resolverDestinoRedirect(ReservaPasarelaResultado $resultado): ?string
     {
-        $reserva = $resultado->reserva;
-
-        if ($resultado->requierePagoStripe === true) {
-            return route('reservas.pago', ['reserva' => $reserva, 'codigo' => $reserva->codigo_reserva]);
+        if ($resultado->requierePagoStripe) {
+            return null;
         }
+
+        $reserva = $resultado->reserva;
 
         return route('portal.reservas.show', ['id' => $reserva->id, 'codigo' => $reserva->codigo_reserva]);
     }

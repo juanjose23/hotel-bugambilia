@@ -5,7 +5,7 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from '@/modules/shared/components/ui/accordion';
-import type { PoliticaItem } from '../types';
+import type { PoliticaItem } from '../dtos';
 
 interface PropsServicioPoliticas {
     politicas?: PoliticaItem[];

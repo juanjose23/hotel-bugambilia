@@ -48,7 +48,20 @@ export const calcularNoches = (checkIn: string, checkOut: string): number => {
 
 export const resolverPorcentajeAnticipo = (
     politicas: PoliticaReserva[] = [],
+    beneficioAnticipo?: BeneficioClienteItem | null,
 ): number => {
+    if (
+        beneficioAnticipo &&
+        beneficioAnticipo.tipo === 'anticipo_reducido' &&
+        beneficioAnticipo.es_porcentaje
+    ) {
+        const valor = Number(beneficioAnticipo.valor);
+
+        if (Number.isFinite(valor) && valor > 0 && valor <= 100) {
+            return valor;
+        }
+    }
+
     for (const pol of politicas) {
         if (
             Array.isArray(pol.penalizaciones) &&
@@ -110,8 +123,11 @@ export const calcularTotalesReserva = ({
     }
 
     const totalNeto = Math.max(0, subtotalBruto - montoDescuento);
+    const beneficioAnticipoReducido =
+        beneficiosCliente.find((b) => b.tipo === 'anticipo_reducido') ?? null;
     const porcentajeAnticipoPolitica = resolverPorcentajeAnticipo(
         room.politicas,
+        beneficioAnticipoReducido,
     );
 
     let montoACobrarAhora = totalNeto;

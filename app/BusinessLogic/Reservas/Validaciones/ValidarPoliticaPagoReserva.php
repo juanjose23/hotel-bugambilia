@@ -18,7 +18,7 @@ final class ValidarPoliticaPagoReserva
         $tipoPago = $reserva->tipo_pago ?? TipoPagoReserva::SIN_PAGO;
         $totalReserva = (float) $reserva->total;
         $pagadoActual = (float) $reserva->total_pagado + $montoAAbonar;
-        $montoMinimoRequerido = $tipoPago->monto($totalReserva);
+        $montoMinimoRequerido = $this->montoRequerido($reserva, $tipoPago, $totalReserva);
 
         if ($pagadoActual < $montoMinimoRequerido) {
             $falta = $montoMinimoRequerido - $pagadoActual;
@@ -36,7 +36,7 @@ final class ValidarPoliticaPagoReserva
     public function obtenerMontoFaltantePolitica(Reserva $reserva): float
     {
         $tipoPago = $reserva->tipo_pago ?? TipoPagoReserva::SIN_PAGO;
-        $montoMinimoRequerido = $tipoPago->monto((float) $reserva->total);
+        $montoMinimoRequerido = $this->montoRequerido($reserva, $tipoPago, (float) $reserva->total);
         $pagadoActual = (float) $reserva->total_pagado;
         $faltantePolitica = max(0.0, $montoMinimoRequerido - $pagadoActual);
 
@@ -46,5 +46,33 @@ final class ValidarPoliticaPagoReserva
         }
 
         return $faltantePolitica;
+    }
+
+    /**
+     * Monto mínimo exigido por la política de pago de la reserva, considerando
+     * el porcentaje de anticipo por beneficios del cliente cuando aplica.
+     */
+    public function obtenerMontoMinimoRequerido(Reserva $reserva): float
+    {
+        $tipoPago = $reserva->tipo_pago ?? TipoPagoReserva::SIN_PAGO;
+
+        return $this->montoRequerido($reserva, $tipoPago, (float) $reserva->total);
+    }
+
+    /**
+     * Monto mínimo exigido por la política de pago. Para un abono, si la reserva
+     * guarda un porcentaje de anticipo (beneficio del cliente), se usa ese valor.
+     */
+    private function montoRequerido(Reserva $reserva, TipoPagoReserva $tipoPago, float $totalReserva): float
+    {
+        if ($tipoPago === TipoPagoReserva::ABONO_50 && $reserva->porcentaje_anticipo !== null) {
+            $porcentaje = (float) $reserva->porcentaje_anticipo;
+
+            if ($porcentaje > 0.0 && $porcentaje <= 100.0) {
+                return round($totalReserva * $porcentaje / 100, 2);
+            }
+        }
+
+        return $tipoPago->monto($totalReserva);
     }
 }

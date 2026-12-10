@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     Calendar,
     ArrowRight,
-    Sparkles,
+    KeyRound,
     FileText,
     UtensilsCrossed,
     Users,
@@ -24,13 +24,13 @@ export const EstanciaActivaBanner = ({
                 <div className="max-w-xl space-y-4">
                     <div className="flex flex-wrap items-center gap-2.5">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/20 px-3 py-1 text-xs font-black text-primary">
-                            <Sparkles className="size-3.5" />
+                            <KeyRound className="size-3.5" />
                             <span>Estancia Activa</span>
                         </span>
                         <span className="rounded-full border border-border/80 bg-background/80 px-3 py-1 font-mono text-xs font-bold text-foreground">
                             {reserva.codigo_reserva}
                         </span>
-                        <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="rounded-full bg-success-surface px-3 py-1 text-xs font-bold text-success">
                             {reserva.estado_label}
                         </span>
                     </div>

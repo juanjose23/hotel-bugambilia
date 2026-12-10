@@ -28,7 +28,7 @@
                 <!-- Tab: Consumo por Jornada -->
                 <button type="button" wire:click="$set('activeTab', 'jornada')"
                     class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-150 shrink-0 {{ $activeTab === 'jornada' ? 'bg-white dark:bg-gray-800 text-primary-600 dark:text-primary-400 shadow-xs ring-1 ring-black/5 dark:ring-white/10' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200' }}">
-                    <x-filament::icon icon="heroicon-m-sparkles" class="w-4 h-4" />
+                    <x-filament::icon icon="heroicon-m-check-circle" class="w-4 h-4" />
                     <span>Consumo Jornada</span>
                 </button>
 
@@ -112,7 +112,7 @@
                         <div class="absolute left-0 top-2.5 bottom-2.5 w-1 bg-primary-500 rounded-r-full"></div>
                     @endif
                     <div class="p-2 rounded-lg {{ $activeTab === 'jornada' ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 group-hover:text-primary-500' }}">
-                        <x-filament::icon icon="heroicon-m-sparkles" class="w-5 h-5" />
+                        <x-filament::icon icon="heroicon-m-check-circle" class="w-5 h-5" />
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium leading-snug">Consumo por Jornada</p>

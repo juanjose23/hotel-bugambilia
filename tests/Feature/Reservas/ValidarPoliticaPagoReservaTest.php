@@ -47,3 +47,46 @@ test('validar politica pago aprueba confirmacion cuando el abono cumple o supera
 
     expect(true)->toBeTrue();
 });
+
+test('validar politica pago respeta el porcentaje de anticipo por beneficio', function (): void {
+    $reserva = Reserva::query()->create([
+        'codigo_reserva' => 'RES-TEST-POL-03',
+        'nombre_cliente' => 'Cliente Beneficio',
+        'tipo_reserva' => TipoReserva::HABITACION,
+        'fecha_check_in' => now(),
+        'fecha_check_out' => now()->addDays(2),
+        'estado' => EstadoReserva::PENDIENTE,
+        'subtotal' => 200.00,
+        'total' => 200.00,
+        'tipo_pago' => TipoPagoReserva::ABONO_50,
+        'porcentaje_anticipo' => 20.00,
+        'total_pagado' => 40.00, // Cumple el 20% por beneficio (no el 50% de la póliza)
+        'saldo' => 160.00,
+    ]);
+
+    $validator = new ValidarPoliticaPagoReserva;
+    $validator->validarMontoParaConfirmacion($reserva);
+
+    expect($validator->obtenerMontoFaltantePolitica($reserva))->toBe(160.00);
+});
+
+test('validar politica pago rechaza abono por debajo del porcentaje de beneficio', function (): void {
+    $reserva = Reserva::query()->create([
+        'codigo_reserva' => 'RES-TEST-POL-04',
+        'nombre_cliente' => 'Cliente Beneficio 2',
+        'tipo_reserva' => TipoReserva::HABITACION,
+        'fecha_check_in' => now(),
+        'fecha_check_out' => now()->addDays(2),
+        'estado' => EstadoReserva::PENDIENTE,
+        'subtotal' => 200.00,
+        'total' => 200.00,
+        'tipo_pago' => TipoPagoReserva::ABONO_50,
+        'porcentaje_anticipo' => 20.00,
+        'total_pagado' => 30.00, // Menos del 20% (40.00)
+    ]);
+
+    $validator = new ValidarPoliticaPagoReserva;
+
+    expect(fn () => $validator->validarMontoParaConfirmacion($reserva))
+        ->toThrow(DomainException::class);
+});

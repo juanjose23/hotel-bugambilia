@@ -18,7 +18,7 @@ final readonly class ObtenerHabitacionesWebQuery
     {
         $query = Habitacion::query()
             ->with(['categoria', 'detalle', 'imagenes', 'precios.moneda'])
-            ->activas();
+            ->visiblesWeb();
 
         $this->aplicarFiltros($query, $categoria, $busqueda, $huespedes);
 
@@ -36,7 +36,7 @@ final readonly class ObtenerHabitacionesWebQuery
     public function obtenerCategoriasActivas(): array
     {
         $categorias = Catalogo::query()
-            ->whereIn('id', Habitacion::activas()->whereNotNull('categoria_id')->select('categoria_id'))
+            ->whereIn('id', Habitacion::visiblesWeb()->whereNotNull('categoria_id')->select('categoria_id'))
             ->pluck('nombre')
             ->filter()
             ->unique()

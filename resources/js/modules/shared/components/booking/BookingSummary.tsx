@@ -1,6 +1,14 @@
 import { ShieldCheck, Lock, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
+import { Badge } from '@/modules/shared/components/ui/badge';
 import { Button } from '@/modules/shared/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from '@/modules/shared/components/ui/card';
+import { Separator } from '@/modules/shared/components/ui/separator';
 import {
     Sheet,
     SheetContent,
@@ -36,7 +44,8 @@ export interface BookingSummaryProps {
     resourceCategory?: string;
     resourceImage?: string;
     rows: BookingSummaryRow[];
-    pricing: BookingSummaryPricing;
+    pricing?: BookingSummaryPricing;
+    notaPrecio?: string;
     guarantees?: string[];
     actionButton?: React.ReactNode;
     className?: string;
@@ -50,15 +59,13 @@ export const BookingSummary = ({
     resourceImage,
     rows,
     pricing,
-    guarantees = [
-        'Confirmación inmediata sin cargos sorpresa',
-        'Mejor tarifa garantizada directamente con el hotel',
-    ],
+    notaPrecio,
+    guarantees = [],
     actionButton,
     className = '',
 }: BookingSummaryProps) => {
     const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
-    const { currency } = pricing;
+    const currency = pricing?.currency;
 
     const renderPriceRow = (
         label: string,
@@ -91,7 +98,7 @@ export const BookingSummary = ({
                 )}
                 <div className="min-w-0 flex-1">
                     {resourceCategory && (
-                        <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black text-primary uppercase dark:bg-rose-950/40 dark:text-rose-300">
+                        <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black text-primary uppercase">
                             {resourceCategory}
                         </span>
                     )}
@@ -131,55 +138,60 @@ export const BookingSummary = ({
                 </div>
             )}
 
-            {/* Desglose de precios */}
-            <div className="space-y-2 rounded-2xl border border-border/80 bg-muted/20 p-4">
-                {renderPriceRow(
-                    pricing.subtotalLabel || 'Subtotal base',
-                    pricing.subtotal,
-                )}
-
-                {pricing.servicesTotal !== undefined &&
-                    pricing.servicesTotal > 0 &&
-                    renderPriceRow(
-                        pricing.servicesLabel || 'Servicios y extras',
-                        pricing.servicesTotal,
-                        '+',
+            {pricing && (
+                <div className="space-y-2 rounded-2xl border border-border/80 bg-muted/20 p-4">
+                    {renderPriceRow(
+                        pricing.subtotalLabel || 'Subtotal base',
+                        pricing.subtotal,
                     )}
 
-                {pricing.discount !== undefined && pricing.discount > 0 && (
-                    <div className="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        <span>
-                            {pricing.discountLabel || 'Descuento aplicado'}
-                        </span>
-                        <span>
-                            -{currency}
-                            {pricing.discount.toFixed(2)}
-                        </span>
-                    </div>
-                )}
+                    {pricing.servicesTotal !== undefined &&
+                        pricing.servicesTotal > 0 &&
+                        renderPriceRow(
+                            pricing.servicesLabel || 'Servicios y extras',
+                            pricing.servicesTotal,
+                            '+',
+                        )}
 
-                {/* Total */}
-                <div className="flex items-baseline justify-between border-t border-border pt-2 text-sm font-black text-foreground">
-                    <span>Total</span>
-                    <span className="text-lg text-primary dark:text-rose-400">
-                        {currency}
-                        {pricing.total.toFixed(2)}
-                    </span>
-                </div>
+                    {pricing.discount !== undefined && pricing.discount > 0 && (
+                        <div className="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                            <span>
+                                {pricing.discountLabel || 'Descuento aplicado'}
+                            </span>
+                            <span>
+                                -{currency}
+                                {pricing.discount.toFixed(2)}
+                            </span>
+                        </div>
+                    )}
 
-                {/* Pago hoy si aplica */}
-                {pricing.dueToday !== undefined && (
-                    <div className="flex items-center justify-between border-t border-dashed border-border/70 pt-2 text-xs font-black">
-                        <span className="text-muted-foreground">
-                            {pricing.dueTodayLabel || 'Monto a pagar hoy:'}
-                        </span>
-                        <span className="font-extrabold text-foreground">
+                    {/* Total */}
+                    <Separator />
+                    <div className="flex items-baseline justify-between pt-1 text-sm font-bold text-foreground tabular-nums">
+                        <span>Total</span>
+                        <span className="text-lg text-primary">
                             {currency}
-                            {pricing.dueToday.toFixed(2)}
+                            {pricing.total.toFixed(2)}
                         </span>
                     </div>
-                )}
-            </div>
+
+                    {/* Pago hoy si aplica */}
+                    {pricing.dueToday !== undefined && (
+                        <div className="flex items-center justify-between border-t border-dashed border-border/70 pt-2 text-xs font-black">
+                            <span className="text-muted-foreground">
+                                {pricing.dueTodayLabel || 'Monto a pagar hoy:'}
+                            </span>
+                            <span className="font-extrabold text-foreground">
+                                {currency}
+                                {pricing.dueToday.toFixed(2)}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            )}
+            {notaPrecio && (
+                <p className="text-sm text-muted-foreground">{notaPrecio}</p>
+            )}
 
             {/* Micro-garantías */}
             {guarantees.length > 0 && (
@@ -201,48 +213,53 @@ export const BookingSummary = ({
     return (
         <>
             {/* Desktop Sticky Sidebar (>= 1024px) */}
-            <div
-                className={`sticky top-24 hidden rounded-3xl border border-border bg-card p-6 shadow-xl lg:block ${className}`}
-            >
-                <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3">
-                    <h2 className="text-sm font-black tracking-tight text-foreground uppercase">
+            <Card className={`sticky top-32 hidden lg:flex ${className}`}>
+                <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-3">
+                    <CardTitle className="text-sm font-bold tracking-tight text-foreground">
                         {title}
-                    </h2>
-                    <span className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground">
-                        <Lock className="size-3 text-emerald-600 dark:text-emerald-400" />
-                        <span>Pago seguro</span>
-                    </span>
-                </div>
-                {summaryContent}
-            </div>
+                    </CardTitle>
+                    {pricing && (
+                        <Badge
+                            variant="outline"
+                            className="gap-1 text-[11px] text-muted-foreground"
+                        >
+                            <Lock className="size-3 text-emerald-600 dark:text-emerald-400" />
+                            <span>Pago seguro</span>
+                        </Badge>
+                    )}
+                </CardHeader>
+                <CardContent>{summaryContent}</CardContent>
+            </Card>
 
             {/* Mobile Fixed Bottom Bar (< 1024px) */}
-            <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-border bg-card/95 px-4 py-3 shadow-2xl backdrop-blur-xl lg:hidden">
+            <div className="fixed right-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 z-30 border-t border-border bg-card/95 px-4 py-3 shadow-2xl backdrop-blur-xl md:bottom-0 lg:hidden">
                 <div className="container mx-auto flex items-center justify-between gap-3">
-                    {/* Botón para desplegar resumen completo */}
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
                         onClick={() => setMobileSheetOpen(true)}
-                        className="flex flex-col text-left focus:outline-hidden"
+                        className="h-auto flex-col items-start gap-0.5 px-1 py-0.5 text-left"
                     >
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase">
+                        <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                             <span>Resumen de reserva</span>
                             <ChevronUp className="size-3" />
                         </span>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-base font-black text-foreground">
-                                {currency}
-                                {pricing.total.toFixed(2)}
-                            </span>
-                            {pricing.dueToday !== undefined &&
-                                pricing.dueToday !== pricing.total && (
-                                    <span className="text-[10px] text-muted-foreground">
-                                        (Hoy: {currency}
-                                        {pricing.dueToday.toFixed(2)})
-                                    </span>
-                                )}
-                        </div>
-                    </button>
+                        {pricing && (
+                            <div className="flex items-baseline gap-1 tabular-nums">
+                                <span className="text-base font-bold text-foreground">
+                                    {currency}
+                                    {pricing.total.toFixed(2)}
+                                </span>
+                                {pricing.dueToday !== undefined &&
+                                    pricing.dueToday !== pricing.total && (
+                                        <span className="text-[11px] text-muted-foreground">
+                                            (Hoy: {currency}
+                                            {pricing.dueToday.toFixed(2)})
+                                        </span>
+                                    )}
+                            </div>
+                        )}
+                    </Button>
 
                     {/* Botón de acción en barra móvil */}
                     {actionButton && (

@@ -54,6 +54,8 @@ final class ReservaBuilder
 
     private ?int $promocionId = null;
 
+    private ?float $porcentajeAnticipo = null;
+
     private ?string $notas = null;
 
     private mixed $acompanantes = null;
@@ -156,6 +158,15 @@ final class ReservaBuilder
     public function conPromocion(?int $promocionId): self
     {
         $this->promocionId = $promocionId !== null && $promocionId > 0 ? $promocionId : null;
+
+        return $this;
+    }
+
+    public function conPorcentajeAnticipo(?float $porcentajeAnticipo): self
+    {
+        $this->porcentajeAnticipo = $porcentajeAnticipo !== null && $porcentajeAnticipo > 0.0 && $porcentajeAnticipo <= 100.0
+            ? round($porcentajeAnticipo, 2)
+            : null;
 
         return $this;
     }
@@ -378,6 +389,7 @@ final class ReservaBuilder
             'espacio_id' => $this->espacioId,
             'servicio_id' => $this->servicioId,
             'promocion_id' => $this->promocionId,
+            'porcentaje_anticipo' => $this->porcentajeAnticipo,
             'moneda_id' => $monedaIdFinal,
             'fecha_check_in' => $this->checkIn->format('Y-m-d'),
             'fecha_check_out' => $this->checkOut?->format('Y-m-d'),

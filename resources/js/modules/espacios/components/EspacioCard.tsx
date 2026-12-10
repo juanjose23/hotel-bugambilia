@@ -28,20 +28,20 @@ const renderIconoEspacio = (tipo?: string) => {
     switch (tipo?.toLowerCase()) {
         case 'restaurante':
             return (
-                <UtensilsCrossed className="size-3 text-primary dark:text-rose-400" />
+                <UtensilsCrossed className="size-3 text-primary" />
             );
         case 'gym':
             return (
-                <Activity className="size-3 text-primary dark:text-rose-400" />
+                <Activity className="size-3 text-primary" />
             );
         case 'salon':
         case 'eventos':
-            return <Users className="size-3 text-primary dark:text-rose-400" />;
+            return <Users className="size-3 text-primary" />;
         case 'piscina':
-            return <Waves className="size-3 text-primary dark:text-rose-400" />;
+            return <Waves className="size-3 text-primary" />;
         default:
             return (
-                <Building2 className="size-3 text-primary dark:text-rose-400" />
+                <Building2 className="size-3 text-primary" />
             );
     }
 };
@@ -68,7 +68,7 @@ export const EspacioCard = ({ espacio }: PropsEspacioCard) => {
     }
 
     return (
-        <div className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl dark:hover:border-rose-500/50">
+        <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
             {/* Contenedor de Imagen con Carousel oficial shadcn */}
             <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                 <Carousel setApi={setApi} className="h-full w-full">
@@ -82,7 +82,7 @@ export const EspacioCard = ({ espacio }: PropsEspacioCard) => {
                                     <img
                                         src={imgUrl}
                                         alt={`${espacio.nombre} - foto ${index + 1}`}
-                                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                                        className="h-full w-full object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                                         loading={index === 0 ? 'eager' : 'lazy'}
                                     />
                                 </Link>
@@ -132,13 +132,13 @@ export const EspacioCard = ({ espacio }: PropsEspacioCard) => {
             <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                     <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-                        <MapPin className="size-3 text-primary dark:text-rose-400" />
+                        <MapPin className="size-3 text-primary" />
                         <span>
                             {espacio.ubicacion || 'Hotel Bugambilias Estelí'}
                         </span>
                     </div>
 
-                    <h3 className="mt-1.5 text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl dark:group-hover:text-rose-400">
+                    <h3 className="mt-1.5 text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
                         {espacio.nombre}
                     </h3>
 
@@ -150,7 +150,7 @@ export const EspacioCard = ({ espacio }: PropsEspacioCard) => {
                 <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
                     <Link
                         href={enlaceDetalle}
-                        className="inline-flex items-center gap-1 text-xs font-black text-primary hover:underline dark:text-rose-400"
+                        className="inline-flex items-center gap-1 text-xs font-black text-primary hover:underline"
                     >
                         <span>Conocer espacio</span>
                         <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />

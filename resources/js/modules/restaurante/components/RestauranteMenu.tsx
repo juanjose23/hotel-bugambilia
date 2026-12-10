@@ -1,4 +1,4 @@
-import { Clock, Sparkles, Search, UtensilsCrossed } from 'lucide-react';
+import { Clock, Star, Search, UtensilsCrossed } from 'lucide-react';
 import { Button } from '@/modules/shared/components/ui/button';
 import { Input } from '@/modules/shared/components/ui/input';
 import { useFiltrosMenu } from '../hooks/useFiltrosMenu';
@@ -25,7 +25,7 @@ export const RestauranteMenu = ({ menu }: PropsRestauranteMenu) => {
         >
             <div className="container mx-auto px-4 sm:px-6">
                 <div className="text-center">
-                    <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-black tracking-widest text-primary uppercase dark:text-rose-400">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-black tracking-widest text-primary uppercase">
                         <UtensilsCrossed className="size-3.5" />
                         <span>Alta Cocina en Estelí</span>
                     </div>
@@ -135,12 +135,12 @@ export const RestauranteMenu = ({ menu }: PropsRestauranteMenu) => {
                                         <div className="flex min-w-0 grow flex-col justify-between">
                                             <div>
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <h3 className="truncate text-sm font-black text-foreground transition-colors group-hover:text-primary dark:group-hover:text-rose-400">
+                                                    <h3 className="truncate text-sm font-black text-foreground transition-colors group-hover:text-primary">
                                                         {plato.nombre}
                                                     </h3>
                                                 </div>
                                                 {plato.precio !== null && (
-                                                    <span className="mt-0.5 block text-sm font-black text-primary dark:text-rose-400">
+                                                    <span className="mt-0.5 block text-sm font-black text-primary">
                                                         {plato.moneda}{' '}
                                                         {Number(
                                                             plato.precio,
@@ -154,7 +154,7 @@ export const RestauranteMenu = ({ menu }: PropsRestauranteMenu) => {
 
                                             <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
                                                 <span className="inline-flex items-center gap-1 font-medium">
-                                                    <Clock className="size-3 text-primary dark:text-rose-400" />
+                                                    <Clock className="size-3 text-primary" />
                                                     {plato.tiempo_preparacion}
                                                 </span>
 
@@ -162,7 +162,7 @@ export const RestauranteMenu = ({ menu }: PropsRestauranteMenu) => {
                                                     plato.etiquetas.length >
                                                         0 && (
                                                         <span className="inline-flex items-center gap-1 font-semibold text-amber-500">
-                                                            <Sparkles className="size-3" />
+                                                            <Star className="size-3" />
                                                             {plato.etiquetas[0]}
                                                         </span>
                                                     )}

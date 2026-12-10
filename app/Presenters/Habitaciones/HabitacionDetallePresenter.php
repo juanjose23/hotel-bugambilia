@@ -62,7 +62,7 @@ final class HabitacionDetallePresenter
     public function similares(Habitacion $habitacion): array
     {
         return Habitacion::with(['categoria', 'imagenes', 'precios.moneda'])
-            ->activas()
+            ->visiblesWeb()
             ->where('id', '!=', $habitacion->id)
             ->take(3)
             ->get()

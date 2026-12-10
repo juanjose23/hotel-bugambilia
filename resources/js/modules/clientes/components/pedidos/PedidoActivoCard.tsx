@@ -14,7 +14,7 @@ export const PedidoActivoCard = ({ pedido }: PedidoActivoCardProps) => {
                         <span className="text-lg font-black text-foreground">
                             #{pedido.codigo}
                         </span>
-                        <span className="rounded-full bg-emerald-500/10 px-3 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="rounded-full bg-success-surface px-3 py-0.5 text-xs font-bold text-success">
                             {pedido.estado_label}
                         </span>
                     </div>
@@ -28,7 +28,7 @@ export const PedidoActivoCard = ({ pedido }: PedidoActivoCardProps) => {
                     <span className="block text-xs text-muted-foreground">
                         Total a Pagar
                     </span>
-                    <span className="text-xl font-black text-primary dark:text-rose-400">
+                    <span className="text-xl font-black text-primary">
                         {pedido.moneda} {pedido.total.toFixed(2)}
                     </span>
                 </div>

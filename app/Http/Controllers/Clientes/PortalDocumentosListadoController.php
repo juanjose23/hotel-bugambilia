@@ -18,6 +18,9 @@ final readonly class PortalDocumentosListadoController
         $user = $request->user();
         abort_if($user === null, 401);
 
-        return Inertia::render('portal/Documentos', $this->documentos->ejecutar($user));
+        return Inertia::render('portal/Documentos', [
+            'cuentas' => fn () => $this->documentos->cuentas($user),
+            'cliente' => fn () => $this->documentos->perfil($user),
+        ]);
     }
 }

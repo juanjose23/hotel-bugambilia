@@ -41,6 +41,9 @@ final class ServicioController extends Controller
 
     public function show(string $slug, ObtenerServicioDetalle $interactor): Response
     {
-        return Inertia::render('servicios/ServicioDetalle', $interactor->ejecutar($slug));
+        return Inertia::render('servicios/ServicioDetalle', [
+            ...$interactor->ejecutar($slug),
+            'fechaMinima' => now('America/Managua')->toDateString(),
+        ]);
     }
 }

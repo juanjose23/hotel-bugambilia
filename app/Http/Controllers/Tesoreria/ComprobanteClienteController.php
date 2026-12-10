@@ -28,7 +28,7 @@ final class ComprobanteClienteController extends Controller
         abort_unless($user instanceof User, 401);
         $c = $this->repo->cuentaPropia($cuenta, $user);
 
-        return Inertia::render('portal/Comprobantes', ['cuenta' => ['id' => $c->id, 'numero' => $c->numero_cuenta, 'saldo' => (float) $c->saldo, 'moneda_id' => $c->moneda_id, 'moneda' => $c->moneda->codigo ?? ''], 'bancos' => $this->query->bancosCliente(), 'comprobantes' => $this->query->comprobantesCliente($cuenta, $user->id)]);
+        return Inertia::render('portal/Comprobantes', ['fechaActual' => now('America/Managua')->toDateString(), 'cuenta' => ['id' => $c->id, 'numero' => $c->numero_cuenta, 'saldo' => (float) $c->saldo, 'moneda_id' => $c->moneda_id, 'moneda' => $c->moneda->codigo ?? ''], 'bancos' => $this->query->bancosCliente(), 'comprobantes' => $this->query->comprobantesCliente($cuenta, $user->id)]);
     }
 
     public function store(PresentarComprobanteRequest $request, int $cuenta): RedirectResponse

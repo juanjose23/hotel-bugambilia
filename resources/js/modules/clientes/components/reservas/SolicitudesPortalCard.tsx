@@ -191,7 +191,9 @@ function Solicitud({
             {s.programada_para && (
                 <p>
                     Atención:{' '}
-                    {new Date(s.programada_para).toLocaleString('es-NI')}
+                    {new Date(s.programada_para).toLocaleString('es-NI', {
+                        timeZone: 'America/Managua',
+                    })}
                 </p>
             )}
             {s.respuesta && <p>{s.respuesta}</p>}
@@ -204,7 +206,9 @@ function Solicitud({
                     ).toFixed(2)}{' '}
                     · Vigente hasta{' '}
                     {s.datos.vence
-                        ? new Date(s.datos.vence).toLocaleString('es-NI')
+                        ? new Date(s.datos.vence).toLocaleString('es-NI', {
+                              timeZone: 'America/Managua',
+                          })
                         : ''}
                 </p>
             )}
@@ -212,7 +216,9 @@ function Solicitud({
                 {s.historial.map((h, i) => (
                     <li key={`${h.fecha}-${i}`}>
                         {h.estado.replaceAll('_', ' ')} ·{' '}
-                        {new Date(h.fecha).toLocaleString('es-NI')}
+                        {new Date(h.fecha).toLocaleString('es-NI', {
+                            timeZone: 'America/Managua',
+                        })}
                     </li>
                 ))}
             </ol>

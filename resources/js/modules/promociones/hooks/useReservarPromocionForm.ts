@@ -73,7 +73,8 @@ export function useReservarPromocionForm(
                     }),
                 },
             );
-            const resultado = (await response.json()) as {
+            const resultado = ((await response.json().catch(() => ({}))) ??
+                {}) as {
                 message?: string;
                 errors?: Record<string, string[]>;
                 requiere_pago_stripe?: boolean;
@@ -82,6 +83,24 @@ export function useReservarPromocionForm(
             };
 
             if (!response.ok) {
+                const campos = Object.keys(
+                    form.getValues(),
+                ) as (keyof ReservarPromocionValues)[];
+                const errores = resultado.errors ?? {};
+                const camposInvalidos = campos.filter(
+                    (campo) => errores[campo]?.[0],
+                );
+
+                if (camposInvalidos.length > 0) {
+                    for (const campo of camposInvalidos) {
+                        form.setError(campo, { message: errores[campo][0] });
+                    }
+
+                    form.setFocus(camposInvalidos[0]);
+
+                    return;
+                }
+
                 throw new Error(
                     Object.values(resultado.errors ?? {})[0]?.[0] ??
                         resultado.message ??

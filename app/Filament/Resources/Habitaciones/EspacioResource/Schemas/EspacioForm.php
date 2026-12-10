@@ -308,6 +308,16 @@ class EspacioForm
                                     ->placeholder('Ej. 06:00 - 10:00 PM')
                                     ->prefixIcon(Heroicon::Clock),
 
+                                TextInput::make('meta_datos.intervalo_reservas_minutos')
+                                    ->label('Intervalo entre Reservas')
+                                    ->placeholder('Ej. 60')
+                                    ->numeric()
+                                    ->minValue(15)
+                                    ->maxValue(240)
+                                    ->suffix(' min')
+                                    ->prefixIcon(Heroicon::Clock)
+                                    ->helperText('Opcional. Frecuencia de los horarios disponibles. Por defecto 60 minutos.'),
+
                                 TextInput::make('meta_datos.whatsapp_reservas')
                                     ->label('WhatsApp para Reservas')
                                     ->placeholder('Ej. +50588888888')

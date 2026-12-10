@@ -1,0 +1,14 @@
+export type {
+    ClienteProfile as ClienteProfileDto,
+    EstadisticasHuesped as EstadisticasHuespedDto,
+    ItemPedidoPortal as ItemPedidoPortalDto,
+    PortalPedidoResumen as PortalPedidoResumenDto,
+    PortalReservaResumen as PortalReservaResumenDto,
+    AcompananteItem as AcompananteItemDto,
+    ConsumoCuentaItem as ConsumoCuentaItemDto,
+    SolicitudPortalItem as SolicitudPortalItemDto,
+    PagoCuentaItem as PagoCuentaItemDto,
+    CuentaEstanciaDetalle as CuentaEstanciaDetalleDto,
+    PortalReservaDetalleCompleto as PortalReservaDetalleCompletoDto,
+    CatalogoServicioItemData as CatalogoServicioItemDto,
+} from '../types';

@@ -131,9 +131,6 @@ public function validar(float $requerido, float $disponible, string $ingrediente
 **Operaciones públicas declaradas:**
 
 ```php
-public function costoEnvioBase(): float
-public function pedidoMinimo(): float
-public function deliveryHabilitado(): bool
 public function whatsapp(): string
 public function telefono(): string
 ```
@@ -151,42 +148,6 @@ public function calcular(Pedido $pedido): array
 ```
 
 **Dependencias de aplicación:** [EstadoItemPedido](../../app/Enums/Restaurante/EstadoItemPedido.php); [Pedido](../../app/Repository/Models/Restaurante/Pedido.php)
-
-## CalcularCostoYDetalleDelivery
-
-**Fuente:** [app/BusinessLogic/Restaurante/Delivery/CalcularCostoYDetalleDelivery.php](../../app/BusinessLogic/Restaurante/Delivery/CalcularCostoYDetalleDelivery.php)
-
-**Operaciones públicas declaradas:**
-
-```php
-public function ejecutar(?string $notas): array
-```
-
-**Dependencias de aplicación:** [ConfiguracionRestaurante](../../app/BusinessLogic/Restaurante/ConfiguracionRestaurante.php)
-
-## ObtenerDepartamentosDelivery
-
-**Fuente:** [app/BusinessLogic/Restaurante/Delivery/ObtenerDepartamentosDelivery.php](../../app/BusinessLogic/Restaurante/Delivery/ObtenerDepartamentosDelivery.php)
-
-**Operaciones públicas declaradas:**
-
-```php
-public function ejecutar(bool $soloActivos = false): array
-```
-
-**Dependencias de aplicación:** [ZonaDelivery](../../app/Repository/Models/Restaurante/ZonaDelivery.php); [ObtenerZonasDeliveryQuery](../../app/Repository/Queries/Restaurante/Delivery/ObtenerZonasDeliveryQuery.php)
-
-## ValidarDepartamentoDelivery
-
-**Fuente:** [app/BusinessLogic/Restaurante/Delivery/ValidarDepartamentoDelivery.php](../../app/BusinessLogic/Restaurante/Delivery/ValidarDepartamentoDelivery.php)
-
-**Operaciones públicas declaradas:**
-
-```php
-public function ejecutar(string $departamento, ?string $municipio = null): array
-```
-
-**Dependencias de aplicación:** Sin referencia local identificada por el extractor.
 
 ## ResolverUnionMesasAuto
 

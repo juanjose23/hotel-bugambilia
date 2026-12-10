@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Queries\Reservas;
 
 use App\Enums\HabitacionesEspacios\EstadoEspacio;
+use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReservaDetalle;
 use App\Enums\Reservas\TipoRecursoReservable;
@@ -64,20 +65,24 @@ final readonly class CandidatasHabitacionPorCategoriaQuery
                         $reservableQuery
                             ->where('tipo', TipoRecursoReservable::HABITACION)
                             ->where('estado', EstadoRecursoReservable::ACTIVO)
-                            ->whereDoesntHave('detalles', function (Builder $detalleQuery) use ($checkIn, $salida): void {
-                                $detalleQuery
-                                    ->whereNull('deleted_at')
-                                    ->whereIn('estado', [
-                                        EstadoReservaDetalle::PENDIENTE,
-                                        EstadoReservaDetalle::CONFIRMADO,
-                                        EstadoReservaDetalle::EN_USO,
-                                        EstadoReservaDetalle::REPROGRAMADO,
-                                    ])
-                                    ->where('fecha_inicio', '<', $salida)
-                                    ->where('fecha_fin', '>', $checkIn)
-                                    ->where(function (Builder $holdQuery): void {
-                                        $holdQuery->whereNull('hold_expires_at')
-                                            ->orWhere('hold_expires_at', '>', DB::raw('CURRENT_TIMESTAMP'));
+                            ->where(function (Builder $controlQuery) use ($checkIn, $salida): void {
+                                $controlQuery
+                                    ->where('control_disponibilidad', ControlDisponibilidad::SIN_BLOQUEO->value)
+                                    ->orWhereDoesntHave('detalles', function (Builder $detalleQuery) use ($checkIn, $salida): void {
+                                        $detalleQuery
+                                            ->whereNull('deleted_at')
+                                            ->whereIn('estado', [
+                                                EstadoReservaDetalle::PENDIENTE,
+                                                EstadoReservaDetalle::CONFIRMADO,
+                                                EstadoReservaDetalle::EN_USO,
+                                                EstadoReservaDetalle::REPROGRAMADO,
+                                            ])
+                                            ->where('fecha_inicio', '<', $salida)
+                                            ->where('fecha_fin', '>', $checkIn)
+                                            ->where(function (Builder $holdQuery): void {
+                                                $holdQuery->whereNull('hold_expires_at')
+                                                    ->orWhere('hold_expires_at', '>', DB::raw('CURRENT_TIMESTAMP'));
+                                            });
                                     });
                             });
                     });

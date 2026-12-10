@@ -24,12 +24,22 @@ export const useContactoForm = () => {
                 { ...data, nombre: nombre_completo },
                 {
                     preserveScroll: true,
-                    onError: (errors) =>
-                        form.setError('root', {
-                            message:
-                                Object.values(errors)[0] ??
-                                'No se pudo registrar el mensaje.',
-                        }),
+                    onError: (errors) => {
+                        const campos = {
+                            nombre: 'nombre_completo',
+                            email: 'email',
+                            telefono: 'telefono',
+                            asunto: 'asunto',
+                            mensaje: 'mensaje',
+                        } as const;
+
+                        for (const [clave, mensaje] of Object.entries(errors)) {
+                            const campo = campos[clave as keyof typeof campos];
+                            form.setError(campo ?? 'root', {
+                                message: mensaje,
+                            });
+                        }
+                    },
                     onCancel: () =>
                         form.setError('root', {
                             message: 'Se canceló el envío.',

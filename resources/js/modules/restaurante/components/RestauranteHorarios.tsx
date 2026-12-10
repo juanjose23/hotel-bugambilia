@@ -1,4 +1,4 @@
-import { Coffee, Sun, Moon } from 'lucide-react';
+import { iconoTurno, PALETA_ZONAS } from '../constants';
 import type { RestauranteData } from '../types';
 
 interface PropsRestauranteHorarios {
@@ -8,66 +8,60 @@ interface PropsRestauranteHorarios {
 export const RestauranteHorarios = ({
     restaurante,
 }: PropsRestauranteHorarios) => {
+    const horarios =
+        restaurante.horarios_servicio &&
+        restaurante.horarios_servicio.length > 0
+            ? restaurante.horarios_servicio
+            : [
+                  {
+                      turno: 'Desayuno',
+                      horario: restaurante.horario_desayuno,
+                  },
+                  {
+                      turno: 'Almuerzo',
+                      horario: restaurante.horario_almuerzo,
+                  },
+                  { turno: 'Cena', horario: restaurante.horario_cena },
+              ].filter((horario) => Boolean(horario.horario));
+
     return (
         <section
             aria-label="Horarios de Atención del Restaurante"
             className="border-b border-border bg-card/40 py-10 font-sans sm:py-12"
         >
             <div className="container mx-auto px-4 sm:px-6">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-                    {/* Turno Desayuno */}
-                    <div className="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-all hover:border-amber-500/40 hover:bg-muted/40">
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 shadow-xs">
-                            <Coffee className="size-6" />
-                        </div>
-                        <div>
-                            <span className="text-[10px] font-black tracking-wider text-amber-500 uppercase">
-                                Mañanas
-                            </span>
-                            <h3 className="text-sm font-bold text-foreground">
-                                Desayunos Buffet & Carta
-                            </h3>
-                            <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                                {restaurante.horario_desayuno}
-                            </p>
-                        </div>
-                    </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+                    {horarios.map((horario, index) => {
+                        const paleta =
+                            PALETA_ZONAS[index % PALETA_ZONAS.length];
+                        const Icono = iconoTurno(horario.turno);
 
-                    {/* Turno Almuerzo */}
-                    <div className="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:bg-muted/40">
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-xs dark:text-rose-400">
-                            <Sun className="size-6" />
-                        </div>
-                        <div>
-                            <span className="text-[10px] font-black tracking-wider text-primary uppercase dark:text-rose-400">
-                                Mediodía
-                            </span>
-                            <h3 className="text-sm font-bold text-foreground">
-                                Almuerzos Ejecutivos & Menú
-                            </h3>
-                            <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                                {restaurante.horario_almuerzo}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Turno Cena */}
-                    <div className="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-all hover:border-indigo-500/40 hover:bg-muted/40">
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500 shadow-xs">
-                            <Moon className="size-6" />
-                        </div>
-                        <div>
-                            <span className="text-[10px] font-black tracking-wider text-indigo-500 uppercase">
-                                Noches
-                            </span>
-                            <h3 className="text-sm font-bold text-foreground">
-                                Cenas Gourmet & Bar Lounge
-                            </h3>
-                            <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                                {restaurante.horario_cena}
-                            </p>
-                        </div>
-                    </div>
+                        return (
+                            <div
+                                key={horario.turno}
+                                className={`flex items-start gap-4 rounded-2xl border ${paleta.colorBorde} bg-card p-5 shadow-xs transition-all hover:bg-muted/40`}
+                            >
+                                <div
+                                    className={`flex size-12 shrink-0 items-center justify-center rounded-xl shadow-xs ${paleta.colorBadge}`}
+                                >
+                                    <Icono className="size-6" />
+                                </div>
+                                <div>
+                                    <span
+                                        className={`text-[10px] font-black tracking-wider uppercase ${paleta.colorTitulo}`}
+                                    >
+                                        Horario
+                                    </span>
+                                    <h3 className="text-sm font-bold text-foreground">
+                                        {horario.turno}
+                                    </h3>
+                                    <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                                        {horario.horario}
+                                    </p>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </section>

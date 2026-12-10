@@ -112,6 +112,7 @@ test('genera url_pago_saldo valida con codigo en el portal cuando hay saldo pend
 });
 
 test('permite crear intento y confirmar pago de saldo restante con Stripe en reserva checked_in', function (): void {
+    config(['tesoreria.habilitado' => true]);
     Http::fake([
         'https://api.stripe.com/v1/customers*' => Http::response(['id' => 'cus_test_saldo_99'], 200),
         'https://api.stripe.com/v1/payment_intents' => Http::response([

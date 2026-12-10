@@ -14,7 +14,7 @@ final class CatalogoPortalQuery
     /** @return Collection<int, Servicio> */
     public function servicios(): Collection
     {
-        return Servicio::with(['categoria', 'precios.moneda', 'imagenes'])->activos()->get();
+        return Servicio::with(['categoria', 'precios.moneda', 'imagenes', 'reservable'])->activos()->get();
     }
 
     public function habitacionNombre(int $id): string

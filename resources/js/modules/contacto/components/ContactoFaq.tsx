@@ -48,7 +48,7 @@ export const ContactoFaq = () => {
         >
             <div className="container mx-auto px-4 sm:px-6">
                 <div className="mx-auto max-w-2xl text-center">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest text-primary uppercase dark:text-rose-400">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest text-primary uppercase">
                         <HelpCircle className="size-3.5" />
                         <span>Preguntas Frecuentes</span>
                     </div>

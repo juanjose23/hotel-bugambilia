@@ -168,7 +168,7 @@ final readonly class ObtenerHabitacionReserva
                     'ocupadas' => 0,
                     'total' => $totalHabitaciones,
                     'disponibles' => $totalHabitaciones,
-                    'agotado' => false,
+                    'agotado' => $totalHabitaciones === 0,
                 ];
 
                 $dias[] = [

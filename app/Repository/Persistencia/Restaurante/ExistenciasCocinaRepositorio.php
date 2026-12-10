@@ -47,7 +47,7 @@ final class ExistenciasCocinaRepositorio
         } else {
             $query->where('producto_id', $productoId)->whereNull('producto_variante_id');
         }
-        $mesa = $mesaId !== null ? Espacio::query()->find($mesaId) : null;
+        $mesa = $mesaId !== null ? Espacio::query()->with('padre')->find($mesaId) : null;
         if ($mesaId !== null && ! $mesa instanceof Espacio) {
             throw new DomainException('Punto de venta no encontrado.');
         }

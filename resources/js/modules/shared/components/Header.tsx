@@ -48,30 +48,28 @@ export const Header = () => {
 
     return (
         <header className="sticky top-0 z-50 border-b border-border/60 bg-background/95 backdrop-blur-md">
-            <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
-                <Link href="/" className="flex items-center gap-2">
+            <div className="site-container flex h-16 items-center justify-between gap-1 sm:gap-3">
+                <Link href="/" className="flex min-w-0 shrink-0 items-center">
                     <img
                         src="/images/logo-dark.webp"
                         alt="Hotel Bugambilias"
-                        className="h-10 w-auto object-contain dark:hidden"
+                        className="h-9 w-auto max-w-13 object-contain min-[360px]:max-w-24 sm:max-w-40 dark:hidden"
                     />
                     <img
                         src="/images/logo-claro.webp"
                         alt="Hotel Bugambilias"
-                        className="hidden h-10 w-auto object-contain dark:block"
+                        className="hidden h-9 w-auto max-w-13 object-contain min-[360px]:max-w-24 sm:max-w-40 dark:block"
                     />
                 </Link>
 
-                <HeaderNavegacion listaEnlaces={listaEnlaces} ruta={ruta} />
-
-                <div className="flex items-center gap-2.5">
+                <div className="flex min-w-0 items-center gap-1 sm:gap-2.5">
                     <Button
                         type="button"
                         variant="outline"
                         size="icon"
                         onClick={alternarTema}
                         aria-label="Alternar tema"
-                        className="cursor-pointer rounded-full transition-transform active:scale-95"
+                        className="size-11 shrink-0 rounded-full"
                     >
                         {tema === 'dark' ? (
                             <Sun className="size-4 text-amber-400" />
@@ -82,20 +80,25 @@ export const Header = () => {
 
                     {!usuario && <ConsultarReservaDialog />}
 
-                    <HeaderMenuUsuario
-                        usuario={usuario}
-                        iniciales={iniciales}
-                    />
+                    <div className="hidden md:block">
+                        <HeaderMenuUsuario
+                            usuario={usuario}
+                            iniciales={iniciales}
+                        />
+                    </div>
 
                     <Link
                         href="/habitaciones"
                         className={buttonVariants({
                             size: 'sm',
                             className:
-                                'hidden items-center gap-1.5 rounded-full px-4 text-xs font-black shadow-xs sm:inline-flex',
+                                'min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 sm:px-4',
                         })}
                     >
-                        <CalendarCheck className="size-3.5" />
+                        <CalendarCheck
+                            className="hidden size-3.5 sm:block"
+                            aria-hidden="true"
+                        />
                         <span>Reservar</span>
                     </Link>
 
@@ -106,6 +109,7 @@ export const Header = () => {
                     />
                 </div>
             </div>
+            <HeaderNavegacion listaEnlaces={listaEnlaces} ruta={ruta} />
         </header>
     );
 };
