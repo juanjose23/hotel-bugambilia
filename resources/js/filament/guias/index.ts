@@ -17,17 +17,17 @@ function esObjeto(value: unknown): value is Record<string, unknown> {
 function esGuia(value: unknown): value is Guia {
     return (
         esObjeto(value) &&
-        typeof value.id === 'string' &&
-        typeof value.titulo === 'string' &&
-        Array.isArray(value.pasos) &&
-        value.pasos.length > 0 &&
-        value.pasos.every(
+        typeof value['id'] === 'string' &&
+        typeof value['titulo'] === 'string' &&
+        Array.isArray(value['pasos']) &&
+        (value['pasos'] as unknown[]).length > 0 &&
+        (value['pasos'] as unknown[]).every(
             (paso: unknown) =>
                 esObjeto(paso) &&
-                typeof paso.titulo === 'string' &&
-                typeof paso.descripcion === 'string' &&
-                (paso.selector === undefined ||
-                    typeof paso.selector === 'string'),
+                typeof paso['titulo'] === 'string' &&
+                typeof paso['descripcion'] === 'string' &&
+                (paso['selector'] === undefined ||
+                    typeof paso['selector'] === 'string'),
         )
     );
 }
@@ -61,17 +61,17 @@ function suspenderFocoModal(root: Element | null | undefined): () => void {
     }
 
     const estado = alpine.$data(modal);
-    const anterior = estado.isTrapActive;
+    const anterior = estado['isTrapActive'];
 
     if (typeof anterior !== 'boolean') {
         return () => {};
     }
 
-    estado.isTrapActive = false;
+    estado['isTrapActive'] = false;
 
     return () => {
-        if (modal.isConnected && estado.isOpen) {
-            estado.isTrapActive = anterior;
+        if (modal.isConnected && estado['isOpen']) {
+            estado['isTrapActive'] = anterior;
         }
     };
 }
@@ -109,7 +109,7 @@ function instalar(): () => void {
         }
 
         try {
-            const datos: unknown = JSON.parse(boton.dataset.hotelGuide ?? '{}');
+            const datos: unknown = JSON.parse(boton.dataset['hotelGuide'] ?? '{}');
 
             if (!esGuia(datos)) {
                 throw new Error('Guía no disponible');
@@ -268,7 +268,7 @@ function instalar(): () => void {
         if (
             !(event instanceof CustomEvent) ||
             !esObjeto(event.detail) ||
-            typeof event.detail.id !== 'string'
+            typeof event.detail['id'] !== 'string'
         ) {
             return;
         }
@@ -276,7 +276,7 @@ function instalar(): () => void {
         const boton = document.querySelector<HTMLElement>('[data-hotel-guide]');
 
         if (boton) {
-            void abrir(boton, event.detail.id);
+            void abrir(boton, event.detail['id'] as string);
         }
     };
     const teclado = (event: KeyboardEvent) => {

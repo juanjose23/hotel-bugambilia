@@ -1,4 +1,4 @@
-# Entorno portable de Hotel Bugambilia
+﻿# Entorno portable de Hotel Bugambilia
 
 ## Requisitos
 
@@ -88,6 +88,8 @@ El comando de Dusk prepara su base, inicia su propio servidor y lo detiene al te
 Los únicos hooks del proyecto son `pre-commit` y `pre-push`; siempre se ejecutan localmente con PHP y Node del equipo. No invocan Docker ni construyen imágenes, incluso si `HOTEL_CHECK_MODE=docker` está definido o `.hotel-checks.json` selecciona Docker para otros comandos. Se necesitan las dependencias locales instaladas con Composer y npm.
 
 No se omiten fallos automáticamente. Si un control falla, corrige lo indicado y repite. Los controles no reformatean ni guardan archivos durante un commit o push.
+
+**Si no se ejecutan localmente:** verifica que `git config --get core.hooksPath` devuelva `.husky/_` y que exista la carpeta `.husky/_`. Si falta (común tras clonar o si se omitió el `prepare`), ejecuta `bun install` (o `npm install`) o directamente `node .husky/install.mjs`. Requisitos: Git, Node 22.12+, PHP 8.4+ en PATH, y dependencias instaladas (`vendor/autoload.php` y `node_modules/`). En Windows, Git for Windows incluye el shell necesario para los hooks.
 
 Las pruebas funcionales usan 144 reservas históricas sintéticas mediante `DEMO_RESERVAS_HISTORICAS`. La demostración normal solicita 15.000; esa carga masiva puede configurarse por separado para pruebas de rendimiento. Los escenarios de reservas, cobros y facturación permanecen activos.
 
