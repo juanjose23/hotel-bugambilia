@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Espacios\EspacioController;
+use App\Http\Controllers\Reservas\ReservaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,3 +14,4 @@ use Illuminate\Support\Facades\Route;
 Route::get('/espacios', [EspacioController::class, 'index'])->name('espacios');
 Route::get('/espacios/{slug}', [EspacioController::class, 'show'])->name('espacio-detalle');
 Route::get('/espacios/{slug}/reservar', [EspacioController::class, 'mostrarReserva'])->name('espacios.reservar');
+Route::post('/espacios/reservas', [ReservaController::class, 'crear'])->name('espacios.reservas.crear');

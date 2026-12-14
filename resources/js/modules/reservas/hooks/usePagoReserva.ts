@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { reservasService } from '../services/reservasService';
+import type { ConfirmarPagoApiResponse } from '../services/reservasService';
 import type { StripePaymentData } from '../types';
 
 interface DatosReservaPago {
@@ -16,11 +17,11 @@ export const usePagoReserva = (datosReserva?: DatosReservaPago | null) => {
     );
     const [cargandoIntento, setCargandoIntento] = useState(false);
     const [errorIntento, setErrorIntento] = useState<string | null>(null);
-    const [pagoCompletado, setPagoCompletado] = useState(false);
+    const [pagoCompletado, setPagoCompletado] =
+        useState<ConfirmarPagoApiResponse | null>(null);
 
     const reservaId = datosReserva?.id;
     const codigoReserva = datosReserva?.codigoReserva;
-    const saldoReserva = datosReserva?.saldo;
 
     useEffect(() => {
         if (!reservaId || !codigoReserva) {
@@ -37,10 +38,6 @@ export const usePagoReserva = (datosReserva?: DatosReservaPago | null) => {
                 const data = await reservasService.obtenerIntentoPago({
                     reserva_id: reservaId,
                     codigo_reserva: codigoReserva,
-                    monto:
-                        saldoReserva !== undefined && saldoReserva > 0
-                            ? saldoReserva
-                            : undefined,
                 });
 
                 if (isMounted) {
@@ -66,7 +63,7 @@ export const usePagoReserva = (datosReserva?: DatosReservaPago | null) => {
         return () => {
             isMounted = false;
         };
-    }, [reservaId, codigoReserva, saldoReserva]);
+    }, [reservaId, codigoReserva]);
 
     const handleStripeSuccess = useCallback(
         async (paymentIntentId: string) => {
@@ -75,19 +72,21 @@ export const usePagoReserva = (datosReserva?: DatosReservaPago | null) => {
             }
 
             try {
-                await reservasService.confirmarPagoStripe({
+                const resultado = await reservasService.confirmarPagoStripe({
                     reserva_id: datosReserva.id,
                     codigo_reserva: datosReserva.codigoReserva,
                     payment_intent_id: paymentIntentId,
                 });
 
-                setPagoCompletado(true);
+                setPagoCompletado(resultado);
             } catch (err: unknown) {
                 setErrorIntento(
                     err instanceof Error
                         ? err.message
                         : 'Error al registrar la confirmación.',
                 );
+
+                throw err;
             }
         },
         [datosReserva],

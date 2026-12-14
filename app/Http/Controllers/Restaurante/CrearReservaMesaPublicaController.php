@@ -9,7 +9,6 @@ use App\Http\Requests\Restaurante\CrearReservaMesaPublicaRequest;
 use App\Interactors\Restaurante\Mesas\CrearReservaMesaPublica;
 use DomainException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 final class CrearReservaMesaPublicaController extends Controller
@@ -26,9 +25,7 @@ final class CrearReservaMesaPublicaController extends Controller
 
             return response()->json($resultado, 201);
         } catch (DomainException|InvalidArgumentException $e) {
-            throw ValidationException::withMessages([
-                'fecha' => [$e->getMessage()],
-            ]);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 }

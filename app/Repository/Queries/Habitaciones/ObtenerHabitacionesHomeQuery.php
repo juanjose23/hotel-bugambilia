@@ -20,7 +20,7 @@ final class ObtenerHabitacionesHomeQuery
             'precios.moneda',
             'servicioAsignaciones.servicio',
         ])
-            ->activas()
+            ->visiblesWeb()
             ->orderBy('id', 'asc')
             ->take($limite)
             ->get();

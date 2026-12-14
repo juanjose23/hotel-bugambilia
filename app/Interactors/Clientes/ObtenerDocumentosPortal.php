@@ -19,14 +19,20 @@ final readonly class ObtenerDocumentosPortal
         private TesoreriaRepositorio $tesoreria,
     ) {}
 
-    /** @return array<string, mixed> */
-    public function ejecutar(User $user): array
+    /** @return list<array<string, mixed>> */
+    public function cuentas(User $user): array
     {
         $cuentas = [];
         foreach ($this->query->cuentas($user) as $cuenta) {
             $cuentas[] = $this->cuentas->presentar($cuenta, config('tesoreria.habilitado') === true && $this->tesoreria->reservaAdmitePago($cuenta));
         }
 
-        return ['cuentas' => $cuentas, 'cliente' => $this->cliente->cliente($user, $user->persona?->cliente)];
+        return $cuentas;
+    }
+
+    /** @return array<string, mixed> */
+    public function perfil(User $user): array
+    {
+        return $this->cliente->cliente($user, $user->persona?->cliente);
     }
 }

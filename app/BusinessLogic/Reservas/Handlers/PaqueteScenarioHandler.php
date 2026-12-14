@@ -13,7 +13,13 @@ use App\BusinessLogic\Reservas\Contracts\ReservaScenarioHandlerInterface;
 use App\BusinessLogic\Reservas\Data\CrearReservaInputData;
 use App\BusinessLogic\Reservas\Validaciones\ValidarDisponibilidadHabitacion;
 use App\BusinessLogic\Reservas\Validaciones\ValidarSeleccionAdicionales;
+use App\Enums\HabitacionesEspacios\EstadoEspacio;
+use App\Enums\Reservas\ControlDisponibilidad;
+use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\TipoReserva;
+use App\Repository\Models\Espacios\Espacio;
+use App\Repository\Models\Habitaciones\Habitacion;
+use App\Repository\Models\Servicios\Servicio;
 use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
 use App\Repository\Queries\Reservas\DisponibilidadRecursoQuery;
 use App\Repository\Queries\Reservas\ObtenerTarifasReservaQuery;
@@ -75,9 +81,9 @@ final readonly class PaqueteScenarioHandler implements ReservaScenarioHandlerInt
         $espacioId = is_numeric($input->datosOriginales['espacio_id'] ?? null) ? (int) $input->datosOriginales['espacio_id'] : null;
         $servicioId = is_numeric($input->datosOriginales['servicio_id'] ?? null) ? (int) $input->datosOriginales['servicio_id'] : null;
 
-        $precioHabitacion = $habitacionId !== null ? $this->obtenerPrecioHabitacion($habitacionId, $checkIn, $checkOut) : 0.0;
-        $precioEspacio = $espacioId !== null ? $this->tarifas->espacio($espacioId) : 0.0;
-        $precioServicio = $servicioId !== null ? $this->tarifas->servicio($servicioId) : 0.0;
+        $precioHabitacion = $habitacionId !== null ? $this->obtenerPrecioHabitacion($habitacionId, $checkIn, $checkOut, $adultos + $ninos) : 0.0;
+        $precioEspacio = $espacioId !== null ? $this->obtenerPrecioEspacio($espacioId, $inicio, $fin) : 0.0;
+        $precioServicio = $servicioId !== null ? $this->obtenerPrecioServicio($servicioId, $inicio, $fin) : 0.0;
 
         $precioPrincipal = $precioHabitacion + $precioEspacio + $precioServicio;
 
@@ -131,17 +137,93 @@ final readonly class PaqueteScenarioHandler implements ReservaScenarioHandlerInt
             ->conDatosOriginales($input->datosOriginales);
     }
 
-    private function obtenerPrecioHabitacion(int $habitacionId, DateTimeImmutable $checkIn, ?DateTimeImmutable $checkOut): float
+    private function obtenerPrecioHabitacion(int $habitacionId, DateTimeImmutable $checkIn, ?DateTimeImmutable $checkOut, int $huespedes): float
     {
+        $habitacion = Habitacion::query()->with('detalle')->find($habitacionId);
+
+        if ($habitacion === null) {
+            throw new InvalidArgumentException('La habitación del paquete no existe.');
+        }
+
+        $detalle = $habitacion->detalle;
+        if ($detalle !== null) {
+            $capacidad = (int) $detalle->capacidad_adultos + (int) $detalle->capacidad_ninos;
+            if ($capacidad > 0 && $huespedes > $capacidad) {
+                throw new InvalidArgumentException('La cantidad de huéspedes supera la capacidad de la habitación del paquete.');
+            }
+        }
+
         $salida = $checkOut ?? $checkIn->modify('+1 day');
         $recurso = $this->reservas->resolverRecurso(TipoReserva::HABITACION, $habitacionId);
-        $this->disponibilidad->bloquear($recurso->id);
-        $conflicto = $this->disponibilidad->existeConflicto($recurso->id, $checkIn, $salida);
 
-        if (! $this->validarDisponibilidad->estaDisponible($conflicto)) {
-            throw new InvalidArgumentException('La habitación seleccionada no se encuentra disponible en las fechas especificadas.');
+        if ($recurso->control_disponibilidad !== ControlDisponibilidad::SIN_BLOQUEO) {
+            $this->disponibilidad->bloquear($recurso->id);
+            $conflicto = $this->disponibilidad->existeConflicto($recurso->id, $checkIn, $salida);
+
+            if (! $this->validarDisponibilidad->estaDisponible($conflicto)) {
+                throw new InvalidArgumentException('La habitación seleccionada no se encuentra disponible en las fechas especificadas.');
+            }
         }
 
         return $this->tarifas->habitacion($habitacionId);
+    }
+
+    private function obtenerPrecioEspacio(int $espacioId, DateTimeImmutable $inicio, DateTimeImmutable $fin): float
+    {
+        $espacio = Espacio::query()->find($espacioId);
+
+        if ($espacio === null || $espacio->estado === EstadoEspacio::Inactivo || ! $espacio->reservable) {
+            throw new InvalidArgumentException('El espacio del paquete no está disponible para reservas.');
+        }
+
+        $recurso = $espacio->reservable()->first();
+
+        if ($recurso !== null) {
+            if ($recurso->estado !== EstadoRecursoReservable::ACTIVO) {
+                throw new InvalidArgumentException('El espacio del paquete no está disponible para reservas.');
+            }
+
+            if ($recurso->control_disponibilidad !== ControlDisponibilidad::SIN_BLOQUEO) {
+                $inicioDisponibilidad = $inicio;
+                $finDisponibilidad = $fin;
+                if ($recurso->control_disponibilidad === ControlDisponibilidad::FECHAS) {
+                    $inicioDisponibilidad = $inicio->setTime(0, 0);
+                    $finDisponibilidad = $inicioDisponibilidad->modify('+1 day');
+                }
+
+                $this->disponibilidad->bloquear($recurso->id);
+                if ($this->disponibilidad->existeConflicto($recurso->id, $inicioDisponibilidad, $finDisponibilidad)) {
+                    throw new InvalidArgumentException('El espacio del paquete no está disponible en las fechas especificadas.');
+                }
+            }
+        }
+
+        return $this->tarifas->espacio($espacioId);
+    }
+
+    private function obtenerPrecioServicio(int $servicioId, DateTimeImmutable $inicio, DateTimeImmutable $fin): float
+    {
+        $servicio = Servicio::query()->activos()->find($servicioId);
+
+        if ($servicio === null) {
+            throw new InvalidArgumentException('El servicio del paquete no está disponible.');
+        }
+
+        $recurso = $servicio->reservable;
+
+        if ($recurso !== null) {
+            if ($recurso->estado !== EstadoRecursoReservable::ACTIVO) {
+                throw new InvalidArgumentException('El servicio del paquete no está disponible.');
+            }
+
+            if ($recurso->control_disponibilidad !== ControlDisponibilidad::SIN_BLOQUEO) {
+                $this->disponibilidad->bloquear($recurso->id);
+                if ($this->disponibilidad->existeConflicto($recurso->id, $inicio, $fin)) {
+                    throw new InvalidArgumentException('El servicio del paquete no está disponible en las fechas especificadas.');
+                }
+            }
+        }
+
+        return $this->tarifas->servicio($servicioId);
     }
 }

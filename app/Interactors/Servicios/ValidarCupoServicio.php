@@ -24,7 +24,7 @@ final readonly class ValidarCupoServicio
         $servicio = Servicio::query()->findOrFail($servicioId);
         $aforo = $this->obtenerAforo->ejecutar($servicioId);
 
-        if ($participantes <= $aforo) {
+        if ($aforo <= 0 || $participantes <= $aforo) {
             return;
         }
 

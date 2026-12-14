@@ -1,73 +1,89 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { espacioReservaSchema } from '../schemas/espacioReservaSchema';
+import { useContactoReserva } from '@/modules/shared/hooks/useContactoReserva';
+import { enviarCotizacionEspacioWhatsAppAction } from '../actions';
+import { mapearMensajeCotizacionEspacio } from '../mappers';
+import { crearEspacioReservaSchema } from '../schemas/espacioReservaSchema';
 import type { EspacioReservaFormData } from '../schemas/espacioReservaSchema';
 import type { EspacioItem } from '../types';
 
 interface UseEspacioReservaFormProps {
     space: Pick<EspacioItem, 'nombre' | 'capacidad'>;
+    fechaMinima: string;
+    whatsappEventos?: string | null;
 }
 
 export const useEspacioReservaForm = ({
     space,
+    fechaMinima,
+    whatsappEventos,
 }: UseEspacioReservaFormProps) => {
+    const contacto = useContactoReserva();
+    const [enlaceWhatsApp, setEnlaceWhatsApp] = useState<string | null>(null);
     const {
+        control,
         register,
         handleSubmit,
         setValue,
         watch,
         reset,
-        formState: { errors, isSubmitting, isSubmitSuccessful },
+        setError,
+        formState: { errors, isSubmitting },
     } = useForm<EspacioReservaFormData>({
-        resolver: zodResolver(espacioReservaSchema),
+        resolver: zodResolver(
+            crearEspacioReservaSchema(fechaMinima, space.capacidad),
+        ),
         defaultValues: {
-            nombre: '',
-            email: '',
-            telefono: '',
-            tipo_evento: 'Evento / Reunión',
+            nombre: contacto?.nombre ?? '',
+            email: contacto?.correo ?? '',
+            telefono: contacto?.telefono ?? '',
+            tipo_evento: 'Otro',
             fecha: '',
             hora_inicio: '09:00',
             hora_fin: '18:00',
-            asistentes: String(space.capacidad || 20),
+            asistentes: '',
             requiere_catering: false,
             notas: '',
         },
     });
 
-    const onSubmit = (data: EspacioReservaFormData): Promise<void> => {
-        const mensaje = encodeURIComponent(
-            `*Solicitud de Reserva de Espacio - Hotel Bugambilias*\n\n` +
-                `*Espacio:* ${space.nombre}\n` +
-                `*Tipo de Evento:* ${data.tipo_evento}\n` +
-                `*Nombre del Solicitante:* ${data.nombre}\n` +
-                `*Correo:* ${data.email}\n` +
-                `*Teléfono:* ${data.telefono}\n` +
-                `*Fecha:* ${data.fecha}\n` +
-                `*Horario:* ${data.hora_inicio} a ${data.hora_fin}\n` +
-                `*Asistentes:* ${data.asistentes}\n` +
-                `*Catering:* ${data.requiere_catering ? 'Sí' : 'No'}\n` +
-                (data.notas ? `*Notas:* ${data.notas}\n` : ''),
+    const onSubmit = (data: EspacioReservaFormData) => {
+        const enlace = mapearMensajeCotizacionEspacio(
+            space,
+            data,
+            whatsappEventos,
         );
 
-        return new Promise<void>((resolve) => {
-            setTimeout(() => {
-                window.open(
-                    `https://wa.me/50584842323?text=${mensaje}`,
-                    '_blank',
-                );
-                resolve();
-            }, 600);
-        });
+        if (!enlace) {
+            setError('root', {
+                message:
+                    'El número de eventos no está configurado. Comunícate con recepción.',
+            });
+
+            return;
+        }
+
+        setEnlaceWhatsApp(enlace);
+        enviarCotizacionEspacioWhatsAppAction(enlace);
     };
 
     return {
+        control,
         register,
         manejarSubmit: handleSubmit(onSubmit),
+        prepararReserva: handleSubmit,
+        setError,
         setValue,
         watch,
-        reset,
+        reset: () => {
+            reset();
+            setEnlaceWhatsApp(null);
+        },
+        enlaceWhatsApp,
         errors,
         isSubmitting,
-        isSubmitSuccessful,
     };
 };
+
+export default useEspacioReservaForm;

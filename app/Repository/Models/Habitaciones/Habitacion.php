@@ -203,6 +203,19 @@ class Habitacion extends Model implements AuditableContract
     }
 
     /**
+     * Habitaciones que se muestran en la web: todas excepto las inactivas.
+     * La disponibilidad por fechas se resuelve con el calendario de reservas,
+     * no con el estado operativo (ocupado, limpieza, mantenimiento, etc.).
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVisiblesWeb(Builder $query): Builder
+    {
+        return $query->where('estado', '!=', EstadoEspacio::Inactivo->value);
+    }
+
+    /**
      * @param  Builder<self>  $query
      * @return Builder<self>
      */

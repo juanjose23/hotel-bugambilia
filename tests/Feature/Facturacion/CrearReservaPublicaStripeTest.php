@@ -14,6 +14,7 @@ use Database\Seeders\Configuracion\MonedaSeeder;
 use Database\Seeders\Configuracion\PaisSeeder;
 use Database\Seeders\Configuracion\UbicacionSeeder;
 use Database\Seeders\HabitacionSeeder;
+use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function (): void {
@@ -73,7 +74,7 @@ test('si Stripe falla al crear la reserva publica no se crea nada (rollback)', f
     $this->assertDatabaseCount('pago_transacciones', 0);
 });
 
-test('crea la reserva pendiente y la transaccion de Stripe cuando la pasarela responde', function (): void {
+test('prepara el pago de la reserva publica sin persistir la reserva', function (): void {
     Http::fake([
         'https://api.stripe.com/v1/customers*' => Http::response(['id' => 'cus_test_456'], 200),
         'https://api.stripe.com/v1/payment_intents' => Http::response([
@@ -100,20 +101,129 @@ test('crea la reserva pendiente y la transaccion de Stripe cuando la pasarela re
 
     $response->assertOk()
         ->assertJsonPath('requiere_pago_stripe', true)
+        ->assertJsonPath('reserva', null)
+        ->assertJsonPath('stripe_pago.payment_intent_id', 'pi_test_456')
         ->assertJsonPath('stripe_pago.client_secret', 'pi_test_456_secret')
         ->assertJsonPath('stripe_pago.publishable_key', 'pk_test_123')
         ->assertJsonPath('stripe_pago.moneda', 'NIO');
 
-    $reserva = Reserva::query()->where('email_cliente', 'stripe-ok@ejemplo.com')->firstOrFail();
+    $this->assertDatabaseMissing('reservas', ['email_cliente' => 'stripe-ok@ejemplo.com']);
+    $this->assertDatabaseCount('cuentas', 0);
+    $this->assertDatabaseHas('pago_transacciones', [
+        'referencia_pasarela' => 'pi_test_456',
+        'estado' => EstadoTransaccionPago::Pendiente->value,
+        'reserva_id' => null,
+        'cuenta_id' => null,
+    ]);
+});
 
-    expect($reserva->estado)->toBe(EstadoReserva::PENDIENTE)
+test('crea la reserva solo al finalizar un pago aprobado en Stripe', function (): void {
+    config(['tesoreria.habilitado' => true]);
+    Http::fake(function (ClientRequest $request) {
+        if (str_contains($request->url(), '/customers')) {
+            return Http::response(['id' => 'cus_test_789'], 200);
+        }
+
+        if ($request->method() === 'GET' && str_contains($request->url(), '/payment_intents/pi_test_789')) {
+            return Http::response([
+                'id' => 'pi_test_789',
+                'status' => 'succeeded',
+                'amount_received' => 1000,
+                'currency' => 'nio',
+            ], 200);
+        }
+
+        return Http::response([
+            'id' => 'pi_test_789',
+            'client_secret' => 'pi_test_789_secret',
+            'status' => 'requires_payment_method',
+        ], 200);
+    });
+
+    $habitacion = Habitacion::query()->firstOrFail();
+
+    $payload = [
+        'nombre_cliente' => 'Cliente Pago Exitoso',
+        'telefono_cliente' => '+505 8888 9012',
+        'email_cliente' => 'stripe-exitoso@ejemplo.com',
+        'tipo_reserva' => TipoReserva::HABITACION->value,
+        'habitacion_id' => $habitacion->id,
+        'fecha_check_in' => now()->addDays(40)->format('Y-m-d'),
+        'fecha_check_out' => now()->addDays(42)->format('Y-m-d'),
+        'adultos' => 2,
+        'tipo_pago_reserva' => TipoPagoReserva::ABONO_50->value,
+        'canal_pago_reserva' => 'stripe',
+    ];
+
+    $this->postJson(route('reservas.crear'), $payload)
+        ->assertOk()
+        ->assertJsonPath('requiere_pago_stripe', true)
+        ->assertJsonPath('reserva', null);
+
+    $this->assertDatabaseMissing('reservas', ['email_cliente' => 'stripe-exitoso@ejemplo.com']);
+
+    $finalizar = $this->postJson(route('pagos.stripe.reservas.finalizar'), [
+        'payment_intent_id' => 'pi_test_789',
+    ]);
+
+    $finalizar->assertOk()
+        ->assertJsonPath('reserva.estado', EstadoReserva::CONFIRMADA->value);
+
+    $reserva = Reserva::query()->where('email_cliente', 'stripe-exitoso@ejemplo.com')->firstOrFail();
+
+    expect($reserva->estado)->toBe(EstadoReserva::CONFIRMADA)
         ->and($reserva->tipo_pago)->toBe(TipoPagoReserva::ABONO_50)
-        ->and((float) $reserva->total_pagado)->toBe(0.0)
+        ->and((float) $reserva->total_pagado)->toBeGreaterThan(0.0)
         ->and($reserva->cuentas)->not->toBeEmpty();
 
     $this->assertDatabaseHas('pago_transacciones', [
         'reserva_id' => $reserva->id,
-        'referencia_pasarela' => 'pi_test_456',
-        'estado' => EstadoTransaccionPago::Pendiente->value,
+        'referencia_pasarela' => 'pi_test_789',
+    ]);
+});
+
+test('no crea la reserva si el pago no esta aprobado', function (): void {
+    Http::fake(function (ClientRequest $request) {
+        if (str_contains($request->url(), '/customers')) {
+            return Http::response(['id' => 'cus_test_000'], 200);
+        }
+
+        if ($request->method() === 'GET' && str_contains($request->url(), '/payment_intents/pi_test_000')) {
+            return Http::response([
+                'id' => 'pi_test_000',
+                'status' => 'requires_payment_method',
+            ], 200);
+        }
+
+        return Http::response([
+            'id' => 'pi_test_000',
+            'client_secret' => 'pi_test_000_secret',
+            'status' => 'requires_payment_method',
+        ], 200);
+    });
+
+    $habitacion = Habitacion::query()->firstOrFail();
+
+    $this->postJson(route('reservas.crear'), [
+        'nombre_cliente' => 'Cliente Pago Pendiente',
+        'telefono_cliente' => '+505 8888 3456',
+        'email_cliente' => 'stripe-pendiente@ejemplo.com',
+        'tipo_reserva' => TipoReserva::HABITACION->value,
+        'habitacion_id' => $habitacion->id,
+        'fecha_check_in' => now()->addDays(45)->format('Y-m-d'),
+        'fecha_check_out' => now()->addDays(47)->format('Y-m-d'),
+        'adultos' => 2,
+        'tipo_pago_reserva' => TipoPagoReserva::ABONO_50->value,
+        'canal_pago_reserva' => 'stripe',
+    ])->assertOk();
+
+    $this->postJson(route('pagos.stripe.reservas.finalizar'), [
+        'payment_intent_id' => 'pi_test_000',
+    ])->assertStatus(422);
+
+    $this->assertDatabaseMissing('reservas', ['email_cliente' => 'stripe-pendiente@ejemplo.com']);
+    $this->assertDatabaseHas('pago_transacciones', [
+        'referencia_pasarela' => 'pi_test_000',
+        'reserva_id' => null,
     ]);
 });

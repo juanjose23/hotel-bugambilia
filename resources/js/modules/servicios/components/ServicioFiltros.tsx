@@ -24,16 +24,11 @@ export const ServicioFiltros = ({
     alLimpiar,
     totalResultados,
 }: PropsServicioFiltros) => {
-    const todasLasCategorias = [
-        'todas',
-        ...(categorias.length > 0
-            ? categorias
-            : ['Gastronomía', 'Bienestar', 'Bebidas', 'Eventos']),
-    ];
+    const todasLasCategorias = ['todas', ...categorias];
 
     return (
-        <div className="sticky top-16 z-20 border-b border-border bg-card/85 py-3.5 backdrop-blur-xl transition-colors">
-            <div className="container mx-auto flex flex-col gap-3 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="border-b border-border bg-card/85 py-3.5 backdrop-blur-xl transition-colors">
+            <div className="site-container flex flex-col gap-3 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
                 {/* Selector de Categorías Horizontal */}
                 <div className="-mx-4 flex scrollbar-none items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
                     {todasLasCategorias.map((cat) => {
@@ -46,8 +41,9 @@ export const ServicioFiltros = ({
                                 type="button"
                                 variant={activa ? 'default' : 'secondary'}
                                 size="sm"
+                                aria-pressed={activa}
                                 onClick={() => alSeleccionarCategoria(cat)}
-                                className={`h-7 shrink-0 rounded-full px-4 text-xs font-black transition-all ${
+                                className={`h-11 shrink-0 rounded-full px-4 text-xs font-black transition-all ${
                                     activa
                                         ? 'shadow-xs'
                                         : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -67,27 +63,36 @@ export const ServicioFiltros = ({
                     >
                         <Search className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" />
                         <Input
-                            type="text"
+                            type="search"
+                            aria-label="Buscar servicios"
                             value={busqueda}
                             onChange={(e) => alCambiarBusqueda(e.target.value)}
                             placeholder="Buscar servicio..."
-                            className="h-9 rounded-full bg-background pr-8 pl-8.5 text-xs font-medium shadow-xs focus-visible:ring-1 focus-visible:ring-primary"
+                            className="h-11 rounded-full bg-background pr-8 pl-8.5 text-xs font-medium shadow-xs focus-visible:ring-1 focus-visible:ring-primary"
                         />
                         {busqueda && (
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
+                                aria-label="Limpiar búsqueda"
                                 onClick={alLimpiar}
-                                className="absolute right-1 size-6 rounded-full p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                                className="size-11 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
                             >
                                 <X className="size-3.5" />
                             </Button>
                         )}
+                        <Button
+                            type="submit"
+                            variant="secondary"
+                            className="ml-2 min-h-11"
+                        >
+                            Buscar
+                        </Button>
                     </form>
 
                     <div className="hidden items-center gap-1.5 text-xs font-bold text-muted-foreground sm:flex">
-                        <SlidersHorizontal className="size-3 text-primary dark:text-rose-400" />
+                        <SlidersHorizontal className="size-3 text-primary" />
                         <span>
                             {totalResultados}{' '}
                             {totalResultados === 1 ? 'servicio' : 'servicios'}

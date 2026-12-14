@@ -192,7 +192,7 @@ final class RegistrarCobroInicialReserva
     ): void {
         $montoPago = $tipoPago === TipoPagoReserva::SIN_PAGO
             ? 0.0
-            : round($montoSolicitado ?? $tipoPago->monto($totalCuenta), 2);
+            : round($montoSolicitado ?? $this->montoSegunPolitica($tipoPago, $reserva, $totalCuenta), 2);
 
         if ($montoPago < 0) {
             throw new DomainException('El monto recibido no puede ser negativo.');
@@ -227,6 +227,23 @@ final class RegistrarCobroInicialReserva
                 usuarioId: $usuarioId,
             );
         }
+    }
+
+    /**
+     * Calcula el monto exigido por la póliza de pago, respetando el porcentaje
+     * de anticipo resuelto por beneficios del cliente cuando corresponde.
+     */
+    private function montoSegunPolitica(TipoPagoReserva $tipoPago, Reserva $reserva, float $total): float
+    {
+        if ($tipoPago === TipoPagoReserva::ABONO_50 && $reserva->porcentaje_anticipo !== null) {
+            $porcentaje = (float) $reserva->porcentaje_anticipo;
+
+            if ($porcentaje > 0.0 && $porcentaje <= 100.0) {
+                return round($total * $porcentaje / 100, 2);
+            }
+        }
+
+        return $tipoPago->monto($total);
     }
 
     private function tipoCuenta(TipoReserva $tipoReserva): TipoCuenta

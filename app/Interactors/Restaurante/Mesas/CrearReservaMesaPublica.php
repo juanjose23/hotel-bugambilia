@@ -11,6 +11,7 @@ use App\Enums\Facturacion\PasarelaCodigo;
 use App\Enums\Reservas\TipoPagoReserva;
 use App\Enums\Reservas\TipoReserva;
 use App\Interactors\Reservas\Gestion\CrearReserva;
+use App\Interactors\Reservas\Gestion\ResolverClienteDeCuenta;
 use App\Interactors\Restaurante\Pedidos\RegistrarClienteRapido;
 use App\Repository\Models\Clientes\Cliente;
 use App\Repository\Models\Espacios\Espacio;
@@ -35,6 +36,7 @@ final readonly class CrearReservaMesaPublica
         private ObtenerMesasActivasQuery $mesasActivas,
         private ResolverUnionMesasAuto $unionMesas,
         private VerificarRestauranteActivo $restauranteActivo,
+        private ResolverClienteDeCuenta $clienteDeCuenta,
     ) {}
 
     /**
@@ -62,6 +64,8 @@ final readonly class CrearReservaMesaPublica
      *     mesa_nombre: string,
      *     mesas_unidas: array<int, string>,
      *     requiere_pago_stripe: bool,
+     *     estado: string,
+     *     url_pago: ?string,
      *     stripe_pago: ?array<string, mixed>,
      *     whatsapp_url: string,
      *     resumen: ?array<string, mixed>,
@@ -120,7 +124,11 @@ final readonly class CrearReservaMesaPublica
             }
             $preorden = $this->preordenPublica->ejecutar($datos['items_preorden'] ?? []);
 
-            $tipoPago = $datos['tipo_pago_reserva'] ?? TipoPagoReserva::SIN_PAGO->value;
+            $tipoPago = match ($datos['tipo_pago_reserva'] ?? null) {
+                'pago_total' => TipoPagoReserva::PAGO_COMPLETO->value,
+                null => TipoPagoReserva::SIN_PAGO->value,
+                default => $datos['tipo_pago_reserva'],
+            };
 
             // 4. Invocar el interactor CrearReserva
             $resultado = $this->crearReserva->ejecutarConPasarela(
@@ -146,6 +154,7 @@ final readonly class CrearReservaMesaPublica
                 serviciosAdicionales: [],
                 espaciosAdicionales: $espaciosAdicionales,
                 clienteId: (int) $cliente->id,
+                crearIntentoInmediato: false,
             );
 
             /** @var Reserva $reserva */
@@ -170,19 +179,24 @@ final readonly class CrearReservaMesaPublica
                 'mesa_nombre' => (string) $mesa->nombre,
                 'mesas_unidas' => $nombresMesasUnidas,
                 'requiere_pago_stripe' => $resultado->requierePagoStripe,
+                'estado' => strtolower($reserva->estado->name),
+                'url_pago' => $resultado->requierePagoStripe
+                    ? route('reservas.pago', ['reserva' => $reserva->id, 'codigo' => $reserva->codigo_reserva])
+                    : null,
                 'stripe_pago' => $resultado->stripePago,
                 'whatsapp_url' => $whatsappUrl,
                 'resumen' => $reserva->ultimaEntradaBitacora('resumen_restaurante'),
                 'url_detalle' => route('portal.reservas.show', ['id' => $reserva->id, 'codigo' => $reserva->codigo_reserva]),
-                'mensaje' => "¡Reserva #{$reserva->codigo_reserva} creada exitosamente para {$comensales} personas!",
+                'mensaje' => $resultado->requierePagoStripe
+                    ? 'Completa el pago para confirmar la reserva de mesa.'
+                    : "Reserva #{$reserva->codigo_reserva} registrada para {$comensales} personas.",
             ];
         });
     }
 
     private function resolverCliente(string $nombre, string $telefono): Cliente
     {
-        $usuario = Auth::user();
-        $clienteAuth = $usuario?->persona?->cliente;
+        $clienteAuth = $this->clienteDeCuenta->ejecutar(Auth::user());
 
         if ($clienteAuth instanceof Cliente) {
             return $clienteAuth;

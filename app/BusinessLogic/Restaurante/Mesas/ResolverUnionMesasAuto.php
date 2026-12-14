@@ -213,8 +213,10 @@ final class ResolverUnionMesasAuto
             return $mesa->ubicacion->nombre;
         }
 
-        if ($mesa->padre !== null && $mesa->padre->tipo !== TipoEspacio::RESTAURANTE) {
-            return $mesa->padre->nombre;
+        $mesa->loadMissing('padre');
+        $padre = $mesa->padre;
+        if ($padre !== null && $padre->tipo !== TipoEspacio::RESTAURANTE) {
+            return $padre->nombre;
         }
 
         $meta = is_array($mesa->meta_datos) ? $mesa->meta_datos : [];

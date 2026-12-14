@@ -42,6 +42,7 @@ export interface ServicioAdicionalItem {
 export interface StripePaymentData {
     client_secret: string;
     publishable_key: string;
+    payment_intent_id?: string;
     transaccion_id?: number;
     monto: number;
     moneda: string;

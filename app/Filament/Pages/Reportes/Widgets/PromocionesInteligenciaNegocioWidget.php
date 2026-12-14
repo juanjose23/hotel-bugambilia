@@ -60,7 +60,7 @@ final class PromocionesInteligenciaNegocioWidget extends StatsOverviewWidget
 
             Stat::make('Beneficios usados', $usosBeneficios)
                 ->description('Usos registrados en el período')
-                ->descriptionIcon(Heroicon::Sparkles)
+                ->descriptionIcon(Heroicon::CheckBadge)
                 ->color('info'),
 
             Stat::make('Descuento otorgado', MonedaHelper::formatear($descuentoTotal))

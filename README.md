@@ -1,4 +1,4 @@
-Producción y CI/CD para Coolify/Dokploy: [guía de despliegue](Documentacion/desarrollo/produccion-coolify-dokploy.md).
+﻿Producción y CI/CD para Coolify/Dokploy: [guía de despliegue](Documentacion/desarrollo/produccion-coolify-dokploy.md).
 
 ## Instalación portable, pruebas y Docker
 
@@ -28,11 +28,13 @@ Sistema de gestion integral para Hotel Bugambilias: inventario, activos, limpiez
 
 ## Requisitos
 
-- PHP 8.4.1 o superior
+- PHP 8.4.1 o superior (con extensiones `pdo_pgsql`, `mbstring`, `openssl`, `zip`, `gd`)
 - Composer 2
-- Node.js 22 o superior
-- npm
-- Base de datos compatible con Laravel 13
+- Node.js 22.12 o superior
+- Bun 1.3+ (recomendado, definido en `packageManager`) o npm 10+
+- PostgreSQL (base operativa/desarrollo; las pruebas usan bases `*_testing` y `*_dusk`)
+- Git (necesario para los hooks locales de Husky)
+- Chrome/Chromium + ChromeDriver compatible (solo para Dusk nativo)
 
 ## Instalacion
 
@@ -46,8 +48,10 @@ Sistema de gestion integral para Hotel Bugambilias: inventario, activos, limpiez
 3. Instala dependencias de frontend:
 
     ```bash
-    npm install
+    bun install
     ```
+
+    Esto también instala los hooks de Git (Husky). Si prefieres npm: `npm install`.
 
 4. Crea el archivo de entorno y genera la clave de la aplicacion:
 
@@ -72,11 +76,13 @@ Sistema de gestion integral para Hotel Bugambilias: inventario, activos, limpiez
 
 - `composer install --no-interaction --prefer-dist --optimize-autoloader`
 - `composer install --no-interaction --prefer-dist --optimize-autoloader --no-scripts` cuando quieras evitar los scripts de Composer
-- `php artisan test`
-- `vendor/bin/phpstan analyse --level=9 --memory-limit=1G`
-- `vendor/bin/pint --test`
-- `npm run dev`
-- `npm run build`
+- `bun run dev` (o `npm run dev`)
+- `bun run build` (o `npm run build`)
+- `composer test` / `bun run test` (suite PHP)
+- `composer lint` (Pint)
+- `composer phpstan` (análisis estático nivel 9)
+- `bun run lint:check` / `bun run types:check` / `bun run format:check`
+- `composer ci:check` (verificación completa del proyecto)
 
 ## Variables de Entorno
 
@@ -98,6 +104,7 @@ Las variables principales se definen en `.env`.
 - El proyecto ya exige PHP 8.4.1 en `composer.json`.
 - Los workflows de GitHub Actions ejecutan las validaciones sobre PHP 8.4.
 - Si en Windows `composer install` falla al publicar assets de Filament, usa `composer install --no-scripts` y luego ejecuta los scripts necesarios por separado.
+- Los hooks de Git se instalan automáticamente con `bun install`/`npm install` (script `prepare` → `husky`). Requieren `git`, dependencias instaladas (`vendor/` y `node_modules/`) y PHP/Node en PATH. No invocan Docker ni reformatean archivos automáticamente.
 
 ## Stack Tecnologico
 
@@ -276,7 +283,7 @@ vendor/bin/pint --test
 Las pruebas de navegador utilizan una base PostgreSQL dedicada y un servidor HTTP de pruebas, sin depender de Herd ni de dominios personales.
 
 ```bash
-docker compose --profile dusk run --rm --build dusk
+docker compose -f compose.ci.yaml --profile dusk run --rm --build dusk
 ```
 
 Para ejecución nativa, copia `.env.dusk.example` a `.env.dusk.local`, configura una base terminada en `_dusk` y ejecuta:

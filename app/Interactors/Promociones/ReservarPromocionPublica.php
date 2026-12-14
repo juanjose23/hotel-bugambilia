@@ -8,6 +8,7 @@ use App\BusinessLogic\Promociones\ValidarPeriodoPromocion;
 use App\BusinessLogic\Promociones\ValidarPromocionReserva;
 use App\Enums\HabitacionesEspacios\TipoEspacio;
 use App\Interactors\Reservas\Gestion\CrearReserva;
+use App\Interactors\Reservas\Gestion\ResolverClienteDeCuenta;
 use App\Interactors\Restaurante\Mesas\CrearReservaMesaPublica;
 use App\Interactors\Restaurante\Pedidos\RegistrarClienteRapido;
 use App\Repository\Models\Espacios\Espacio;
@@ -29,6 +30,7 @@ final readonly class ReservarPromocionPublica
         private CrearReservaMesaPublica $crearMesa,
         private RegistrarClienteRapido $crearCliente,
         private ValidarPeriodoPromocion $validarPeriodo,
+        private ResolverClienteDeCuenta $clienteDeCuenta,
     ) {}
 
     /**
@@ -79,6 +81,7 @@ final readonly class ReservarPromocionPublica
             $entrada = array_merge($datos, [
                 'tipo_reserva' => $opcion['tipo'], 'promocion_id' => $promocionId,
                 $opcion['tipo'] === 'habitacion' ? 'habitacion_id' : ($opcion['tipo'] === 'servicio' ? 'servicio_id' : 'espacio_id') => $opcion['recurso_id'],
+                'tipo_pago_reserva' => $datos['tipo_pago_reserva'] === 'pago_total' ? 'pago_completo' : $datos['tipo_pago_reserva'],
                 'origen_pago_reserva' => 'publico', 'canal_pago_reserva' => $datos['tipo_pago_reserva'] === 'sin_pago' ? 'sin_pago' : 'stripe',
             ]);
             $servicios = [];
@@ -101,13 +104,13 @@ final readonly class ReservarPromocionPublica
             $entrada['habitaciones_adicionales'] = $habitaciones;
             $entrada['items_preorden'] = $incluidos->filter(fn ($i): bool => $i->item instanceof Plato)
                 ->map(fn ($i): array => ['plato_id' => (int) $i->item_id, 'cantidad' => 1])->values()->all();
-            $cliente = Auth::user()?->persona?->cliente;
+            $cliente = $this->clienteDeCuenta->ejecutar(Auth::user());
             if ($cliente === null) {
                 $partes = explode(' ', trim((string) $datos['nombre_cliente']), 2);
                 $cliente = $this->crearCliente->ejecutar(['primer_nombre' => $partes[0], 'primer_apellido' => $partes[1] ?? '',
                     'telefono' => (string) $datos['telefono_cliente']]);
             }
-            $resultado = $this->crearReserva->ejecutarConPasarela($entrada, $servicios, $espacios, $habitaciones, $cliente->id);
+            $resultado = $this->crearReserva->ejecutarConPasarela($entrada, $servicios, $espacios, $habitaciones, $cliente->id, crearIntentoInmediato: false);
             $reserva = $resultado->reserva;
 
             return ['success' => true, 'reserva_id' => $reserva->id, 'codigo_reserva' => $reserva->codigo_reserva,

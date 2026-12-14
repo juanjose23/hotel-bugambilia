@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { cancelarReservaAction } from '../actions';
 
 interface UseCancelarReservaOptions {
     confirmMessage?: string;
@@ -10,19 +10,7 @@ export const useCancelarReserva = ({
     confirmMessage = MENSAJE_DEFECTO,
 }: UseCancelarReservaOptions = {}) => {
     const cancelarReserva = (reservaId: number, codigoReserva?: string) => {
-        if (!confirm(confirmMessage)) {
-            return;
-        }
-
-        router.post(
-            `/reservas/${reservaId}/cancelar`,
-            {
-                codigo: codigoReserva,
-            },
-            {
-                preserveScroll: true,
-            },
-        );
+        cancelarReservaAction(reservaId, codigoReserva, confirmMessage);
     };
 
     return { cancelarReserva };

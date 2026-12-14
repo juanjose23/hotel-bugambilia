@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Interactors\Restaurante\Mesas;
 
+use App\BusinessLogic\Restaurante\Horarios\GenerarSlotsReserva;
 use App\BusinessLogic\Restaurante\Mesas\ResolverUnionMesasAuto;
 use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\TipoReserva;
 use App\Presenters\Restaurante\MesaDisponiblePresenter;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
+use App\Repository\Persistencia\Restaurante\RestauranteRepositorioInterface;
 use App\Repository\Queries\Reservas\DisponibilidadRecursoQuery;
 use App\Repository\Queries\Restaurante\Mesas\ObtenerMesasActivasQuery;
 use Carbon\Carbon;
@@ -23,6 +25,8 @@ final readonly class ObtenerMesasDisponibles
         private ReservaRepositorioInterface $reservasRepositorio,
         private ObtenerMesasActivasQuery $obtenerMesasActivas,
         private MesaDisponiblePresenter $mesaPresenter,
+        private RestauranteRepositorioInterface $restauranteRepositorio,
+        private GenerarSlotsReserva $generarSlots,
     ) {}
 
     /**
@@ -42,27 +46,13 @@ final readonly class ObtenerMesasDisponibles
      */
     public function ejecutar(
         string $fecha,
-        string $hora = '13:00',
+        string $hora = '',
         int $duracionHoras = 1,
         int $comensales = 2,
     ): array {
         $fechaCarbon = Carbon::parse($fecha)->startOfDay();
-        $horasCatalogo = [
-            // Turno Mañanas
-            ['hora' => '07:30', 'turno' => 'Desayuno'],
-            ['hora' => '08:30', 'turno' => 'Desayuno'],
-            ['hora' => '09:30', 'turno' => 'Desayuno'],
-            // Turno Mediodía
-            ['hora' => '12:00', 'turno' => 'Almuerzo'],
-            ['hora' => '13:00', 'turno' => 'Almuerzo'],
-            ['hora' => '14:00', 'turno' => 'Almuerzo'],
-            ['hora' => '15:00', 'turno' => 'Almuerzo'],
-            // Turno Noches
-            ['hora' => '18:00', 'turno' => 'Cena'],
-            ['hora' => '19:00', 'turno' => 'Cena'],
-            ['hora' => '20:00', 'turno' => 'Cena'],
-            ['hora' => '21:00', 'turno' => 'Cena'],
-        ];
+        $horasCatalogo = $this->generarSlots->ejecutar($this->metaDatosRestaurante());
+        $hora = $hora !== '' ? $hora : ($horasCatalogo[0]['hora'] ?? '13:00');
 
         $mesas = $this->obtenerMesasActivas->ejecutar();
 
@@ -149,5 +139,16 @@ final readonly class ObtenerMesasDisponibles
             'capacidad_total_disponible' => $capacidadTotal,
             'horarios_disponibles' => $horariosDisponibles,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function metaDatosRestaurante(): array
+    {
+        $restaurante = $this->restauranteRepositorio->obtenerRestaurantePublico();
+        $metaDatos = $restaurante?->meta_datos;
+
+        return is_array($metaDatos) ? $metaDatos : [];
     }
 }

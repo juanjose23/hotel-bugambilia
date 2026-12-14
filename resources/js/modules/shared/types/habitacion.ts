@@ -15,4 +15,7 @@ export interface RoomItem {
     imagenes?: string[];
     servicios?: { id: number | string; nombre: string }[];
     servicios_ids?: (number | string)[];
+    disponibles?: number;
+    total?: number;
+    disponible_fechas?: boolean;
 }

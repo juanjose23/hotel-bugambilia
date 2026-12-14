@@ -14,6 +14,7 @@ use App\BusinessLogic\Reservas\Data\CrearReservaInputData;
 use App\BusinessLogic\Reservas\Resolutores\ResolverHabitacionDisponibleLogica;
 use App\BusinessLogic\Reservas\Validaciones\ValidarDisponibilidadHabitacion;
 use App\BusinessLogic\Reservas\Validaciones\ValidarSeleccionAdicionales;
+use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\TipoReserva;
 use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
@@ -133,11 +134,14 @@ final readonly class HabitacionScenarioHandler implements ReservaScenarioHandler
         ?DateTimeImmutable $checkOut,
     ): float {
         $salida = $checkOut ?? $checkIn->modify('+1 day');
-        $this->disponibilidad->bloquear($recurso->id);
-        $conflicto = $this->disponibilidad->existeConflicto($recurso->id, $checkIn, $salida);
 
-        if (! $this->validarDisponibilidad->estaDisponible($conflicto)) {
-            throw new InvalidArgumentException('La habitación seleccionada no se encuentra disponible en las fechas especificadas.');
+        if ($recurso->control_disponibilidad !== ControlDisponibilidad::SIN_BLOQUEO) {
+            $this->disponibilidad->bloquear($recurso->id);
+            $conflicto = $this->disponibilidad->existeConflicto($recurso->id, $checkIn, $salida);
+
+            if (! $this->validarDisponibilidad->estaDisponible($conflicto)) {
+                throw new InvalidArgumentException('La habitación seleccionada no se encuentra disponible en las fechas especificadas.');
+            }
         }
 
         return $this->tarifas->habitacion($habitacionId);

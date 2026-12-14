@@ -9,6 +9,7 @@ export interface RestauranteData {
     horario_desayuno: string;
     horario_almuerzo: string;
     horario_cena: string;
+    horarios_servicio?: Array<{ turno: string; horario: string }>;
     whatsapp_reservas?: string;
     telefono_reservas?: string;
 }
@@ -52,7 +53,7 @@ export interface MenuItemData {
 }
 
 export interface RestaurantePageProps {
-    restaurante?: RestauranteData | null;
+    restaurante: RestauranteData;
     ambientes?: AmbienteData[];
     mesas?: MesaData[];
     menu?: MenuItemData[];

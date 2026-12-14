@@ -1,14 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    ChevronLeft,
-    Moon,
-    Sun,
-    ShieldCheck,
-    Award,
-    Sparkles,
-    Star,
-    Lock,
-} from 'lucide-react';
+import { ChevronLeft, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageLoadingBoundary } from '@/modules/shared/components/loading/NavigationLoadingProvider';
 import { Button } from '@/modules/shared/components/ui/button';
@@ -33,9 +24,9 @@ export const AuthLayout = ({
     const esRegistro = ruta.includes('registro');
 
     return (
-        <div className="flex h-screen w-screen flex-col overflow-hidden bg-background font-sans text-foreground antialiased selection:bg-primary selection:text-primary-foreground lg:flex-row">
+        <div className="flex min-h-dvh w-full flex-col bg-background font-sans text-foreground antialiased selection:bg-primary selection:text-primary-foreground lg:flex-row">
             {/* PANEL IZQUIERDO: Fotografía Inmersiva Boutique (Solo Desktop 50%) */}
-            <div className="relative hidden h-full flex-col justify-between overflow-hidden bg-zinc-950 p-10 text-white lg:flex lg:w-1/2 xl:p-12">
+            <div className="relative hidden flex-col justify-between overflow-hidden bg-zinc-950 p-10 text-white lg:flex lg:w-1/2 xl:p-12">
                 <img
                     src={imagenFondo}
                     alt="Hotel Bugambilias Estelí"
@@ -46,92 +37,23 @@ export const AuthLayout = ({
                     className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/60"
                 />
 
-                {/* Logo Corporativo Oficial */}
-                <div className="relative z-10 flex items-center justify-between">
-                    <Link href="/" className="group flex items-center gap-2">
-                        <img
-                            src="/images/logo-claro.webp"
-                            alt="Hotel Bugambilias"
-                            className="h-8.5 w-auto object-contain transition-transform group-hover:scale-105"
-                        />
-                    </Link>
-
-                    <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 text-[11px] font-bold text-white shadow-xs backdrop-blur-md">
-                        <Sparkles className="size-3 text-amber-300" />
-                        <span>Experiencia Boutique</span>
-                    </div>
-                </div>
-
-                {/* Mensaje Editorial Desktop */}
-                <div className="relative z-10 my-auto py-4">
-                    <div className="mb-2 flex items-center gap-1.5">
-                        <div className="flex items-center gap-0.5 text-amber-400">
-                            {[...Array(5)].map((_, i) => (
-                                <Star
-                                    key={i}
-                                    className="size-3.5 fill-amber-400 text-amber-400"
-                                />
-                            ))}
-                        </div>
-                        <span className="text-[11px] font-black tracking-wide text-white/90">
-                            4.9 / 5.0 en Estelí
-                        </span>
-                    </div>
-
-                    <h2 className="text-3xl leading-tight font-black tracking-tight text-white xl:text-4xl">
-                        Tu oasis de tranquilidad y confort exclusivo en Estelí.
-                    </h2>
-
-                    <p className="mt-2 max-w-md text-xs leading-relaxed text-white/80 xl:text-sm">
-                        Gestiona tus estancias en habitaciones de lujo, eventos
-                        en salones y gastronomía en Restaurante Absoluto.
+                <Link href="/" className="relative inline-flex self-start">
+                    <img
+                        src="/images/logo-claro.webp"
+                        alt="Hotel Bugambilias"
+                        className="h-10 w-auto object-contain"
+                    />
+                </Link>
+                <div className="relative mt-auto">
+                    <p className="text-sm text-white/80">Estelí, Nicaragua</p>
+                    <p className="mt-2 font-serif text-4xl font-semibold text-white">
+                        Hotel Bugambilias
                     </p>
-
-                    {/* Beneficios VIP */}
-                    <div className="mt-4 grid max-w-md grid-cols-1 gap-2">
-                        <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md">
-                            <div className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-primary/40 text-white">
-                                <Award className="size-3.5" />
-                            </div>
-                            <div className="text-xs">
-                                <span className="block text-[11px] font-bold text-white">
-                                    Tarifas preferenciales garantizadas
-                                </span>
-                                <p className="text-[10px] text-white/70">
-                                    Descuento exclusivo directo en cada reserva
-                                    iniciada.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md">
-                            <div className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-primary/40 text-white">
-                                <ShieldCheck className="size-3.5" />
-                            </div>
-                            <div className="text-xs">
-                                <span className="block text-[11px] font-bold text-white">
-                                    Check-in prioritario sin comisiones
-                                </span>
-                                <p className="text-[10px] text-white/70">
-                                    Confirmación instantánea de tu habitación.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Pie Inferior Desktop */}
-                <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-white/60">
-                    <div className="flex items-center gap-1.5">
-                        <Lock className="size-3 text-rose-300" />
-                        <span>Cifrado SSL de 256 bits</span>
-                    </div>
-                    <span>© {new Date().getFullYear()} Hotel Bugambilias</span>
                 </div>
             </div>
 
             {/* PANEL DERECHO / VISTA COMPLETA (Móvil con Imagen de Hotel y Tarjeta Curva) */}
-            <div className="relative flex h-full flex-1 flex-col justify-between overflow-y-auto bg-background lg:overflow-hidden">
+            <div className="relative flex min-w-0 flex-1 flex-col justify-between bg-background">
                 {/* CABECERA MÓVIL: Imagen Real del Hotel con Overlay Cinematográfico */}
                 <div className="relative flex h-44 w-full shrink-0 flex-col justify-between overflow-hidden p-4 pb-6 text-white sm:h-48 lg:hidden">
                     <img
@@ -149,7 +71,7 @@ export const AuthLayout = ({
                         <Link
                             href="/"
                             aria-label="Volver al Hotel"
-                            className="flex size-8.5 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-transform active:scale-90"
+                            className="flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-transform active:scale-90"
                         >
                             <ChevronLeft className="size-5" />
                         </Link>
@@ -160,7 +82,7 @@ export const AuthLayout = ({
                             size="icon"
                             onClick={alternarTema}
                             aria-label="Alternar tema"
-                            className="size-8.5 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/50 active:scale-90"
+                            className="size-11 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/50 active:scale-90"
                         >
                             {tema === 'dark' ? (
                                 <Sun className="size-4 text-amber-300" />
@@ -196,7 +118,7 @@ export const AuthLayout = ({
                         size="icon"
                         onClick={alternarTema}
                         aria-label="Alternar tema"
-                        className="size-8.5 cursor-pointer rounded-full transition-transform active:scale-95"
+                        className="size-11 cursor-pointer rounded-full transition-transform active:scale-95"
                     >
                         {tema === 'dark' ? (
                             <Sun className="size-4 text-amber-400" />
@@ -206,17 +128,15 @@ export const AuthLayout = ({
                     </Button>
                 </div>
 
-                {/* TARJETA DEL FORMULARIO (En móvil solapa con -mt-6 y rounded-t-[48px] ultra curvado) */}
-                <div className="relative z-20 -mt-6 flex flex-1 flex-col justify-center rounded-t-[48px] border-t border-border/40 bg-background p-5 pt-4 shadow-2xl sm:p-7 lg:mt-0 lg:rounded-none lg:border-t-0 lg:shadow-none">
+                {/* TARJETA DEL FORMULARIO (En móvil solapa con -mt-6 y rounded-t-3xl ultra curvado) */}
+                <div className="relative z-20 -mt-6 flex flex-1 flex-col justify-center rounded-t-3xl border-t border-border/40 bg-background p-5 pt-4 shadow-2xl sm:p-7 lg:mt-0 lg:rounded-none lg:border-t-0 lg:shadow-none">
                     <div className="mx-auto my-auto w-full max-w-sm">
-                        {/* Indicador Curvo Decorativo (Pill Handle) en Móvil */}
-                        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-muted-foreground/25 lg:hidden" />
-
                         {/* Switcher de Pestañas Tipo Píldora */}
                         {(esLogin || esRegistro) && (
                             <div className="mb-3 flex rounded-full border border-border/70 bg-muted/60 p-1">
                                 <Link
                                     href="/auth/login"
+                                    aria-current={esLogin ? 'page' : undefined}
                                     className={`flex-1 rounded-full py-1 text-center text-xs font-black transition-all ${
                                         esLogin
                                             ? 'bg-card text-foreground shadow-xs'
@@ -227,6 +147,9 @@ export const AuthLayout = ({
                                 </Link>
                                 <Link
                                     href="/auth/registro"
+                                    aria-current={
+                                        esRegistro ? 'page' : undefined
+                                    }
                                     className={`flex-1 rounded-full py-1 text-center text-xs font-black transition-all ${
                                         esRegistro
                                             ? 'bg-card text-foreground shadow-xs'
@@ -240,10 +163,10 @@ export const AuthLayout = ({
 
                         {/* Título */}
                         <div className="mb-2.5">
-                            <h1 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">
+                            <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
                                 {titulo}
                             </h1>
-                            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                            <p className="mt-1 text-sm leading-snug text-muted-foreground">
                                 {subtitulo}
                             </p>
                         </div>

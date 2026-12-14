@@ -172,6 +172,57 @@ final readonly class CrearIntentoPagoStripe
     }
 
     /**
+     * Crea un PaymentIntent para una reserva que aún no ha sido persistida.
+     * Registra la transacción como borrador (sin reserva ni cuenta asociada);
+     * se vincula a la reserva cuando el pago se confirma como exitoso.
+     *
+     * @param  array<string, string>  $metadata
+     * @param  array<string, mixed>  $requestPayload
+     * @return array{
+     *     client_secret: string,
+     *     payment_intent_id: string,
+     *     publishable_key: string,
+     *     transaccion: PagoTransaccion,
+     *     monto: float,
+     *     moneda: string
+     * }
+     */
+    public function ejecutarParaPreparacion(
+        float $monto,
+        Moneda $moneda,
+        ?string $emailCliente,
+        ?string $nombreCliente,
+        ?string $telefonoCliente,
+        string $referencia,
+        array $metadata = [],
+        array $requestPayload = [],
+    ): array {
+        $monto = round($monto, 2);
+
+        if ($monto <= 0.0) {
+            throw new DomainException('El monto a cobrar mediante Stripe debe ser mayor a cero.');
+        }
+
+        $monedaCodigo = (string) $moneda->codigo;
+        $idempotencyKey = 'stripe-reserva-pendiente-'.$referencia.'-'.$monto.'-'.$monedaCodigo;
+
+        return $this->crearIntento(
+            monto: $monto,
+            monedaCodigo: $monedaCodigo,
+            monedaModel: $moneda,
+            idempotencyKey: $idempotencyKey,
+            description: 'Pago de reservación - Hotel Bugambilias',
+            metadata: ['referencia_reserva' => $referencia] + $metadata,
+            emailCliente: $emailCliente,
+            nombreCliente: $nombreCliente,
+            telefonoCliente: $telefonoCliente,
+            cuenta: null,
+            reserva: null,
+            requestPayload: ['referencia' => $referencia, 'monto' => $monto, 'moneda' => $monedaCodigo] + $requestPayload,
+        );
+    }
+
+    /**
      * @param  array<string, string>  $metadata
      * @param  array<string, mixed>  $requestPayload
      * @return array{

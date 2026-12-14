@@ -215,6 +215,7 @@ export interface PortalReservaDetalleCompleto {
 }
 
 export interface CatalogoServicioItemData {
+    disponible?: boolean;
     id: number;
     nombre: string;
     codigo: string;

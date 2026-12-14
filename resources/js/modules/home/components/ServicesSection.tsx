@@ -75,12 +75,12 @@ export const ServicesSection = ({
             aria-labelledby="titulo-experiencias-home"
             className="border-t border-border bg-card/40 py-12 font-sans backdrop-blur-md md:py-16"
         >
-            <div className="container mx-auto px-4 sm:px-6">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 {/* 1. SECCIÓN DE ESPACIOS E INSTALACIONES (Desde la BD) */}
                 <div>
                     <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-end">
                         <div>
-                            <div className="inline-flex items-center gap-1.5 text-xs font-black tracking-wider text-primary uppercase dark:text-rose-400">
+                            <div className="inline-flex items-center gap-1.5 text-xs font-black tracking-wider text-primary uppercase">
                                 <Building2
                                     className="size-3.5"
                                     aria-hidden="true"
@@ -101,7 +101,7 @@ export const ServicesSection = ({
 
                         <Link
                             href="/espacios"
-                            className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline dark:text-rose-400"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                         >
                             <span>Ver todos los espacios</span>
                             <ArrowRight
@@ -155,7 +155,7 @@ export const ServicesSection = ({
                                         <div className="flex flex-1 flex-col justify-between p-4.5">
                                             <div>
                                                 <div className="flex items-center gap-2">
-                                                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                                                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                                         <IconoComponente
                                                             className="size-4"
                                                             aria-hidden="true"
@@ -176,7 +176,7 @@ export const ServicesSection = ({
                                                         ? `Hasta ${espacio.capacidad_personas} personas`
                                                         : 'Espacio disponible'}
                                                 </span>
-                                                <span className="text-primary group-hover:underline dark:text-rose-400">
+                                                <span className="text-primary group-hover:underline">
                                                     Ver detalles →
                                                 </span>
                                             </div>
@@ -198,7 +198,7 @@ export const ServicesSection = ({
                     <div className="mt-14 border-t border-border/70 pt-12">
                         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-end">
                             <div>
-                                <div className="inline-flex items-center gap-1.5 text-xs font-black tracking-wider text-primary uppercase dark:text-rose-400">
+                                <div className="inline-flex items-center gap-1.5 text-xs font-black tracking-wider text-primary uppercase">
                                     <ConciergeBell
                                         className="size-3.5"
                                         aria-hidden="true"
@@ -216,7 +216,7 @@ export const ServicesSection = ({
 
                             <Link
                                 href="/servicios"
-                                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline dark:text-rose-400"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                             >
                                 <span>Ver catálogo de servicios</span>
                                 <ArrowRight
@@ -265,7 +265,7 @@ export const ServicesSection = ({
                                         <div className="flex flex-1 flex-col justify-between p-4.5">
                                             <div>
                                                 <div className="flex items-center gap-2">
-                                                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                                                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                                         <IconoServicio
                                                             className="size-4"
                                                             aria-hidden="true"
@@ -281,7 +281,7 @@ export const ServicesSection = ({
                                             </div>
 
                                             <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2.5 text-xs font-bold">
-                                                <span className="text-primary dark:text-rose-400">
+                                                <span className="text-primary">
                                                     {servicio.precio !== null &&
                                                     servicio.precio !==
                                                         undefined

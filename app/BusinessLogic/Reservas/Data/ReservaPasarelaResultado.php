@@ -14,7 +14,7 @@ use ArrayAccess;
 final readonly class ReservaPasarelaResultado implements ArrayAccess
 {
     /**
-     * @param  array{client_secret: string, publishable_key: string, transaccion: PagoTransaccion, monto: float, moneda: string}|null  $stripePago
+     * @param  array{client_secret: string, payment_intent_id: string, publishable_key: string, transaccion: PagoTransaccion, monto: float, moneda: string}|null  $stripePago
      */
     public function __construct(
         public Reserva $reserva,

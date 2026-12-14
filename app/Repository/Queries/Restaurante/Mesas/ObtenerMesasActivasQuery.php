@@ -17,7 +17,7 @@ final class ObtenerMesasActivasQuery
     public function ejecutar(): Collection
     {
         return Espacio::query()
-            ->with(['ubicacion'])
+            ->with(['ubicacion', 'padre'])
             ->where('tipo', TipoEspacio::MESA)
             ->where('estado', EstadoEspacio::Disponible)
             ->get();

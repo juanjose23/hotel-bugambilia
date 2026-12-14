@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\BusinessLogic\Reservas\Resolutores;
 
+use App\Enums\Reservas\ControlDisponibilidad;
 use App\Repository\Queries\Reservas\CandidatasHabitacionPorCategoriaQuery;
 use App\Repository\Queries\Reservas\DisponibilidadRecursoQuery;
 use DateTimeImmutable;
@@ -42,7 +43,9 @@ final readonly class ResolverHabitacionDisponibleLogica
 
         foreach ($candidatas as $candidata) {
             $reservableId = $candidata->reservable_id;
+            $recurso = $candidata->reservable;
             $conflicto = $reservableId !== null
+                && $recurso?->control_disponibilidad !== ControlDisponibilidad::SIN_BLOQUEO
                 && $this->disponibilidad->existeConflicto((int) $reservableId, $checkIn, $salida);
 
             if (! $conflicto) {

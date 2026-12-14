@@ -22,7 +22,7 @@ final class ConsultarMesasDisponiblesController extends Controller
             'comensales' => ['sometimes', 'integer', 'min:1', 'max:30'],
         ]);
         $fecha = (string) ($datos['fecha'] ?? today()->toDateString());
-        $hora = (string) ($datos['hora'] ?? '13:00');
+        $hora = (string) ($datos['hora'] ?? '');
         $duracion = (int) ($datos['duracion_horas'] ?? 1);
         $comensales = (int) ($datos['comensales'] ?? 2);
 

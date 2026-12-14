@@ -1,15 +1,17 @@
 import {
-    Search,
-    Users,
     ArrowUpDown,
-    RotateCcw,
     Calendar,
     CalendarCheck,
     CalendarDays,
+    RotateCcw,
+    Search,
     SlidersHorizontal,
-    Sparkles,
+    Users,
 } from 'lucide-react';
+import { Badge } from '@/modules/shared/components/ui/badge';
 import { Button } from '@/modules/shared/components/ui/button';
+import { Card, CardContent } from '@/modules/shared/components/ui/card';
+import { Field, FieldLabel } from '@/modules/shared/components/ui/field';
 import { Input } from '@/modules/shared/components/ui/input';
 import {
     Select,
@@ -58,8 +60,6 @@ export const HabitacionFiltros = ({
     alLimpiar,
     totalResultados,
 }: HabitacionFiltrosProps) => {
-    const hoy = new Date().toISOString().split('T')[0];
-
     const formatearFechaDisplay = (str?: string) => {
         if (!str) {
             return '';
@@ -96,76 +96,92 @@ export const HabitacionFiltros = ({
               } · ${huespedes === 'todos' ? '2 huéspedes' : `${huespedes} personas`}`
             : null;
 
+    const hayFiltros =
+        categoriaActiva !== 'todas' ||
+        busqueda !== '' ||
+        huespedes !== 'todos' ||
+        checkIn !== '' ||
+        checkOut !== '' ||
+        orden !== 'popular';
+
     return (
         <div className="sticky top-16 z-20 border-b border-border bg-card/90 py-4 backdrop-blur-xl transition-colors">
-            <div className="container mx-auto space-y-4 px-4 sm:px-6">
-                {/* 1. Módulo Principal "¿Cuándo te hospedas?" */}
-                <div className="rounded-3xl border border-border/80 bg-background/80 p-3 shadow-md sm:p-4">
-                    <div className="mb-2.5 flex items-center justify-between px-1">
-                        <div className="flex items-center gap-2">
-                            <Calendar className="size-4 text-primary dark:text-rose-400" />
-                            <span className="text-xs font-black tracking-tight text-foreground uppercase">
-                                ¿Cuándo te hospedas?
-                            </span>
+            <div className="site-container space-y-4 px-4 sm:px-6">
+                <Card className="bg-background/85 shadow-xs">
+                    <CardContent className="p-3.5 sm:p-4">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <Calendar className="size-4 text-primary" />
+                                <span className="text-xs font-semibold text-foreground">
+                                    ¿Cuándo te hospedas?
+                                </span>
+                            </div>
+                            {textoResumenFechas && (
+                                <Badge
+                                    variant="secondary"
+                                    className="tabular-nums"
+                                >
+                                    {textoResumenFechas}
+                                </Badge>
+                            )}
                         </div>
-                        {textoResumenFechas && (
-                            <span className="text-xs font-bold text-primary dark:text-rose-300">
-                                {textoResumenFechas}
-                            </span>
-                        )}
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
-                        {/* Entrada */}
-                        <div className="lg:col-span-3">
-                            <div className="relative rounded-2xl border border-border/80 bg-card p-2.5 transition-colors focus-within:border-primary/50">
-                                <label className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase">
-                                    <CalendarDays className="size-3 text-primary dark:text-rose-400" />
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                            <Field className="gap-1 lg:col-span-3">
+                                <FieldLabel
+                                    htmlFor="filtro-hab-checkin"
+                                    className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+                                >
+                                    <CalendarDays className="size-3.5 text-primary" />
                                     <span>Entrada</span>
-                                </label>
+                                </FieldLabel>
                                 <Input
+                                    id="filtro-hab-checkin"
                                     type="date"
-                                    min={hoy}
                                     value={checkIn}
                                     onChange={(e) =>
                                         alCambiarCheckIn?.(e.target.value)
                                     }
-                                    className="mt-0.5 h-8 border-none bg-transparent p-0 text-xs font-bold text-foreground focus-visible:ring-0"
+                                    className="h-9 rounded-xl text-xs font-medium"
                                 />
-                            </div>
-                        </div>
+                            </Field>
 
-                        {/* Salida */}
-                        <div className="lg:col-span-3">
-                            <div className="relative rounded-2xl border border-border/80 bg-card p-2.5 transition-colors focus-within:border-primary/50">
-                                <label className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase">
-                                    <CalendarCheck className="size-3 text-primary dark:text-rose-400" />
+                            <Field className="gap-1 lg:col-span-3">
+                                <FieldLabel
+                                    htmlFor="filtro-hab-checkout"
+                                    className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+                                >
+                                    <CalendarCheck className="size-3.5 text-primary" />
                                     <span>Salida</span>
-                                </label>
+                                </FieldLabel>
                                 <Input
+                                    id="filtro-hab-checkout"
                                     type="date"
-                                    min={checkIn || hoy}
+                                    min={checkIn || undefined}
                                     value={checkOut}
                                     onChange={(e) =>
                                         alCambiarCheckOut?.(e.target.value)
                                     }
-                                    className="mt-0.5 h-8 border-none bg-transparent p-0 text-xs font-bold text-foreground focus-visible:ring-0"
+                                    className="h-9 rounded-xl text-xs font-medium"
                                 />
-                            </div>
-                        </div>
+                            </Field>
 
-                        {/* Huéspedes */}
-                        <div className="lg:col-span-3">
-                            <div className="rounded-2xl border border-border/80 bg-card p-2.5 transition-colors focus-within:border-primary/50">
-                                <label className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase">
-                                    <Users className="size-3 text-primary dark:text-rose-400" />
+                            <Field className="gap-1 lg:col-span-3">
+                                <FieldLabel
+                                    htmlFor="filtro-hab-huespedes"
+                                    className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+                                >
+                                    <Users className="size-3.5 text-primary" />
                                     <span>Huéspedes</span>
-                                </label>
+                                </FieldLabel>
                                 <Select
                                     value={huespedes}
                                     onValueChange={alCambiarHuespedes}
                                 >
-                                    <SelectTrigger className="mt-0.5 h-8 border-none bg-transparent p-0 text-xs font-bold text-foreground shadow-none focus-visible:ring-0">
+                                    <SelectTrigger
+                                        id="filtro-hab-huespedes"
+                                        className="h-9 rounded-xl text-xs font-medium"
+                                    >
                                         <SelectValue placeholder="Capacidad" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -186,26 +202,23 @@ export const HabitacionFiltros = ({
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
+                            </Field>
+
+                            <div className="sm:col-span-2 lg:col-span-3">
+                                <Button
+                                    type="button"
+                                    onClick={alBuscar}
+                                    className="h-9 w-full rounded-xl text-xs font-semibold"
+                                >
+                                    <Search className="size-3.5" />
+                                    <span>Ver habitaciones</span>
+                                </Button>
                             </div>
                         </div>
+                    </CardContent>
+                </Card>
 
-                        {/* Botón CTA: Ver habitaciones */}
-                        <div className="flex items-center sm:col-span-2 lg:col-span-3">
-                            <Button
-                                type="button"
-                                onClick={alBuscar}
-                                className="h-full min-h-[50px] w-full rounded-2xl bg-primary px-4 text-xs font-black text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-95"
-                            >
-                                <Sparkles className="mr-1.5 size-4" />
-                                <span>Ver habitaciones</span>
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. Barra secundaria de Categorías, Búsqueda y Ordenamiento */}
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    {/* Pills de categorías */}
                     <div className="-mx-4 flex scrollbar-none items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
                         <Button
                             type="button"
@@ -216,11 +229,7 @@ export const HabitacionFiltros = ({
                             }
                             size="sm"
                             onClick={() => alSeleccionarCategoria('todas')}
-                            className={`h-7 shrink-0 rounded-full px-4 text-xs font-black transition-all ${
-                                categoriaActiva === 'todas'
-                                    ? 'shadow-xs'
-                                    : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
-                            }`}
+                            className="h-8 shrink-0 rounded-full px-4 text-xs font-semibold"
                         >
                             Todas las suites
                         </Button>
@@ -236,11 +245,7 @@ export const HabitacionFiltros = ({
                                     variant={activo ? 'default' : 'secondary'}
                                     size="sm"
                                     onClick={() => alSeleccionarCategoria(cat)}
-                                    className={`h-7 shrink-0 rounded-full px-4 text-xs font-black transition-all ${
-                                        activo
-                                            ? 'shadow-xs'
-                                            : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
-                                    }`}
+                                    className="h-8 shrink-0 rounded-full px-4 text-xs font-semibold"
                                 >
                                     {cat}
                                 </Button>
@@ -248,7 +253,6 @@ export const HabitacionFiltros = ({
                         })}
                     </div>
 
-                    {/* Controles de Búsqueda y Orden */}
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                         <form
                             onSubmit={(e) => {
@@ -264,12 +268,12 @@ export const HabitacionFiltros = ({
                                     alCambiarBusqueda(e.target.value)
                                 }
                                 placeholder="Buscar habitación..."
-                                className="h-9 w-full rounded-full bg-background pr-3 pl-9 text-xs font-medium shadow-xs"
+                                className="h-9 w-full rounded-full bg-background pr-3 pl-9 text-xs"
                             />
                         </form>
 
                         <div className="flex w-full items-center gap-2 sm:w-auto">
-                            <div className="w-36">
+                            <div className="w-40">
                                 <Select
                                     value={orden}
                                     onValueChange={(v) =>
@@ -281,7 +285,7 @@ export const HabitacionFiltros = ({
                                         )
                                     }
                                 >
-                                    <SelectTrigger className="h-9 w-full rounded-full bg-background text-xs font-bold shadow-xs">
+                                    <SelectTrigger className="h-9 w-full rounded-full bg-background text-xs font-semibold">
                                         <div className="flex items-center gap-1.5 truncate">
                                             <ArrowUpDown className="size-3.5 text-muted-foreground" />
                                             <SelectValue placeholder="Ordenar" />
@@ -301,18 +305,13 @@ export const HabitacionFiltros = ({
                                 </Select>
                             </div>
 
-                            {(categoriaActiva !== 'todas' ||
-                                busqueda !== '' ||
-                                huespedes !== 'todos' ||
-                                checkIn !== '' ||
-                                checkOut !== '' ||
-                                orden !== 'popular') && (
+                            {hayFiltros && (
                                 <Button
                                     type="button"
                                     variant="ghost"
                                     size="icon"
                                     onClick={alLimpiar}
-                                    className="size-9 shrink-0 cursor-pointer rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                                    className="size-9 shrink-0 rounded-full text-muted-foreground"
                                     title="Limpiar filtros"
                                 >
                                     <RotateCcw className="size-3.5" />
@@ -322,20 +321,23 @@ export const HabitacionFiltros = ({
                     </div>
                 </div>
 
-                {/* Subtítulo de resultados */}
-                <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>
                         Mostrando{' '}
-                        <strong className="text-foreground">
+                        <strong className="font-semibold text-foreground tabular-nums">
                             {totalResultados}
                         </strong>{' '}
-                        {totalResultados === 1
-                            ? 'habitación disponible'
-                            : 'habitaciones disponibles'}
+                        {checkIn && checkOut
+                            ? totalResultados === 1
+                                ? 'opción disponible para tus fechas'
+                                : 'opciones disponibles para tus fechas'
+                            : totalResultados === 1
+                              ? 'habitación disponible'
+                              : 'habitaciones disponibles'}
                     </span>
                     <span className="inline-flex items-center gap-1">
                         <SlidersHorizontal className="size-3" />
-                        <span>Impuestos incluidos • Cancelación flexible</span>
+                        <span>Impuestos incluidos · Cancelación flexible</span>
                     </span>
                 </div>
             </div>

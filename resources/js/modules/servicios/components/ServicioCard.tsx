@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Tag } from 'lucide-react';
 import { DynamicIcon } from '@/modules/shared/components/DynamicIcon';
-import type { ServicioItem } from '../types';
+import type { ServicioItem } from '../dtos';
 
 interface PropsServicioCard {
     servicio: ServicioItem;
@@ -13,13 +13,13 @@ export const ServicioCard = ({ servicio }: PropsServicioCard) => {
         : `/servicios/${servicio.id}`;
 
     return (
-        <div className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl dark:hover:border-rose-500/40">
+        <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
             {/* Imagen con Aspect Ratio 16:9 */}
             <div className="relative aspect-16/9 w-full overflow-hidden bg-muted">
                 <img
                     src={servicio.imagen || '/images/service-kitchen.webp'}
                     alt={servicio.nombre}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                     loading="lazy"
                 />
                 {servicio.categoria && (
@@ -45,40 +45,39 @@ export const ServicioCard = ({ servicio }: PropsServicioCard) => {
                             fallback="ConciergeBell"
                             className="size-3"
                         />
-                        <span>Servicio Exclusivo</span>
+                        <span>Consultar tarifa</span>
                     </span>
                 )}
             </div>
 
             {/* Contenido */}
-            <div className="flex flex-1 flex-col justify-between p-6">
+            <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
                     <div className="flex items-center gap-2">
                         {servicio.icono && (
-                            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-rose-500/10 dark:text-rose-400">
+                            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                 <DynamicIcon
                                     name={servicio.icono}
                                     className="size-4"
                                 />
                             </div>
                         )}
-                        <h3 className="text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl dark:group-hover:text-rose-400">
+                        <h3 className="text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
                             {servicio.nombre}
                         </h3>
                     </div>
-                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                        {servicio.descripcion ||
-                            'Disfruta de nuestras exclusivas amenidades y servicios diseñados para una estancia insuperable en Estelí.'}
-                    </p>
+                    {servicio.descripcion && (
+                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                            {servicio.descripcion}
+                        </p>
+                    )}
                 </div>
 
                 <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
-                    <span className="text-xs font-bold text-muted-foreground">
-                        Hotel Bugambilias
-                    </span>
                     <Link
                         href={enlaceDetalle}
-                        className="inline-flex items-center gap-1.5 text-xs font-black text-primary hover:underline dark:text-rose-400"
+                        aria-label={`Ver detalles de ${servicio.nombre}`}
+                        className="inline-flex min-h-11 items-center gap-1.5 text-xs font-black text-primary hover:underline"
                     >
                         <span>Ver detalles</span>
                         <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />

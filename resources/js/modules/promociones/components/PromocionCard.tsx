@@ -58,13 +58,13 @@ export const PromocionCard = ({
     const fechaFinTxt = formatearFecha(promocion.fecha_fin);
 
     return (
-        <div className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl dark:hover:border-rose-500/50">
+        <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
             {/* Cabecera con Imagen */}
             <div className="relative aspect-16/9 w-full overflow-hidden bg-muted">
                 <img
                     src={promocion.imagen || '/images/hero-main.webp'}
                     alt={promocion.nombre}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                     loading="lazy"
                 />
 
@@ -75,7 +75,7 @@ export const PromocionCard = ({
 
                 {/* Badge de Descuento Destacado */}
                 {textoDescuento && (
-                    <span className="absolute top-3.5 right-3.5 flex animate-pulse items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-xs font-black text-white shadow-md">
+                    <span className="absolute top-3.5 right-3.5 flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-xs font-black text-white shadow-md">
                         <Percent className="size-3" />
                         <span>{textoDescuento}</span>
                     </span>
@@ -99,12 +99,12 @@ export const PromocionCard = ({
             <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                     {/* Código de Cupón / Promo */}
-                    <div className="flex items-center gap-1.5 text-[11px] font-black text-primary uppercase dark:text-rose-400">
+                    <div className="flex items-center gap-1.5 text-[11px] font-black text-primary uppercase">
                         <Tag className="size-3" />
                         <span>Código: {promocion.codigo}</span>
                     </div>
 
-                    <h3 className="mt-1.5 text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl dark:group-hover:text-rose-400">
+                    <h3 className="mt-1.5 text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
                         {promocion.nombre}
                     </h3>
 
@@ -118,7 +118,7 @@ export const PromocionCard = ({
                         promocion.beneficios.length > 0 && (
                             <div className="mt-4 space-y-1.5 border-t border-border/60 pt-3">
                                 <div className="flex items-center gap-1 text-[11px] font-black text-muted-foreground uppercase">
-                                    <Gift className="size-3 text-primary dark:text-rose-400" />
+                                    <Gift className="size-3 text-primary" />
                                     <span>Incluye en este paquete:</span>
                                 </div>
                                 {promocion.beneficios.slice(0, 3).map((ben) => (

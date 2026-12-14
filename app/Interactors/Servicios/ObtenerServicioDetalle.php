@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Interactors\Servicios;
 
+use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Repository\Models\Servicios\Servicio;
+use App\Repository\Queries\Reservas\ObtenerTarifasReservaQuery;
 use Illuminate\Support\Str;
 
 final class ObtenerServicioDetalle
 {
+    public function __construct(private readonly ObtenerTarifasReservaQuery $tarifas) {}
+
     /**
      * @return array{service: array<string, mixed>}
      */
@@ -37,13 +41,17 @@ final class ObtenerServicioDetalle
                 'imagenes' => $imagenesUrls,
                 'icono' => $servicio->icono,
                 'politicas' => $politicasData,
+                'reserva_en_linea' => ($servicio->reservable_id === null
+                    || $servicio->reservable?->estado === EstadoRecursoReservable::ACTIVO)
+                    && $this->tarifas->servicio($servicio->id) > 0,
+                'duracion_minutos' => $servicio->reservable?->duracion_minutos,
             ],
         ];
     }
 
     private function resolverServicio(string $slug): ?Servicio
     {
-        $query = Servicio::with(['categoria', 'imagenes', 'precios.moneda', 'politicas'])->activos()->where('web', true);
+        $query = Servicio::with(['categoria', 'imagenes', 'precios.moneda', 'politicas', 'reservable'])->activos()->where('web', true);
 
         if (is_numeric($slug)) {
             $servicio = (clone $query)->find((int) $slug);

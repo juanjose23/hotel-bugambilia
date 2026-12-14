@@ -8,17 +8,10 @@ use App\BusinessLogic\Restaurante\ConfiguracionRestaurante;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Models\Restaurante\Plato;
 use App\Repository\Persistencia\Restaurante\RestauranteRepositorioInterface;
+use Illuminate\Support\Str;
 
 final class RestaurantePresenter
 {
-    /** @var array<string, list<string>> */
-    private const array FALLBACK_FOTOS_AMBIENTES = [
-        'interior' => ['/images/service-kitchen.png', '/images/terrace.jpg'],
-        'terraza' => ['/images/terrace.jpg', '/images/service-kitchen.png'],
-        'barra' => ['/images/service-bartender.png', '/images/terrace.jpg'],
-        'vip' => ['/images/terrace.jpg', '/images/service-bartender.png'],
-    ];
-
     /** @var list<string> */
     private const array IMAGENES_RESTAURANTE_FALLBACK = [
         '/images/service-events.webp',
@@ -63,7 +56,7 @@ final class RestaurantePresenter
 
         return [
             'restaurante' => $this->restauranteDetalle($restaurante),
-            'ambientes' => $this->ambientes($restaurante->id, $mesas),
+            'ambientes' => $this->ambientes($restaurante, $mesas),
             'mesas' => $mesas,
             'menu' => $this->menu(),
         ];
@@ -75,7 +68,7 @@ final class RestaurantePresenter
     public function restauranteDetalle(Espacio $restaurante): array
     {
         $meta = $this->decodificarMeta($restaurante->meta_datos);
-        $imagenes = $restaurante->imagenes->pluck('url')->filter()->values()->toArray();
+        $imagenes = $this->imagenesDe($restaurante);
 
         return [
             'id' => $restaurante->id,
@@ -88,9 +81,33 @@ final class RestaurantePresenter
             'horario_desayuno' => $meta['horario_desayuno'] ?? '07:00 - 10:30 AM',
             'horario_almuerzo' => $meta['horario_almuerzo'] ?? '12:00 - 03:30 PM',
             'horario_cena' => $meta['horario_cena'] ?? '06:00 - 10:00 PM',
+            'horarios_servicio' => $this->horariosServicio($meta),
             'whatsapp_reservas' => $meta['whatsapp_reservas'] ?? $this->configuracion->whatsapp(),
             'telefono_reservas' => $meta['telefono_reservas'] ?? $this->configuracion->telefono(),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     * @return list<array{turno: string, horario: string}>
+     */
+    private function horariosServicio(array $meta): array
+    {
+        $definiciones = [
+            'Desayuno' => $meta['horario_desayuno'] ?? '07:00 - 10:30 AM',
+            'Almuerzo' => $meta['horario_almuerzo'] ?? '12:00 - 03:30 PM',
+            'Cena' => $meta['horario_cena'] ?? '06:00 - 10:00 PM',
+        ];
+
+        $horarios = [];
+
+        foreach ($definiciones as $turno => $horario) {
+            if (is_string($horario) && trim($horario) !== '') {
+                $horarios[] = ['turno' => $turno, 'horario' => $horario];
+            }
+        }
+
+        return $horarios;
     }
 
     /**
@@ -134,27 +151,29 @@ final class RestaurantePresenter
      * @param  array<int, array<string, mixed>>  $mesas
      * @return array<int, array<string, mixed>>
      */
-    public function ambientes(int $restauranteId, array $mesas): array
+    public function ambientes(Espacio $restaurante, array $mesas): array
     {
-        $ambientesBD = $this->repositorio->obtenerAmbientesDeRestaurante($restauranteId);
+        $imagenesRestaurante = $this->imagenesDe($restaurante);
+        $ambientesBD = $this->repositorio->obtenerAmbientesDeRestaurante($restaurante->id);
 
         $ambientes = $ambientesBD
-            ->map(fn (Espacio $amb): array => $this->ambiente($amb, $mesas))
+            ->map(fn (Espacio $amb): array => $this->ambiente($amb, $mesas, $imagenesRestaurante))
             ->values()
             ->all();
 
-        return $ambientes ?: $this->ambientesFallback($mesas);
+        return $ambientes ?: $this->ambientesFallback($restaurante, $mesas);
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $mesas
+     * @param  list<string>  $imagenesRestaurante
      * @return array<string, mixed>
      */
-    private function ambiente(Espacio $amb, array $mesas): array
+    private function ambiente(Espacio $amb, array $mesas, array $imagenesRestaurante): array
     {
         $meta = $this->decodificarMeta($amb->meta_datos);
         $zona = is_string($meta['zona_restaurante'] ?? null) ? $meta['zona_restaurante'] : 'interior';
-        $imagenes = $amb->imagenes->pluck('url')->filter()->values()->toArray();
+        $imagenes = $this->imagenesDe($amb);
 
         /** @var list<string> $caracteristicas */
         $caracteristicas = is_array($meta['caracteristicas'] ?? null)
@@ -172,7 +191,7 @@ final class RestaurantePresenter
             'descripcion' => $amb->descripcion ?? 'Ambiente disenado para ofrecer una velada gastronomica inigualable.',
             'zona' => $zona,
             'caracteristicas' => $caracteristicas,
-            'imagenes' => $imagenes ?: (self::FALLBACK_FOTOS_AMBIENTES[$zona] ?? ['/images/terrace.jpg']),
+            'imagenes' => $imagenes ?: ($imagenesRestaurante ?: self::IMAGENES_RESTAURANTE_FALLBACK),
             'mesas_count' => count($mesasDeZona),
             'mesas' => $mesasDeZona,
         ];
@@ -182,60 +201,61 @@ final class RestaurantePresenter
      * @param  array<int, array<string, mixed>>  $mesas
      * @return list<array<string, mixed>>
      */
-    private function ambientesFallback(array $mesas): array
+    private function ambientesFallback(Espacio $restaurante, array $mesas): array
     {
-        return [
-            $this->ambienteFallbackEntry('AMB-SALON', 'Salon Principal Bugambilias', 'ambiente', 25, 'interior',
-                'Salon climatizado de ambiente elegante y sofisticado, perfecto para cenas formales y reuniones familiares.',
-                ['Aire Acondicionado', 'Musica de Fondo', 'Iluminacion Calida', 'Vista a la Galeria'],
-                ['/images/service-kitchen.png', '/images/terrace.jpg'], $mesas),
-            $this->ambienteFallbackEntry('AMB-TERRAZA', 'Terraza al Aire Libre', 'terraza', 20, 'terraza',
-                'Rodeada de exuberantes jardines tropicales y flores de bugambilia, disfrutando la brisa fresca de Esteli.',
-                ['Vista al Jardin', 'Pergola Iluminada', 'Brisa Natural', 'Mesas al Aire Libre'],
-                ['/images/terrace.jpg', '/images/service-kitchen.png'], $mesas),
-            $this->ambienteFallbackEntry('AMB-BAR', 'Bar & Lounge El Mirador', 'bar', 15, 'barra',
-                'Barra moderna especializada en cocteleria de autor, seleccion de vinos, cervezas artesanales y tapas.',
-                ['Barra de Cocteles', 'Pantalla HD', 'Musica Lounge', 'Seleccion de Vinos'],
-                ['/images/service-bartender.png', '/images/terrace.jpg'], $mesas),
-            $this->ambienteFallbackEntry('AMB-VIP', 'Cenador Privado VIP', 'ambiente', 10, 'vip',
-                'Espacio reservado con atencion personalizada de garzon, ideal para celebraciones privadas y aniversarios.',
-                ['Servicio Exclusivo', 'Garzon Dedicado', 'Ambiente Privado', 'Decoracion Especial'],
-                ['/images/terrace.jpg', '/images/service-bartender.png'], $mesas),
-        ];
+        $imagenesRestaurante = $this->imagenesDe($restaurante);
+        $zonas = [];
+
+        foreach ($mesas as $mesa) {
+            $zona = is_string($mesa['zona'] ?? null) && trim($mesa['zona']) !== ''
+                ? trim($mesa['zona'])
+                : 'General';
+
+            $zonas[$zona][] = $mesa;
+        }
+
+        $ambientes = [];
+
+        foreach ($zonas as $zona => $mesasDeZona) {
+            $capacidad = array_sum(array_map(
+                static function (array $mesa): int {
+                    $capacidadMesa = $mesa['capacidad'] ?? null;
+
+                    return is_numeric($capacidadMesa) ? (int) $capacidadMesa : 0;
+                },
+                $mesasDeZona,
+            ));
+
+            $ambientes[] = [
+                'id' => 0,
+                'codigo' => 'ZONA-'.mb_strtoupper(Str::slug($zona)),
+                'nombre' => $zona,
+                'tipo' => 'ambiente',
+                'capacidad' => $capacidad,
+                'descripcion' => '',
+                'zona' => $zona,
+                'caracteristicas' => [],
+                'imagenes' => $imagenesRestaurante ?: self::IMAGENES_RESTAURANTE_FALLBACK,
+                'mesas_count' => count($mesasDeZona),
+                'mesas' => $mesasDeZona,
+            ];
+        }
+
+        return $ambientes;
     }
 
     /**
-     * @param  list<string>  $caracteristicas
-     * @param  list<string>  $imagenes
-     * @param  array<int, array<string, mixed>>  $todasLasMesas
-     * @return array<string, mixed>
+     * @return list<string>
      */
-    private function ambienteFallbackEntry(
-        string $codigo,
-        string $nombre,
-        string $tipo,
-        int $capacidad,
-        string $zona,
-        string $descripcion,
-        array $caracteristicas,
-        array $imagenes,
-        array $todasLasMesas,
-    ): array {
-        $mesasDeZona = array_values(array_filter($todasLasMesas, fn (array $m): bool => $m['zona'] === $zona));
-
-        return [
-            'id' => 0,
-            'codigo' => $codigo,
-            'nombre' => $nombre,
-            'tipo' => $tipo,
-            'capacidad' => $capacidad,
-            'descripcion' => $descripcion,
-            'zona' => $zona,
-            'caracteristicas' => $caracteristicas,
-            'imagenes' => $imagenes,
-            'mesas_count' => count($mesasDeZona),
-            'mesas' => $mesasDeZona,
-        ];
+    private function imagenesDe(Espacio $espacio): array
+    {
+        return array_values(
+            $espacio->imagenes
+                ->pluck('url')
+                ->map(static fn (mixed $url): string => is_string($url) ? $url : '')
+                ->filter(static fn (string $url): bool => $url !== '')
+                ->all(),
+        );
     }
 
     /**

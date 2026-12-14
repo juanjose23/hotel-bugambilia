@@ -32,6 +32,10 @@ class HandleInertiaRequests extends Middleware
             }
         }
 
+        if ($request->isMethod('GET') && $request->routeIs('portal.*')) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
         return $response;
     }
 
@@ -43,7 +47,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
-        $user?->loadMissing('persona');
+        $user?->loadMissing('persona.cliente.tipoCliente');
 
         return [
             ...parent::share($request),
@@ -53,6 +57,8 @@ class HandleInertiaRequests extends Middleware
                     'id' => $user->id,
                     'name' => $user->persona?->nombre_completo ?: $user->name,
                     'email' => $user->email,
+                    'tipo_cliente' => $user->persona?->cliente?->tipoCliente?->nombre,
+                    'codigo_tipo_cliente' => $user->persona?->cliente?->tipoCliente?->codigo,
                     'is_admin' => $user->is_admin,
                     'email_verified_at' => $user->email_verified_at,
                     'created_at' => $user->created_at,

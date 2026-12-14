@@ -62,6 +62,14 @@ export function PageLoadingBoundary({
 }: PropsWithChildren<{ layout?: SkeletonLayout }>) {
     const href = useContext(NavigationLoadingContext);
 
+    if (layout === 'portal') {
+        return (
+            <div className="min-w-0" aria-busy={href !== null}>
+                {children}
+            </div>
+        );
+    }
+
     return (
         <div className="min-w-0" data-page-loading={href ? 'true' : 'false'}>
             <div hidden={href !== null} inert={href !== null}>

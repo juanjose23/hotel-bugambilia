@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const espacioReservaSchema = z.object({
+const datosEventoSchema = z.object({
     nombre: z
         .string()
         .min(2, 'El nombre debe tener al menos 2 caracteres.')
@@ -24,7 +24,12 @@ export const espacioReservaSchema = z.object({
     hora_fin: z
         .string()
         .min(1, 'Por favor selecciona la hora estimada de finalización.'),
-    asistentes: z.string().min(1, 'Indica el número estimado de asistentes.'),
+    asistentes: z
+        .string()
+        .regex(
+            /^[1-9]\d*$/,
+            'Indica un número entero de asistentes mayor que cero.',
+        ),
     requiere_catering: z.boolean(),
     notas: z
         .string()
@@ -32,4 +37,39 @@ export const espacioReservaSchema = z.object({
         .optional(),
 });
 
-export type EspacioReservaFormData = z.infer<typeof espacioReservaSchema>;
+export function crearEspacioReservaSchema(
+    fechaMinima: string,
+    capacidad?: number,
+) {
+    return datosEventoSchema.superRefine((data, ctx) => {
+        if (data.fecha && data.fecha < fechaMinima) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['fecha'],
+                message: 'Selecciona una fecha a partir de hoy.',
+            });
+        }
+
+        if (
+            data.hora_inicio &&
+            data.hora_fin &&
+            data.hora_fin <= data.hora_inicio
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['hora_fin'],
+                message: 'La hora de fin debe ser posterior a la de inicio.',
+            });
+        }
+
+        if (capacidad && Number(data.asistentes) > capacidad) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['asistentes'],
+                message: `El espacio admite hasta ${capacidad} asistentes.`,
+            });
+        }
+    });
+}
+
+export type EspacioReservaFormData = z.infer<typeof datosEventoSchema>;

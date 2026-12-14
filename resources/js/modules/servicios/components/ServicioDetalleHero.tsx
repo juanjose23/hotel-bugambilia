@@ -1,14 +1,13 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
-    Award,
-    Tag,
+    CalendarDays,
     MessageCircle,
     MessageSquare,
+    Tag,
 } from 'lucide-react';
-import { DynamicIcon } from '@/modules/shared/components/DynamicIcon';
-import { Button } from '@/modules/shared/components/ui/button';
-import type { ServicioItem } from '../types';
+import { Button, buttonVariants } from '@/modules/shared/components/ui/button';
+import type { ServicioItem } from '../dtos';
 
 interface PropsServicioDetalleHero {
     service: ServicioItem;
@@ -19,7 +18,7 @@ interface PropsServicioDetalleHero {
 export const ServicioDetalleHero = ({
     service,
     alAbrirConsulta,
-    telefonoWhatsApp = '50584842323',
+    telefonoWhatsApp,
 }: PropsServicioDetalleHero) => {
     const imagenes =
         service.imagenes && service.imagenes.length > 0
@@ -34,7 +33,7 @@ export const ServicioDetalleHero = ({
         <div className="font-sans">
             {/* Barra de Navegación de Retorno */}
             <div className="border-b border-border bg-card/60 py-3.5 backdrop-blur-md">
-                <div className="container mx-auto flex items-center justify-between px-4 sm:px-6">
+                <div className="site-container flex items-center justify-between px-4 sm:px-6">
                     <Link
                         href="/servicios"
                         className="inline-flex items-center gap-1.5 text-xs font-black text-muted-foreground transition-colors hover:text-foreground"
@@ -51,11 +50,11 @@ export const ServicioDetalleHero = ({
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 py-8 sm:px-6 lg:max-w-5xl">
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="site-container px-4 py-8 sm:px-6 lg:max-w-5xl">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
                     {/* Galería / Imagen Principal (7 cols) */}
                     <div className="flex flex-col gap-3 lg:col-span-7">
-                        <div className="relative aspect-16/9 w-full overflow-hidden rounded-3xl border border-border bg-muted shadow-lg">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted sm:aspect-16/9">
                             <img
                                 src={imagenes[0]}
                                 alt={service.nombre}
@@ -96,39 +95,50 @@ export const ServicioDetalleHero = ({
                     {/* Información y Acciones (5 cols) */}
                     <div className="flex flex-col justify-between lg:col-span-5">
                         <div>
-                            <div className="inline-flex items-center gap-1.5 text-xs font-black tracking-wider text-primary uppercase dark:text-rose-400">
-                                {service.icono ? (
-                                    <DynamicIcon
-                                        name={service.icono}
-                                        className="size-4"
-                                    />
-                                ) : (
-                                    <Award className="size-3.5" />
-                                )}
-                                <span>Hotel Bugambilias • Estelí</span>
-                            </div>
-
-                            <h1 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+                            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-3xl">
                                 {service.nombre}
                             </h1>
 
-                            <p className="mt-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                                {service.descripcion ||
-                                    'Disfruta de nuestros servicios exclusivos diseñados para brindar una estancia inolvidable a huéspedes y visitantes en Hotel Bugambilias.'}
-                            </p>
+                            {service.descripcion && (
+                                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                                    {service.descripcion}
+                                </p>
+                            )}
+                            {!!service.duracion_minutos && (
+                                <p className="mt-3 text-sm text-muted-foreground">
+                                    Duración aproximada ·{' '}
+                                    {service.duracion_minutos} min
+                                </p>
+                            )}
                         </div>
 
                         {/* Botones de Acción */}
                         <div className="mt-8 flex flex-col gap-3 border-t border-border/60 pt-6">
-                            <a
-                                href={`https://wa.me/${telefonoWhatsApp}?text=${mensajeWhatsApp}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3.5 text-xs font-black text-white shadow-md transition-all hover:bg-emerald-700 active:scale-95 dark:bg-emerald-700 dark:hover:bg-emerald-800"
-                            >
-                                <MessageCircle className="size-4" />
-                                <span>Consultar o Reservar por WhatsApp</span>
-                            </a>
+                            {service.reserva_en_linea && (
+                                <a
+                                    href="#reservar-servicio"
+                                    className={buttonVariants({
+                                        className: 'min-h-11',
+                                    })}
+                                >
+                                    <CalendarDays
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
+                                    Reservar servicio
+                                </a>
+                            )}
+                            {telefonoWhatsApp && (
+                                <a
+                                    href={`https://wa.me/${telefonoWhatsApp}?text=${mensajeWhatsApp}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border bg-background py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                                >
+                                    <MessageCircle className="size-4" />
+                                    <span>Consultar por WhatsApp</span>
+                                </a>
+                            )}
 
                             <Button
                                 type="button"
@@ -137,7 +147,7 @@ export const ServicioDetalleHero = ({
                                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border py-3 text-xs font-bold text-foreground shadow-xs transition-all hover:bg-muted active:scale-95"
                             >
                                 <MessageSquare className="size-3.5" />
-                                <span>Solicitar Cotización / Consulta</span>
+                                <span>Solicitar cotización</span>
                             </Button>
                         </div>
                     </div>

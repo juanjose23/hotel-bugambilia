@@ -42,6 +42,7 @@ final readonly class RegistrarPagoCuenta
         ?string $observaciones = null,
         ?int $monedaId = null,
         ?int $usuarioId = null,
+        bool $capturaStripeVerificada = false,
     ): PagoCuenta {
         if ($monto <= 0 || ! is_finite($monto) || ! is_finite($propina)) {
             throw new DomainException('El monto del pago debe ser mayor a cero.');
@@ -49,7 +50,7 @@ final readonly class RegistrarPagoCuenta
 
         return DB::transaction(function () use (
             $cuenta, $metodoPago, $monto, $propina, $estado,
-            $referenciaTransaccion, $observaciones, $monedaId, $usuarioId
+            $referenciaTransaccion, $observaciones, $monedaId, $usuarioId, $capturaStripeVerificada
         ): PagoCuenta {
             $cuentaBloqueada = $this->cuentas->bloquear((int) $cuenta->id);
 
@@ -61,7 +62,8 @@ final readonly class RegistrarPagoCuenta
 
             $cuentaBloqueada = $this->recalcularCuenta->ejecutar($cuentaBloqueada, $usuarioId);
 
-            if (config('tesoreria.habilitado') && $estado === EstadoPago::APLICADO) {
+            $esCapturaEnLinea = $capturaStripeVerificada && $metodoPago === MetodoPago::TARJETA_CREDITO;
+            if (config('tesoreria.habilitado') && $estado === EstadoPago::APLICADO && ! $esCapturaEnLinea) {
                 if ($usuarioId === null) {
                     throw new DomainException('El cobro requiere un cajero identificado.');
                 }

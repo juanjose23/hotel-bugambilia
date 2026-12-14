@@ -1,49 +1,83 @@
-# Catálogo Maestro de Requerimientos del Sistema — Hotel Bugambilias
+# Requerimientos del sistema — Hotel Bugambilias
 
-Esta carpeta contiene la especificación exhaustiva y formal de los **Requerimientos Funcionales (RF)** y **Requerimientos No Funcionales (RNF)** del sistema Hotel Bugambilias, cubriendo cada módulo, proceso operativo, regla de negocio y flujo transaccional del proyecto.
+Esta carpeta es la fuente normativa de los **Requerimientos Funcionales (RF)** y **Requerimientos No Funcionales (RNF)** del sistema. Define qué debe hacer el software y bajo qué restricciones; no sustituye la documentación operativa ni la evidencia de pruebas.
 
----
+## Estructura esperada de la carpeta
 
-## Estructura Modular de Requerimientos
-
-|   #    | Archivo                                                                    | Módulo / Proceso                                                                          | Rango RF/RNF                              | Tipo              |
-| :----: | :------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- | :---------------------------------------- | :---------------- |
-| **—**  | [PLANTILLA_REQUERIMIENTOS.md](PLANTILLA_REQUERIMIENTOS.md)                 | Formato estándar y guía de redacción                                                      | —                                         | Plantilla         |
-| **01** | [01_catalogos_configuracion.md](01_catalogos_configuracion.md)             | Tipos de Catálogo, Entradas, Monedas y Tasas de Cambio                                    | `RF-01` a `RF-07`                         | Funcional         |
-| **02** | [02_servicios.md](02_servicios.md)                                         | Servicios del Hotel, Tarifas, Galería y Portal Web                                        | `RF-08` a `RF-16`                         | Funcional         |
-| **03** | [03_habitaciones_espacios.md](03_habitaciones_espacios.md)                 | Habitaciones, Clonación, Espacios Jerárquicos y Mobiliario Físico                         | `RF-17` a `RF-28`                         | Funcional         |
-| **04** | [04_reservas_estancias.md](04_reservas_estancias.md)                       | Reservas Públicas por Pasos, Bloqueo de Días, Stripe, Check-in y Check-out                | `RF-29` a `RF-41`                         | Funcional         |
-| **05** | [05_restaurante_pos.md](05_restaurante_pos.md)                             | Platos, Recetas, Materia Prima, KDS, Consumo FEFO, Mapa de Mesas y POS                    | `RF-42` a `RF-59`                         | Funcional         |
-| **06** | [06_facturacion_caja.md](06_facturacion_caja.md)                           | Series DGI, Folios, Emisión Fiscal, Anulaciones, Pasarelas, Cortes de Caja y Cajero Único | `RF-60` a `RF-71`                         | Funcional         |
-| **07** | [07_inventario_almacenes.md](07_inventario_almacenes.md)                   | Productos, SKU, Lotes FEFO, Cuarentena, Traslados, Inventario Físico y Kits               | `RF-72` a `RF-86`                         | Funcional         |
-| **08** | [08_compras_proveedores.md](08_compras_proveedores.md)                     | Solicitudes, Cotizaciones, Scoring, Órdenes de Compra y Recepciones                       | `RF-87` a `RF-98`                         | Funcional         |
-| **09** | [09_activos_fijos.md](09_activos_fijos.md)                                 | Registro Patrimonial, Individualización, Mantenimientos, Garantías y Bajas                | `RF-99` a `RF-111`                        | Funcional         |
-| **10** | [10_limpieza_housekeeping.md](10_limpieza_housekeeping.md)                 | Turnos, Planificación, Materialización Diaria, Consumos y Recordatorios                   | `RF-112` a `RF-122`                       | Funcional         |
-| **11** | [11_promociones_paquetes.md](11_promociones_paquetes.md)                   | Promociones, Combos Polimórficos, Descuentos y Ofertas Web                                | `RF-123` a `RF-130`                       | Funcional         |
-| **12** | [12_clientes_usuarios_seguridad.md](12_clientes_usuarios_seguridad.md)     | Registro Natural/Jurídico, Conflictos Levenshtein, Roles y Seguridad                      | `RF-131` a `RF-141`                       | Funcional         |
-| **13** | [13_background_jobs_auditoria.md](13_background_jobs_auditoria.md)         | Tareas Programadas (No-Shows, Caducidades, Mantenimientos) y Auditoría                    | `RF-142` a `RF-148`                       | Funcional         |
-| **14** | [14_requerimientos_no_funcionales.md](14_requerimientos_no_funcionales.md) | Desempeño, Seguridad PCI-DSS, Integridad ACID, Disponibilidad y Calidad                   | `RNF-01` a `RNF-12`                       | No Funcional      |
-| **15** | [15_pruebas_k6_rendimiento.md](15_pruebas_k6_rendimiento.md)               | Pruebas de Carga, Estrés, Concurrencia y Regresión de Rendimiento con k6                  | `RF-149` a `RF-154` / `RNF-13` a `RNF-14` | Pruebas / Calidad |
-
----
-
-## Formato Estándar Obligatorio
-
-Todos los requerimientos funcionales y no funcionales siguen la convención técnica solicitada:
-
-```markdown
-- **RF-XX:** El software [verbo en futuro/presente] [acción/proceso], mostrando en pantalla [datos/resultados].
-- **RF-XX:** El S.I. permitirá [función], solicitando [campos obligatorios] y verificando [criterio de validación].
-- **RF-XX:** Se asignará [código/ID] con el cual se [control/regla de negocio].
-- _Excepción/Regla:_ Se podrán modificar los datos a excepción de [campos inmutables].
-
-##### Requerimientos de [Proceso Condicional / Transaccional]
-
-- **RF-XX:** [Nombre del proceso]: 1) [Paso principal de verificación]
-    - i) [Condición A]: El sistema ejecutará [Acción A].
-    - ii) [Condición B]: El sistema aplicará [Acción B/Multa/Reversión].
+```text
+Documentacion/requerimientos/
+├── README.md                          # Este índice (reglas y catálogo)
+├── PLANTILLA_REQUERIMIENTOS.md        # Formato obligatorio para RF/RNF nuevos
+├── 01_<modulo>.md                     # Requerimientos funcionales por módulo
+├── ...
+├── 14_requerimientos_no_funcionales.md
+└── 15_pruebas_k6_rendimiento.md       # Requerimientos de rendimiento/pruebas (si aplica)
 ```
 
-## Trazabilidad operativa actualizada — 2026-12-02
+### Reglas de organización
 
-[Índice de los flujos por módulo](../README.md) · [Matriz de los 154 RF y aceptación pendiente](../auditoria/trazabilidad-requerimientos.md) · [Brechas y alcance de verificación](../auditoria/validacion-documental-2026-12-02.md). Los RF y RNF conservan carácter normativo; la existencia de ficha o código no acredita su cumplimiento.
+- **Un archivo por módulo/proceso**, nombrado con prefijo numérico de dos dígitos y slug en snake_case: `NN_<modulo>.md` (ej. `07_inventario_almacenes.md`).
+- **Numeración correlativa** (`01`, `02`, …). Al agregar un módulo nuevo, usar el siguiente número disponible y registrarlo en la tabla de este README.
+- **IDs únicos y trazables**: cada requerimiento tiene un identificador estable (`RF-XX` / `RNF-XX`) que no se reutiliza ni se renumera. Los rangos por archivo se documentan en la tabla índice.
+- **Sin archivos huérfanos**: todo archivo de requerimientos debe estar listado en la tabla índice de este README.
+- **Plantilla obligatoria**: los RF/RNF nuevos deben seguir `PLANTILLA_REQUERIMIENTOS.md`.
+- **Trazabilidad**: cuando un requerimiento tenga implementación/pruebas, enlazar la evidencia en `../auditoria/trazabilidad-requerimientos.md`; la existencia de código o ficha no acredita cumplimiento por sí sola.
+- **Idioma y redacción**: español, verbos en futuro/presente (“El S.I. permitirá…”, “El sistema validará…”), criterios verificables (campos, validaciones, resultados en pantalla).
+
+## Formato estándar (resumen)
+
+Usar siempre la plantilla completa en [PLANTILLA_REQUERIMIENTOS.md](PLANTILLA_REQUERIMIENTOS.md). Resumen:
+
+```markdown
+##### Requerimientos de [Módulo / Proceso]
+
+- **RF-XX:** El S.I. permitirá [función], solicitando [campos obligatorios] y verificando [criterio].
+- **RF-YY:** Se asignará [código/ID] con el cual se [control/regla de negocio].
+- _Excepción/Regla:_ Se podrán modificar los datos a excepción de [campos inmutables].
+
+##### Requerimientos de [Proceso condicional / transaccional]
+
+- **RF-ZZ:** [Nombre del proceso]:
+  1) [Paso de verificación]
+  - i) [Condición A]: el sistema ejecutará [acción A].
+  - ii) [Condición B]: el sistema aplicará [acción B / reversión].
+```
+
+Para RNF, indicar categoría (desempeño, seguridad, disponibilidad, integridad, calidad) y criterio medible.
+
+## Catálogo índice
+
+| # | Archivo | Módulo / Proceso | Rango | Tipo |
+| :-: | :-- | :-- | :-- | :-- |
+| - | [PLANTILLA_REQUERIMIENTOS.md](PLANTILLA_REQUERIMIENTOS.md) | Formato estándar y guía de redacción | - | Plantilla |
+| 01 | [01_catalogos_configuracion.md](01_catalogos_configuracion.md) | Tipos de catálogo, entradas, monedas y tasas de cambio | `RF-01` a `RF-07` | Funcional |
+| 02 | [02_servicios.md](02_servicios.md) | Servicios del hotel, tarifas, galería y portal web | `RF-08` a `RF-16` | Funcional |
+| 03 | [03_habitaciones_espacios.md](03_habitaciones_espacios.md) | Habitaciones, clonación, espacios jerárquicos y mobiliario | `RF-17` a `RF-28` | Funcional |
+| 04 | [04_reservas_estancias.md](04_reservas_estancias.md) | Reservas públicas, bloqueo de días, Stripe, check-in/out | `RF-29` a `RF-41` | Funcional |
+| 05 | [05_restaurante_pos.md](05_restaurante_pos.md) | Platos, recetas, KDS, consumo FEFO, mesas y POS | `RF-42` a `RF-59` | Funcional |
+| 06 | [06_facturacion_caja.md](06_facturacion_caja.md) | Series DGI, folios, emisión fiscal, anulaciones, caja | `RF-60` a `RF-71` | Funcional |
+| 07 | [07_inventario_almacenes.md](07_inventario_almacenes.md) | Productos, SKU, lotes FEFO, traslados, inventario físico, kits | `RF-72` a `RF-86` | Funcional |
+| 08 | [08_compras_proveedores.md](08_compras_proveedores.md) | Solicitudes, cotizaciones, scoring, OC y recepciones | `RF-87` a `RF-98` | Funcional |
+| 09 | [09_activos_fijos.md](09_activos_fijos.md) | Registro patrimonial, individualización, mantenimiento, bajas | `RF-99` a `RF-111` | Funcional |
+| 10 | [10_limpieza_housekeeping.md](10_limpieza_housekeeping.md) | Turnos, planificación, materialización, consumos, recordatorios | `RF-112` a `RF-122` | Funcional |
+| 11 | [11_promociones_paquetes.md](11_promociones_paquetes.md) | Promociones, combos polimórficos, descuentos y ofertas web | `RF-123` a `RF-130` | Funcional |
+| 12 | [12_clientes_usuarios_seguridad.md](12_clientes_usuarios_seguridad.md) | Registro natural/jurídico, conflictos, roles y seguridad | `RF-131` a `RF-141` | Funcional |
+| 13 | [13_background_jobs_auditoria.md](13_background_jobs_auditoria.md) | Tareas programadas (no-shows, caducidades, etc.) y auditoría | `RF-142` a `RF-148` | Funcional |
+| 14 | [14_requerimientos_no_funcionales.md](14_requerimientos_no_funcionales.md) | Desempeño, seguridad, integridad, disponibilidad y calidad | `RNF-01` a `RNF-12` | No funcional |
+| 15 | [15_pruebas_k6_rendimiento.md](15_pruebas_k6_rendimiento.md) | Carga/estrés/concurrencia/regresión con k6 | `RF-149` a `RF-154` / `RNF-13` a `RNF-14` | Pruebas / calidad |
+
+## Cómo agregar o modificar requerimientos
+
+1. Definir el módulo/proceso y ubicar (o crear) el archivo `NN_<modulo>.md`.
+2. Redactar el RF/RNF siguiendo la plantilla (ID, acción, datos, validación, excepción).
+3. Asignar el siguiente ID disponible dentro del rango del módulo (no reutilizar IDs).
+4. Actualizar la tabla índice de este README (y el rango si cambió).
+5. Registrar trazabilidad/evidencia en `../auditoria/trazabilidad-requerimientos.md` cuando corresponda.
+6. Si el cambio afecta comportamiento, alinear también la ficha operativa en `Documentacion/<modulo>/`.
+
+## Referencias
+
+- [Plantilla de requerimientos](PLANTILLA_REQUERIMIENTOS.md)
+- [Índice de flujos por módulo](../README.md)
+- [Matriz de trazabilidad RF](../auditoria/trazabilidad-requerimientos.md)
+- [Validación documental](../auditoria/validacion-documental-2026-12-02.md)

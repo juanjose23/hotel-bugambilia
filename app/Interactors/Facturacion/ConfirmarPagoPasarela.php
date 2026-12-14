@@ -34,8 +34,9 @@ final readonly class ConfirmarPagoPasarela
         array $webhookPayload = [],
         MetodoPago $metodoPago = MetodoPago::TARJETA_CREDITO,
         ?int $usuarioId = null,
+        bool $capturaStripeVerificada = false,
     ): PagoTransaccion {
-        return DB::transaction(function () use ($transaccion, $referenciaPasarela, $webhookPayload, $metodoPago, $usuarioId): PagoTransaccion {
+        return DB::transaction(function () use ($transaccion, $referenciaPasarela, $webhookPayload, $metodoPago, $usuarioId, $capturaStripeVerificada): PagoTransaccion {
             $transaccion = $this->pagoTransaccionQuery->porIdConLock($transaccion->id, ['cuenta', 'moneda']);
 
             if ($transaccion->estado === EstadoTransaccionPago::Capturada) {
@@ -55,6 +56,7 @@ final readonly class ConfirmarPagoPasarela
                 observaciones: 'Pago confirmado por pasarela.',
                 monedaId: $transaccion->moneda_id,
                 usuarioId: $usuarioId,
+                capturaStripeVerificada: $capturaStripeVerificada,
             );
 
             $transaccion = $this->pagoTransaccionPersistencia->actualizar($transaccion, [

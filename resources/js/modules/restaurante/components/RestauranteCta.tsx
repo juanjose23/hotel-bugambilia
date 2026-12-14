@@ -50,7 +50,7 @@ export const RestauranteCta = ({ restaurante }: PropsRestauranteCta) => {
                                     'cursor-pointer border-border bg-card text-foreground transition-all hover:bg-muted active:scale-95',
                             })}
                         >
-                            <PhoneCall className="size-4 text-primary dark:text-rose-400" />
+                            <PhoneCall className="size-4 text-primary" />
                             <span>Llamar al {telefono}</span>
                         </a>
 

@@ -34,7 +34,7 @@ Guía de operación del flujo revisado el 2 de noviembre de 2026.
 7. Si se abandona la pantalla de tarjeta, se vuelve al seguimiento del mismo pedido. No se crea otro pedido desde esa operación.
 8. Los invitados consultan desde la sesión que creó el pedido. Los pedidos creados con una cuenta de cliente también se consultan al iniciar sesión como su propietario.
 9. Si cambia el stock entre iniciar y confirmar un pago, el pago queda registrado y cocina debe resolver el bloqueo. No se debe pedir al cliente que pague de nuevo.
-10. Para cancelar un delivery sin pagos, el encargado cancela el pedido; se anulan sus partidas y el envío correspondiente. Si había un intento de tarjeta pendiente, se solicita su cancelación a Stripe. Los pagos existentes requieren el ajuste o reembolso autorizado antes de cancelar.
+10. Para cancelar un pedido sin pagos, el encargado cancela el pedido; se anulan sus partidas. Si había un intento de tarjeta pendiente, se solicita su cancelación a Stripe. Los pagos existentes requieren el ajuste o reembolso autorizado antes de cancelar.
 
 ## Promociones
 

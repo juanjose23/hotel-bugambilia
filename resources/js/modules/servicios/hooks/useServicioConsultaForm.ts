@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from '@inertiajs/react';
+import { enviarConsultaServicio } from '../actions/enviarConsultaServicio';
+import { mapearCampoErrorConsulta } from '../mappers/consultaServicio';
 import { useForm } from 'react-hook-form';
 import { servicioConsultaSchema } from '../schemas/servicioConsultaSchema';
 import type { ServicioConsultaFormData } from '../schemas/servicioConsultaSchema';
-import type { ServicioItem } from '../types';
+import type { ServicioItem } from '../dtos';
 
 interface UseServicioConsultaFormOptions {
     servicio: ServicioItem;
@@ -25,32 +26,17 @@ export const useServicioConsultaForm = ({
         },
     });
 
-    const manejarSubmit = form.handleSubmit(({ fecha, notas, ...data }) => {
-        return new Promise<void>((resolve) => {
-            router.post(
-                `/servicios/${servicio.id}/cotizaciones`,
-                {
-                    ...data,
-                    fecha_solicitada: fecha,
-                    mensaje: notas,
-                },
-                {
-                    preserveScroll: true,
-                    onError: (errors) =>
-                        form.setError('root', {
-                            message:
-                                Object.values(errors)[0] ??
-                                'No se pudo registrar la solicitud.',
-                        }),
-                    onCancel: () =>
-                        form.setError('root', {
-                            message: 'Se canceló el envío.',
-                        }),
-                    onFinish: () => resolve(),
-                },
-            );
-        });
-    });
+    const manejarSubmit = form.handleSubmit((datos) =>
+        enviarConsultaServicio(servicio.id, datos, {
+            onError: (errors) => {
+                for (const [clave, message] of Object.entries(errors)) {
+                    form.setError(mapearCampoErrorConsulta(clave), { message });
+                }
+            },
+            onCancel: () =>
+                form.setError('root', { message: 'Se canceló el envío.' }),
+        }),
+    );
 
     return {
         register: form.register,

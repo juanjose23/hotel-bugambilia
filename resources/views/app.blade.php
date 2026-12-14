@@ -9,8 +9,9 @@
         <link rel="icon" href="/images/hotel-icon.png" type="image/png">
         <link rel="apple-touch-icon" href="/images/hotel-icon.png">
 
-        {{-- Preload LCP hero image --}}
-        <link rel="preload" as="image" type="image/webp" href="/images/hero-main.webp" fetchpriority="high">
+        @if (request()->routeIs('home'))
+            <link rel="preload" as="image" type="image/webp" href="/images/hero-main.webp" fetchpriority="high">
+        @endif
 
         {{-- Bunny Fonts (non-blocking via @fonts directive) --}}
         @fonts

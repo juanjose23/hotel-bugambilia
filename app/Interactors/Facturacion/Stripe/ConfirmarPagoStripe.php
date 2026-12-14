@@ -158,6 +158,7 @@ final readonly class ConfirmarPagoStripe
                 referenciaPasarela: $paymentIntentId,
                 webhookPayload: $webhookPayload,
                 metodoPago: MetodoPago::TARJETA_CREDITO,
+                capturaStripeVerificada: true,
             );
 
             $dataObj = is_array($webhookPayload['data'] ?? null) && is_array($webhookPayload['data']['object'] ?? null)

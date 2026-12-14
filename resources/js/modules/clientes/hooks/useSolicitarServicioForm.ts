@@ -27,6 +27,7 @@ export const useSolicitarServicioForm = ({
 
     const onSubmit = (data: SolicitarServicioFormData) =>
         new Promise<void>((resolve) => {
+            form.clearErrors('root');
             const clave = form.getValues('clave') || crypto.randomUUID();
             form.setValue('clave', clave);
             router.post(
@@ -41,6 +42,11 @@ export const useSolicitarServicioForm = ({
                     onError: (errors) =>
                         form.setError('root', {
                             message: Object.values(errors).join(' '),
+                        }),
+                    onCancel: () =>
+                        form.setError('root', {
+                            message:
+                                'El envío se interrumpió. Puedes reintentar la misma solicitud.',
                         }),
                     onFinish: () => resolve(),
                 },

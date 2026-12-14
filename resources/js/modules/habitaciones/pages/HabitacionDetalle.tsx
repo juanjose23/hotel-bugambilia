@@ -1,0 +1,127 @@
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Hotel } from 'lucide-react';
+import { HabitacionAmenidadesTable } from '@/modules/habitaciones/components/data-table/HabitacionAmenidadesTable';
+import { HabitacionReservaForm } from '@/modules/habitaciones/components/forms/HabitacionReservaForm';
+import { HabitacionDetalleGaleria } from '@/modules/habitaciones/components/HabitacionDetalleGaleria';
+import { HabitacionDetalleInfo } from '@/modules/habitaciones/components/HabitacionDetalleInfo';
+import { mapearEspecificacionesHabitacion } from '@/modules/habitaciones/mappers';
+import type { HabitacionDetalleProps } from '@/modules/habitaciones/types';
+import { RoomCard } from '@/modules/shared/components/RoomCard';
+import { Badge } from '@/modules/shared/components/ui/badge';
+import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
+
+export const HabitacionDetalle = ({
+    room,
+    similarRooms = [],
+    diasAgotados = [],
+}: HabitacionDetalleProps) => {
+    const { hotel } = usePropiedadesPagina();
+    const telefonoWhatsApp = (hotel?.whatsapp || '+50587136805').replace(
+        /\D/g,
+        '',
+    );
+
+    const imagenes =
+        room?.imagenes && room.imagenes.length > 0
+            ? room.imagenes
+            : [room?.imagen || '/images/main-room.webp'];
+    const especificaciones = mapearEspecificacionesHabitacion(room);
+
+    return (
+        <div className="min-h-screen bg-background font-sans">
+            <Head>
+                <title>{`${room?.nombre || 'Habitación'} — Hotel Bugambilias Estelí`}</title>
+                <meta
+                    name="description"
+                    content={`Reserva la suite ${room?.nombre} en Hotel Bugambilias Estelí. Mejor precio garantizado, piscina y atención premium.`}
+                />
+            </Head>
+
+            {/* Barra de Retorno y Navegación */}
+            <div className="border-b border-border bg-card/60 py-3.5 backdrop-blur-md">
+                <div className="site-container flex items-center justify-between px-4 sm:px-6">
+                    <Link
+                        href="/habitaciones"
+                        className="inline-flex items-center gap-1.5 text-xs font-black text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                        <ArrowLeft className="size-3.5" />
+                        <span>Volver a habitaciones</span>
+                    </Link>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                        <Hotel className="size-3 text-primary" />
+                        <span>{room?.categoria || 'Suite Boutique'}</span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Contenido Principal */}
+            <div className="site-container px-4 py-8 sm:px-6 lg:max-w-6xl">
+                {/* Título & Ubicación */}
+                <div className="mb-6">
+                    <Badge variant="secondary">
+                        {room?.categoria || 'Habitación Boutique'}
+                    </Badge>
+                    <h1 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                        {room?.nombre}
+                    </h1>
+                    <p className="mt-1 text-xs font-medium text-muted-foreground">
+                        Salida Sur · Estelí, Nicaragua · Hotel Bugambilias
+                    </p>
+                </div>
+
+                {/* Galería Mosaico / Lightbox */}
+                <HabitacionDetalleGaleria
+                    imagenes={imagenes}
+                    nombreHabitacion={room?.nombre || 'Habitación'}
+                />
+
+                {/* Layout 2 Columnas: Detalles (Izquierda) + Card de Reserva Sticky (Derecha) */}
+                <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-3">
+                    <div className="space-y-8 lg:col-span-2">
+                        <HabitacionDetalleInfo room={room} />
+                        <HabitacionAmenidadesTable rows={especificaciones} />
+                    </div>
+
+                    <div className="lg:col-span-1">
+                        <HabitacionReservaForm
+                            room={room}
+                            telefonoWhatsApp={telefonoWhatsApp}
+                            diasAgotados={diasAgotados}
+                        />
+                    </div>
+                </div>
+
+                {/* Habitaciones Similares Recomendadas */}
+                {similarRooms.length > 0 && (
+                    <div className="mt-16 border-t border-border pt-12">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">
+                                    Otras suites que te pueden gustar
+                                </h2>
+                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                    Descubre más opciones de hospedaje en
+                                    nuestro hotel
+                                </p>
+                            </div>
+                            <Link
+                                href="/habitaciones"
+                                className="text-xs font-black text-primary hover:underline"
+                            >
+                                Ver todas
+                            </Link>
+                        </div>
+
+                        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {similarRooms.slice(0, 3).map((r) => (
+                                <RoomCard key={r.id} room={r} />
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default HabitacionDetalle;

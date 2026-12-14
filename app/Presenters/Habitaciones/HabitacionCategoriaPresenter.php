@@ -57,7 +57,8 @@ final class HabitacionCategoriaPresenter
             return collect();
         }
 
-        return Habitacion::whereIn('categoria_id', $categoriaIds)
+        return Habitacion::visiblesWeb()
+            ->whereIn('categoria_id', $categoriaIds)
             ->selectRaw('categoria_id, count(*) as total')
             ->groupBy('categoria_id')
             ->pluck('total', 'categoria_id');
@@ -66,16 +67,18 @@ final class HabitacionCategoriaPresenter
     /**
      * @param  array<int|string, GrupoCategoria>  $grupos
      * @param  Collection<int|string, mixed>  $totalesPorCategoria
+     * @param  array<int, array{disponibles: int, total: int, disponible: bool}>  $disponibilidadPorCategoria
      * @return array<int, array<string, mixed>>
      */
-    public function resultados(array $grupos, Collection $totalesPorCategoria): array
+    public function resultados(array $grupos, Collection $totalesPorCategoria, array $disponibilidadPorCategoria = []): array
     {
         $resultados = [];
 
         foreach ($grupos as $grupo) {
             $totalValue = $totalesPorCategoria->get($grupo['categoria_id'], 0);
             $total = is_numeric($totalValue) ? (int) $totalValue : 0;
-            $resultados[] = $this->resultado($grupo, $total);
+            $disponibilidad = $disponibilidadPorCategoria[$grupo['categoria_id']] ?? null;
+            $resultados[] = $this->resultado($grupo, $total, $disponibilidad);
         }
 
         return $resultados;
@@ -125,14 +128,18 @@ final class HabitacionCategoriaPresenter
 
     /**
      * @param  GrupoCategoria  $grupo
+     * @param  array{disponibles: int, total: int, disponible: bool}|null  $disponibilidad
      * @return array<string, mixed>
      */
-    private function resultado(array $grupo, int $total): array
+    private function resultado(array $grupo, int $total, ?array $disponibilidad = null): array
     {
-        $disponibles = count($grupo['ids']);
+        $cantidadGrupo = count($grupo['ids']);
+        $disponibles = $disponibilidad !== null ? $disponibilidad['disponibles'] : $cantidadGrupo;
+        $totalCategoria = $total > 0 ? $total : $cantidadGrupo;
+        $disponibleFechas = $disponibilidad !== null ? $disponibilidad['disponible'] : true;
         $precioMin = $grupo['precios'] !== [] ? min($grupo['precios']) : null;
         $simboloMoneda = $grupo['monedas'] !== [] ? $grupo['monedas'][0] : '$';
-        $imagen = $this->imagenPrincipal($grupo['imagenes'], $disponibles);
+        $imagen = $this->imagenPrincipal($grupo['imagenes'], $cantidadGrupo);
 
         return [
             'id' => $grupo['categoria_id'],
@@ -146,7 +153,8 @@ final class HabitacionCategoriaPresenter
             'moneda' => $simboloMoneda,
             'imagen' => $imagen,
             'disponibles' => $disponibles,
-            'total' => $total,
+            'total' => $totalCategoria,
+            'disponible_fechas' => $disponibleFechas,
             'capacidad' => $this->capacidadTexto($grupo['capacidades']),
             'ids' => $grupo['ids'],
         ];

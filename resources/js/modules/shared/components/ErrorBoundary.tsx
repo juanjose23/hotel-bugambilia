@@ -19,7 +19,7 @@ const FallbackDefault = ({ error }: { error?: Error | null }) => (
             <div className="overflow-hidden rounded-3xl border border-border bg-card p-8 shadow-xl backdrop-blur-xl transition-all sm:p-12">
                 <div className="mb-6 flex justify-center">
                     <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-4 py-1.5 text-xs font-black tracking-widest text-muted-foreground uppercase shadow-xs">
-                        <span className="h-2 w-2 rounded-full bg-gradient-to-r from-bugambilia-500 to-rose-500" />
+                        <span className="h-2 w-2 rounded-full bg-linear-to-r from-bugambilia-500 to-rose-500" />
                         Error de Renderizado
                     </span>
                 </div>

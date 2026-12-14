@@ -25,7 +25,7 @@ final class ObtenerDashboardPortalCliente
     /**
      * @return array<string, mixed>
      */
-    public function ejecutar(User $user): array
+    public function ejecutar(User $user, bool $incluirPedidos = true): array
     {
         $cliente = $user->persona?->cliente;
         $clienteId = $cliente?->id;
@@ -47,6 +47,35 @@ final class ObtenerDashboardPortalCliente
 
         $proximaEstancia = $activas->sortBy('fecha_check_in')->first();
 
+        $pedidos = $incluirPedidos
+            ? $this->pedidos($clienteId)
+            : ['pedidos_activos' => [], 'historial_pedidos' => [], 'total' => 0];
+
+        return [
+            'cliente' => $this->presenter->cliente($user, $cliente),
+            'estancia_activa' => $proximaEstancia !== null ? $this->presenter->reservaResumen($proximaEstancia) : null,
+            'reservas_activas' => $activas->map(fn (Reserva $r) => $this->presenter->reservaResumen($r))->all(),
+            'historial_reservas' => $historial->map(fn (Reserva $r) => $this->presenter->reservaResumen($r))->all(),
+            'pedidos_activos' => $pedidos['pedidos_activos'],
+            'historial_pedidos' => $pedidos['historial_pedidos'],
+            'estadisticas' => [
+                'total_reservas' => $reservas->count(),
+                'activas' => $activas->count(),
+                'completadas' => $historial->where('estado', EstadoReserva::CHECKED_OUT)->count(),
+                'total_habitaciones' => $reservas->whereIn('tipo_reserva', [TipoReserva::HABITACION, TipoReserva::PAQUETE])->count(),
+                'total_restaurante' => $reservas->where('tipo_reserva', TipoReserva::RESTAURANTE)->count(),
+                'total_servicios' => $reservas->where('tipo_reserva', TipoReserva::SERVICIO)->count(),
+                'total_pedidos' => $pedidos['total'],
+                'pedidos_activos' => count($pedidos['pedidos_activos']),
+                'tiene_reservas' => $reservas->isNotEmpty(),
+                'tiene_pedidos' => $pedidos['total'] > 0,
+            ],
+        ];
+    }
+
+    /** @return array{pedidos_activos: list<array<string, mixed>>, historial_pedidos: list<array<string, mixed>>, total: int} */
+    public function pedidos(?int $clienteId): array
+    {
         $pedidos = $this->obtenerPedidos->ejecutar($clienteId);
 
         $pedidosActivos = $pedidos->filter(fn (Pedido $p) => in_array($p->estado, [
@@ -63,24 +92,9 @@ final class ObtenerDashboardPortalCliente
         ], true))->values();
 
         return [
-            'cliente' => $this->presenter->cliente($user, $cliente),
-            'estancia_activa' => $proximaEstancia !== null ? $this->presenter->reservaResumen($proximaEstancia) : null,
-            'reservas_activas' => $activas->map(fn (Reserva $r) => $this->presenter->reservaResumen($r))->all(),
-            'historial_reservas' => $historial->map(fn (Reserva $r) => $this->presenter->reservaResumen($r))->all(),
-            'pedidos_activos' => $pedidosActivos->map(fn (Pedido $p) => $this->presenter->pedidoResumen($p))->all(),
-            'historial_pedidos' => $pedidosHistorial->map(fn (Pedido $p) => $this->presenter->pedidoResumen($p))->all(),
-            'estadisticas' => [
-                'total_reservas' => $reservas->count(),
-                'activas' => $activas->count(),
-                'completadas' => $historial->where('estado', EstadoReserva::CHECKED_OUT)->count(),
-                'total_habitaciones' => $reservas->whereIn('tipo_reserva', [TipoReserva::HABITACION, TipoReserva::PAQUETE])->count(),
-                'total_restaurante' => $reservas->where('tipo_reserva', TipoReserva::RESTAURANTE)->count(),
-                'total_servicios' => $reservas->where('tipo_reserva', TipoReserva::SERVICIO)->count(),
-                'total_pedidos' => $pedidos->count(),
-                'pedidos_activos' => $pedidosActivos->count(),
-                'tiene_reservas' => $reservas->isNotEmpty(),
-                'tiene_pedidos' => $pedidos->isNotEmpty(),
-            ],
+            'pedidos_activos' => array_values($pedidosActivos->map(fn (Pedido $p) => $this->presenter->pedidoResumen($p))->all()),
+            'historial_pedidos' => array_values($pedidosHistorial->map(fn (Pedido $p) => $this->presenter->pedidoResumen($p))->all()),
+            'total' => $pedidos->count(),
         ];
     }
 }

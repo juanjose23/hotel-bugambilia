@@ -20,7 +20,7 @@
                     <div class="rounded-3xl border border-gray-200/80 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-lg">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-2xl font-extrabold text-gray-950 dark:text-white">{{ $totalServicios ?? 0 }}</span>
-                            <x-heroicon-o-sparkles class="w-5 h-5 text-indigo-500" />
+                            <x-heroicon-o-check-badge class="w-5 h-5 text-indigo-500" />
                         </div>
                         <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Servicios registrados</span>
                     </div>

@@ -43,14 +43,16 @@ export interface ComprobanteCliente {
 }
 export function ComprobantesCuenta({
     cuenta,
+    fechaActual,
     bancos,
     comprobantes,
 }: {
     cuenta: CuentaComprobantes;
+    fechaActual: string;
     bancos: BancoComprobante[];
     comprobantes: ComprobanteCliente[];
 }) {
-    const { form, enviar } = useComprobanteForm(cuenta.id);
+    const { form, enviar } = useComprobanteForm(cuenta.id, fechaActual);
     const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
     const aclaracion = useWatch({
         control: form.control,

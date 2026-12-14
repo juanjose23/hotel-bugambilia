@@ -11,6 +11,6 @@ final class ObtenerMesaQuery
 {
     public function porId(int $mesaId): ?Espacio
     {
-        return Espacio::query()->where('tipo', TipoEspacio::MESA)->find($mesaId);
+        return Espacio::query()->with('padre')->where('tipo', TipoEspacio::MESA)->find($mesaId);
     }
 }

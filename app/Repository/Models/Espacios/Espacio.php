@@ -282,8 +282,11 @@ final class Espacio extends Model implements AuditableContract
         $nombre = $this->nombre;
         $padre = $this->padre;
 
-        while ($padre !== null) {
+        $visitados = [$this->id => true];
+        while ($padre !== null && ! isset($visitados[$padre->id])) {
+            $visitados[$padre->id] = true;
             $nombre = $padre->nombre.' > '.$nombre;
+            $padre->loadMissing('padre');
             $padre = $padre->padre;
         }
 

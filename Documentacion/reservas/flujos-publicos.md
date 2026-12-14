@@ -58,11 +58,11 @@ Este documento complementa `arquitectura-reservaciones.md` con el comportamiento
 - **Flujo Paso a Paso:**
     1. El frontend envia tipo y canal de pago.
     2. `ReservaController` asegura valores por defecto: `abono_50`, `stripe` y origen `publico`.
-    3. `CrearReserva` crea la reserva y deja metadata de politica de pago.
-    4. Si corresponde Stripe, se genera intento de pago con `CrearIntentoPagoStripe`.
-    5. La transaccion queda registrada como pendiente.
-    6. Stripe confirma por webhook.
-    7. `ConfirmarPagoStripe` aplica pago a cuenta, concilia y confirma la reserva.
+    3. `CrearReserva::prepararConPasarela` cotiza la reserva **sin persistirla** y, si no requiere Stripe, la crea directamente.
+    4. Si corresponde Stripe, `CrearIntentoPagoStripe::ejecutarParaPreparacion` genera el PaymentIntent y deja un borrador de `PagoTransaccion` (`reserva_id` y `cuenta_id` nulos) con los datos necesarios para reconstruir la reserva en `request_payload`.
+    5. La API responde `reserva: null` + `stripe_pago` (incluye `payment_intent_id`); aun no existe la reserva.
+    6. El frontend confirma la tarjeta en Stripe y solo avanza cuando el PaymentIntent esta en `succeeded`; despues llama a `POST /pagos/stripe/reservas/finalizar`.
+    7. `FinalizarReservaPasarela` verifica el estado en Stripe, reconstruye la reserva desde el borrador, la vincula a la transaccion y `ConfirmarPagoStripe` aplica el pago a la cuenta y confirma la reserva. El webhook `payment_intent.succeeded` funciona como respaldo del mismo flujo.
 
 ## 5. Promociones y Complementos
 
@@ -97,7 +97,7 @@ resources/js/modules/reservas/components/ReservaPasoServicios.tsx
 resources/js/modules/reservas/components/ReservaPasoPago.tsx
 resources/js/modules/reservas/components/ReservaResumenSidebar.tsx
 resources/js/modules/reservas/components/ReservaConfirmada.tsx
-resources/js/modules/reservas/components/CalendarioRangoReserva.tsx
+resources/js/modules/shared/components/booking/CalendarioRangoReserva.tsx
 resources/js/modules/reservas/components/StripePaymentForm.tsx
 resources/js/modules/reservas/hooks/useCrearReservaForm.ts
 resources/js/modules/reservas/hooks/usePagoReserva.ts

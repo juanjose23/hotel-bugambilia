@@ -69,7 +69,7 @@ export const CuentaPortalCard = ({
                         </span>
                     </div>
                 ) : (
-                    <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-success-surface px-3.5 py-1 text-xs font-bold text-success">
                         <CheckCircle2 className="size-3.5" />
                         <span>Completamente Liquidado</span>
                     </div>
@@ -141,7 +141,7 @@ export const CuentaPortalCard = ({
                     <span className="block text-xs text-muted-foreground">
                         Total Abonado
                     </span>
-                    <span className="mt-1 block text-xl font-black text-emerald-600 dark:text-emerald-400">
+                    <span className="mt-1 block text-xl font-black text-success">
                         {simbolo}
                         {totalPagadoNum.toFixed(2)}
                     </span>

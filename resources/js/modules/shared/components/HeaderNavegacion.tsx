@@ -16,21 +16,26 @@ export const HeaderNavegacion = ({
     ruta,
 }: HeaderNavegacionProps) => {
     return (
-        <nav className="hidden items-center gap-1 rounded-full border border-border/80 bg-card/80 px-3 py-1 shadow-xs md:flex">
+        <nav
+            aria-label="Navegación principal"
+            className="site-container hidden items-center justify-center gap-1 overflow-x-auto border-t border-border/60 py-1 md:flex"
+        >
             {listaEnlaces.map((item) => {
                 const activo =
-                    ruta === item.href ||
-                    (item.href !== '/' && ruta.startsWith(item.href));
+                    ruta.split('?')[0] === item.href ||
+                    (item.href !== '/' && ruta.startsWith(`${item.href}/`));
 
                 return (
                     <Link
                         key={item.nombre}
                         href={item.href}
-                        prefetch
+                        aria-current={activo ? 'page' : undefined}
+                        prefetch="hover"
                         className={buttonVariants({
-                            variant: activo ? 'default' : 'ghost',
+                            variant: 'ghost',
                             size: 'sm',
-                            className: 'rounded-full px-4 text-xs font-bold',
+                            className:
+                                'min-h-10 shrink-0 rounded-full px-3 text-sm aria-[current=page]:bg-accent aria-[current=page]:text-foreground',
                         })}
                     >
                         {item.nombre}

@@ -47,11 +47,11 @@ final readonly class ObtenerHabitacionDetalle
                 ->paraCliente($cliente, ['categoria_habitacion_id' => $habitacion->categoria_id])
                 ->map(fn ($b): array => [
                     'id' => (int) $b->id,
-                    'nombre' => (string) ($b->promocion->nombre ?? $b->tipo->getLabel()),
+                    'nombre' => (string) ($b->nombre ?: ($b->promocion->nombre ?? $b->tipo->getLabel())),
                     'tipo' => (string) $b->tipo->value,
                     'valor' => (float) $b->valor,
                     'es_porcentaje' => (bool) $b->es_porcentaje,
-                    'descripcion' => (string) ($b->promocion->descripcion ?? ''),
+                    'descripcion' => (string) ($b->descripcion ?? $b->promocion->descripcion ?? ''),
                 ])
                 ->values()
                 ->all();

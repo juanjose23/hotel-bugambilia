@@ -86,7 +86,7 @@ class TurnoTable
                 IconColumn::make('es_lavanderia')
                     ->label('Lavandería')
                     ->boolean()
-                    ->trueIcon('heroicon-o-sparkles')
+                    ->trueIcon('heroicon-o-check-badge')
                     ->falseIcon('heroicon-o-minus')
                     ->trueColor('primary')
                     ->falseColor('gray'),

@@ -64,7 +64,7 @@ export const EspacioDetalleHero = ({
         <div className="font-sans">
             {/* Barra de Retorno */}
             <div className="border-b border-border/60 bg-card/40 py-3.5 backdrop-blur-md">
-                <div className="container mx-auto flex items-center justify-between px-4 sm:px-6">
+                <div className="site-container flex items-center justify-between px-4 sm:px-6">
                     <Link
                         href="/espacios"
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
@@ -81,7 +81,7 @@ export const EspacioDetalleHero = ({
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 py-8 sm:px-6 lg:max-w-5xl">
+            <div className="site-container px-4 py-8 sm:px-6 lg:max-w-5xl">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                     {/* Galería Fotográfica con Carousel shadcn (7 cols) */}
                     <div className="flex flex-col gap-3 lg:col-span-7">
@@ -155,14 +155,14 @@ export const EspacioDetalleHero = ({
                     <div className="flex flex-col justify-between lg:col-span-5">
                         <div>
                             <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-                                <MapPin className="size-3.5 text-primary dark:text-rose-400" />
+                                <MapPin className="size-3.5 text-primary" />
                                 <span>
                                     {space.ubicacion ||
                                         'Instalaciones Principales'}
                                 </span>
                             </div>
 
-                            <h1 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+                            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-3xl">
                                 {space.nombre}
                             </h1>
 
@@ -171,7 +171,7 @@ export const EspacioDetalleHero = ({
                                 {space.capacidad !== undefined &&
                                     space.capacidad > 0 && (
                                         <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-foreground">
-                                            <Users className="size-3 text-primary dark:text-rose-400" />
+                                            <Users className="size-3 text-primary" />
                                             <span>
                                                 Capacidad: {space.capacidad}{' '}
                                                 personas

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\BusinessLogic\Reservas\Validaciones;
 
 use App\Enums\Reservas\ControlDisponibilidad;
+use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\TipoReserva;
 use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
@@ -58,6 +59,12 @@ final readonly class ValidarDisponibilidadRecursoLote
         $conflictos = $this->disponibilidadRecursos->existenConflictosLote($recursoIds, $inicio, $fin, $reservaExcluidaId);
 
         foreach ($recursos as $recurso) {
+            if ($recurso->estado !== EstadoRecursoReservable::ACTIVO) {
+                throw new InvalidArgumentException(
+                    "El recurso {$recurso->nombre} no está habilitado para reservas."
+                );
+            }
+
             if ($recurso->control_disponibilidad === ControlDisponibilidad::SIN_BLOQUEO) {
                 continue;
             }

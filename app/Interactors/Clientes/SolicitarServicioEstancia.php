@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interactors\Clientes;
 
+use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\EstadoReserva;
 use App\Repository\Models\User;
 use App\Repository\Persistencia\Clientes\SolicitudPortalRepositorio;
@@ -49,7 +50,8 @@ final readonly class SolicitarServicioEstancia
                 throw new DomainException('La reserva debe estar confirmada o con estancia activa.');
             }
             $servicio = $this->servicios->buscarActivoConPrecios((int) $datos['servicio_id']);
-            if ($servicio === null) {
+            if ($servicio === null || ($servicio->reservable_id !== null
+                && $servicio->reservable?->estado !== EstadoRecursoReservable::ACTIVO)) {
                 throw new DomainException('El servicio no está disponible.');
             }
             $cantidad = (float) $datos['cantidad'];

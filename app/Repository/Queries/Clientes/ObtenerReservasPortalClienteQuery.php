@@ -21,13 +21,11 @@ final class ObtenerReservasPortalClienteQuery
 
         /** @var Builder<Reserva> $query */
         $query = Reserva::with([
-            'huespedes',
             'habitacion.categoria',
             'habitacion.imagenes',
             'espacio',
             'moneda',
-            'cuentas.detalles',
-            'cuentas.pagos',
+            'servicio',
         ])->orderBy('id', 'desc');
 
         return $query->where(function (Builder $q) use ($clienteId, $email): void {

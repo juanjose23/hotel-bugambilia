@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Reservas\ReservaResource\Schemas;
 
-use App\Enums\Reservas\TipoPagoReserva;
+use App\BusinessLogic\Reservas\Validaciones\ValidarPoliticaPagoReserva;
 use App\Filament\Resources\Reservas\Schemas\Reserva\Comun\DatosClienteSeccion;
 use App\Filament\Resources\Reservas\Schemas\Reserva\Comun\InformacionGeneralSeccion;
 use App\Filament\Resources\Reservas\Schemas\Reserva\Comun\NotasReservaSeccion;
@@ -15,6 +15,7 @@ use App\Filament\Resources\Reservas\Schemas\Reserva\Habitacion\EsquemaReservaHab
 use App\Filament\Resources\Reservas\Schemas\Reserva\Restaurante\EsquemaReservaRestaurante;
 use App\Filament\Resources\Reservas\Schemas\Reserva\SelectorServiciosAdicionales;
 use App\Filament\Resources\Reservas\Schemas\Reserva\Servicio\EsquemaReservaServicio;
+use App\Repository\Models\Reservas\Reserva;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
@@ -32,7 +33,8 @@ class ReservaForm
                     ->description('Registre el pago desde el folio de la reserva para completar el importe requerido.')
                     ->warning()
                     ->visibleOn('edit')
-                    ->visible(fn ($record): bool => $record !== null && $record->tipo_pago instanceof TipoPagoReserva && (float) $record->total_pagado < $record->tipo_pago->monto((float) $record->total)),
+                    ->visible(fn (mixed $record): bool => $record instanceof Reserva
+                        && (float) $record->total_pagado < app(ValidarPoliticaPagoReserva::class)->obtenerMontoMinimoRequerido($record)),
 
                 // =====================================================================
                 // LAYOUT CREATE — panel izquierdo (detalles) + panel derecho (resumen+pago)

@@ -13,8 +13,11 @@ use App\BusinessLogic\Reservas\Calculos\CalcularUnidadesReserva;
 use App\BusinessLogic\Reservas\Contracts\ReservaScenarioHandlerInterface;
 use App\BusinessLogic\Reservas\Data\CrearReservaInputData;
 use App\BusinessLogic\Reservas\Validaciones\ValidarSeleccionAdicionales;
+use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Enums\Reservas\ControlDisponibilidad;
+use App\Enums\Reservas\EstadoRecursoReservable;
 use App\Enums\Reservas\TipoReserva;
+use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
 use App\Repository\Queries\Reservas\DisponibilidadRecursoQuery;
 use App\Repository\Queries\Reservas\ObtenerTarifasReservaQuery;
@@ -60,8 +63,33 @@ final readonly class RestauranteScenarioHandler implements ReservaScenarioHandle
         // 1. Resolver entidad de restaurante / mesa
         $espacioId = $input->entidadPrincipalId;
 
+        $esEventoPublico = ($input->datosOriginales['reserva_evento_publica'] ?? false) === true;
+        if ($esEventoPublico) {
+            $espacio = Espacio::query()->activosWeb()->find($espacioId);
+            if ($espacio === null
+                || ! in_array($espacio->estado, [EstadoEspacio::Disponible, EstadoEspacio::Reservado, EstadoEspacio::Ocupado], true)
+                || ! $espacio->reservable
+                || $espacio->reservable()->first()?->estado !== EstadoRecursoReservable::ACTIVO
+                || in_array($espacio->tipo->value, ['restaurante', 'mesa'], true)) {
+                throw new DomainException('Este espacio no está disponible para reservas de eventos por internet.');
+            }
+
+            if ($adultos + $ninos > (int) $espacio->capacidad_personas) {
+                throw new DomainException('La cantidad de asistentes supera el aforo del espacio.');
+            }
+        } else {
+            $espacio = Espacio::query()->find($espacioId);
+            $recursoEspacio = $espacio?->reservable()->first();
+            if ($espacio === null
+                || $espacio->estado === EstadoEspacio::Inactivo
+                || ! $espacio->reservable
+                || ($recursoEspacio !== null && $recursoEspacio->estado !== EstadoRecursoReservable::ACTIVO)) {
+                throw new DomainException('El espacio seleccionado no está disponible para reservas.');
+            }
+        }
+
         // 2. Completar espacios sugeridos
-        $espaciosAdicionalesCompletados = $this->calcularResumenRestauranteLogica->completarEspaciosSugeridos(
+        $espaciosAdicionalesCompletados = $esEventoPublico ? [] : $this->calcularResumenRestauranteLogica->completarEspaciosSugeridos(
             $espacioId,
             $input->datosOriginales,
             $input->espaciosAdicionales,
@@ -86,14 +114,19 @@ final readonly class RestauranteScenarioHandler implements ReservaScenarioHandle
             throw new DomainException("La mesa/espacio seleccionado ya cuenta con una reservación activa para la fecha {$inicio->format('Y-m-d')} y el horario indicado.");
         }
 
-        // 6. Resumen de restaurante y subtotales
-        $resumenRestaurante = $this->calcularResumenRestauranteLogica->ejecutar(
+        // 6. Tarifas de eventos o resumen de restaurante
+        $precioEvento = $esEventoPublico ? $this->tarifas->espacio($espacioId) : 0.0;
+        if ($esEventoPublico && $precioEvento <= 0.0) {
+            throw new DomainException('Este espacio todavía no tiene una tarifa para reservar en línea. Puedes pedir una cotización.');
+        }
+
+        $resumenRestaurante = $esEventoPublico ? null : $this->calcularResumenRestauranteLogica->ejecutar(
             $espacioId,
             $input->datosOriginales,
             $espaciosAdicionalesCompletados,
             $input->itemsPreorden,
         );
-        $totalResumen = $resumenRestaurante['total'] ?? $resumenRestaurante['subtotal'] ?? 0.0;
+        $totalResumen = $resumenRestaurante['total'] ?? $resumenRestaurante['subtotal'] ?? ($precioEvento * $unidades);
         $subtotal = is_numeric($totalResumen) ? (float) $totalResumen : 0.0;
 
         // 7. Promoción
@@ -121,7 +154,7 @@ final readonly class RestauranteScenarioHandler implements ReservaScenarioHandle
             ->conFechas($checkIn, $checkOut, $horaReserva)
             ->conCapacidad($adultos, $ninos)
             ->conPeriodoCalculado($inicio, $fin, $unidades)
-            ->conRecursoPrincipal(entidadId: $espacioId, precioPrincipal: 0.0, espacioId: $espacioId)
+            ->conRecursoPrincipal(entidadId: $espacioId, precioPrincipal: $precioEvento, espacioId: $espacioId)
             ->conServiciosAdicionales($servicios)
             ->conEspaciosAdicionales($espacios)
             ->conHabitacionesAdicionales($habitaciones)

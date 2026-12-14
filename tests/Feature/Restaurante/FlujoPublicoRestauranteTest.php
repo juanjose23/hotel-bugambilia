@@ -27,6 +27,7 @@ use App\Repository\Queries\Promociones\ObtenerPromocionesPublicasQuery;
 use Filament\Facades\Filament;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -53,6 +54,38 @@ it('guarda la preorden pública con el precio del servidor', function (): void {
     $reserva = Reserva::query()->findOrFail($respuesta->json('reserva_id'));
     expect($reserva->ultimaEntradaBitacora('preorden')['items'][0]['precio_unitario'])->toEqual(120);
     expect($reserva->ultimaEntradaBitacora('preorden')['items'][0]['cantidad'])->toEqual(2);
+});
+
+it('envía la preorden con anticipo al checkout sin iniciar el cobro', function (): void {
+    Event::fake([ReservaCreada::class]);
+    config([
+        'services.stripe.enabled' => true,
+        'services.stripe.key' => 'pk_test_checkout',
+        'services.stripe.secret' => 'sk_test_checkout',
+    ]);
+    Http::preventStrayRequests();
+
+    $respuesta = $this->postJson(route('restaurante.reservar-mesa'), [
+        'nombre_cliente' => 'Ana Pérez',
+        'telefono_cliente' => '88889999',
+        'fecha' => '2027-01-03',
+        'hora' => '12:00',
+        'adultos' => 2,
+        'espacio_id' => $this->mesa->id,
+        'items_preorden' => [['plato_id' => $this->plato->id, 'cantidad' => 2]],
+        'tipo_pago_reserva' => 'abono_50',
+        'canal_pago_reserva' => 'stripe',
+    ])->assertCreated()
+        ->assertJsonPath('estado', 'pendiente')
+        ->assertJsonPath('requiere_pago_stripe', true)
+        ->assertJsonPath('stripe_pago', null);
+
+    $reserva = Reserva::query()->findOrFail($respuesta->json('reserva_id'));
+    expect($respuesta->json('url_pago'))->toBe(route('reservas.pago', [
+        'reserva' => $reserva->id, 'codigo' => $reserva->codigo_reserva,
+    ]))->and((float) $reserva->total_pagado)->toBe(0.0);
+    $this->assertDatabaseMissing('pago_transacciones', ['reserva_id' => $reserva->id]);
+    Http::assertNothingSent();
 });
 
 it('rechaza horarios inválidos', function (): void {

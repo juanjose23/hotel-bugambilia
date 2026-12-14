@@ -91,11 +91,9 @@ function CardsSkeleton() {
 export function PageSkeleton({
     href,
     layout = 'public',
-    initial = false,
 }: {
     href: string;
     layout?: SkeletonLayout;
-    initial?: boolean;
 }) {
     const variant = variantFor(href, layout);
     const compact = layout === 'auth';
@@ -116,12 +114,6 @@ export function PageSkeleton({
                 Cargando contenido, espera un momento.
             </span>
             <div aria-hidden="true" className="min-w-0 space-y-8">
-                {initial && (
-                    <div className="flex items-center justify-between gap-8 border-b border-border pb-5">
-                        <Skeleton className="h-10 w-36" />
-                        <Skeleton className="h-9 w-24 rounded-full" />
-                    </div>
-                )}
                 {!compact && <HeadingSkeleton />}
                 {variant === 'home' && (
                     <>
@@ -245,24 +237,6 @@ export function PaymentFormSkeleton() {
             <div aria-hidden="true">
                 <FieldsSkeleton count={3} />
             </div>
-        </div>
-    );
-}
-
-export function PageLoadError() {
-    return (
-        <div
-            role="alert"
-            className="mx-auto flex min-h-64 max-w-lg flex-col items-center justify-center gap-5 p-6 text-center"
-        >
-            <p>No se pudo cargar la página.</p>
-            <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="rounded-full bg-primary px-6 py-3 text-primary-foreground"
-            >
-                Volver a intentar
-            </button>
         </div>
     );
 }

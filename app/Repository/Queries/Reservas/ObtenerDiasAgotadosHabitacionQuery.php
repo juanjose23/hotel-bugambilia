@@ -130,7 +130,10 @@ final class ObtenerDiasAgotadosHabitacionQuery
         if ($totalHabitaciones === 0) {
             return [
                 'total_habitaciones' => 0,
-                'dias_agotados' => [],
+                'dias_agotados' => array_map(
+                    static fn (int $dia): string => $inicioRango->addDays($dia)->toDateString(),
+                    range(0, (int) $inicioRango->diffInDays($finRango) - 1),
+                ),
                 'ocupacion_por_dia' => [],
             ];
         }

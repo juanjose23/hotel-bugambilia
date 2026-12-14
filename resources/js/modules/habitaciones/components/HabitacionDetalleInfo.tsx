@@ -28,7 +28,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
             <div className="flex flex-wrap gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs">
                 {/* Capacidad */}
                 <div className="flex min-w-[140px] items-center gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                         <Users className="size-5" />
                     </div>
                     <div>
@@ -52,7 +52,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
                 {/* Camas (solo si existe en BD) */}
                 {room.camas && (
                     <div className="flex min-w-[140px] items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                             <Bed className="size-5" />
                         </div>
                         <div>
@@ -69,7 +69,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
                 {/* Medidas (solo si existe en BD) */}
                 {room.medidas && (
                     <div className="flex min-w-[140px] items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                             <Maximize2 className="size-5" />
                         </div>
                         <div>
@@ -86,7 +86,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
                 {/* Ubicación / Piso (solo si existe en BD) */}
                 {room.ubicacion && (
                     <div className="flex min-w-[140px] items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                             <MapPin className="size-5" />
                         </div>
                         <div>
@@ -132,7 +132,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
                                 key={idx}
                                 className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-bold text-foreground"
                             >
-                                <Compass className="size-3.5 text-primary dark:text-rose-400" />
+                                <Compass className="size-3.5 text-primary" />
                                 <span>{vistaTexto}</span>
                             </div>
                         );
@@ -155,7 +155,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
             {servicios.length > 0 && (
                 <div className="border-t border-border pt-8">
                     <div className="flex items-center gap-2">
-                        <ConciergeBell className="size-5 text-primary dark:text-rose-400" />
+                        <ConciergeBell className="size-5 text-primary" />
                         <h2 className="text-lg font-black tracking-tight text-foreground sm:text-xl">
                             Servicios y amenidades incluidas
                         </h2>
@@ -178,7 +178,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
                                     key={idx}
                                     className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card/60 p-4"
                                 >
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-rose-950/60 dark:text-rose-400">
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                         <CheckCircle2 className="size-4" />
                                     </div>
                                     <div>
@@ -203,7 +203,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
                 <div className="border-t border-border pt-8">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Layers className="size-5 text-primary dark:text-rose-400" />
+                            <Layers className="size-5 text-primary" />
                             <h2 className="text-lg font-black tracking-tight text-foreground sm:text-xl">
                                 Equipamiento y comodidades
                             </h2>
@@ -250,7 +250,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
                                     className="group flex items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card/60 p-3.5 shadow-xs transition-all hover:border-primary/40 hover:bg-card"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground dark:bg-rose-950/60 dark:text-rose-400">
+                                        <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                                             <CheckCircle2 className="size-4" />
                                         </div>
                                         <div>
@@ -280,7 +280,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
             {politicas.length > 0 && (
                 <div className="space-y-4 rounded-3xl border border-border bg-muted/30 p-6">
                     <div className="flex items-center gap-2 text-sm font-black text-foreground">
-                        <Info className="size-4 text-primary dark:text-rose-400" />
+                        <Info className="size-4 text-primary" />
                         <span>Políticas y Normas de Alojamiento</span>
                     </div>
                     <div className="space-y-3 text-xs leading-relaxed text-muted-foreground">
@@ -321,7 +321,7 @@ export const HabitacionDetalleInfo = ({ room }: HabitacionDetalleInfoProps) => {
 
             {/* Horarios Estándar */}
             <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-                <Clock className="size-4 text-primary dark:text-rose-400" />
+                <Clock className="size-4 text-primary" />
                 <span>Check-in: 2:00 PM • Check-out: 12:00 PM</span>
             </div>
         </div>

@@ -1,6 +1,7 @@
 import type { LucideProps } from 'lucide-react';
 import {
     ArrowUpCircle,
+    Award,
     Bath,
     Bed,
     Bike,
@@ -12,11 +13,13 @@ import {
     Clock,
     Clock3,
     Coffee,
+    Compass,
     ConciergeBell,
     CreditCard,
     Flame,
     Gift,
     Heart,
+    Hotel,
     Laptop,
     LogOut,
     Map,
@@ -24,8 +27,8 @@ import {
     Plane,
     Presentation,
     Scissors,
+    ShieldCheck,
     Shirt,
-    Sparkles,
     Star,
     Sun,
     Tag,
@@ -37,6 +40,7 @@ import React from 'react';
 
 const ICON_MAP: Record<string, React.ComponentType<LucideProps>> = {
     ArrowUpCircle,
+    Award,
     Bath,
     Bed,
     Bike,
@@ -48,11 +52,13 @@ const ICON_MAP: Record<string, React.ComponentType<LucideProps>> = {
     Clock,
     Clock3,
     Coffee,
+    Compass,
     ConciergeBell,
     CreditCard,
     Flame,
     Gift,
     Heart,
+    Hotel,
     Laptop,
     LogOut,
     Map,
@@ -60,8 +66,8 @@ const ICON_MAP: Record<string, React.ComponentType<LucideProps>> = {
     Plane,
     Presentation,
     Scissors,
+    ShieldCheck,
     Shirt,
-    Sparkles,
     Star,
     Sun,
     Tag,
@@ -77,14 +83,13 @@ export interface DynamicIconProps extends Omit<LucideProps, 'name'> {
 
 /**
  * Renderiza de forma dinámica iconos de Lucide React a partir de su nombre (kebab-case, camelCase o PascalCase).
- * Optimizado para importar únicamente los iconos usados por el dominio del hotel evitando cargar 1500+ iconos innecesarios.
  */
 export const DynamicIcon = ({
     name,
-    fallback = 'Sparkles',
+    fallback = 'Hotel',
     ...props
 }: DynamicIconProps) => {
-    const FallbackComponent = ICON_MAP[fallback] ?? Sparkles;
+    const FallbackComponent = ICON_MAP[fallback] ?? Hotel;
 
     if (!name || typeof name !== 'string') {
         return <FallbackComponent {...props} />;

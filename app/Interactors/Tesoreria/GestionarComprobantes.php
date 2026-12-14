@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interactors\Tesoreria;
 
+use App\BusinessLogic\Reservas\Validaciones\ValidarPoliticaPagoReserva;
 use App\BusinessLogic\Tesoreria\ValidarOperacionTesoreria;
 use App\Enums\Cuentas\MetodoPago;
 use App\Enums\Reservas\EstadoReserva;
@@ -21,7 +22,7 @@ use Illuminate\Support\Str;
 
 final readonly class GestionarComprobantes
 {
-    public function __construct(private TesoreriaRepositorio $repo, private AutorizarTesoreria $autorizar, private EjecutarOperacionTesoreria $operacion, private ValidarOperacionTesoreria $validar, private GestionarFondos $fondos, private ArchivosTesoreria $archivos, private RegistrarPagoCuenta $pago, private CerrarCuentaYGenerarVenta $cierre, private ConfirmarReserva $confirmarReserva, private ObtenerReservaBloqueadaQuery $obtenerReservaBloqueada) {}
+    public function __construct(private TesoreriaRepositorio $repo, private AutorizarTesoreria $autorizar, private EjecutarOperacionTesoreria $operacion, private ValidarOperacionTesoreria $validar, private GestionarFondos $fondos, private ArchivosTesoreria $archivos, private RegistrarPagoCuenta $pago, private CerrarCuentaYGenerarVenta $cierre, private ConfirmarReserva $confirmarReserva, private ObtenerReservaBloqueadaQuery $obtenerReservaBloqueada, private ValidarPoliticaPagoReserva $politicaPago) {}
 
     public function presentar(int $actor, int $cuenta, int $banco, float $importe, string $fecha, string $referencia, UploadedFile $archivo, string $clave, ?int $aclaracion = null): void
     {
@@ -107,7 +108,7 @@ final readonly class GestionarComprobantes
                 $reserva = $cuenta->reserva;
                 if ($reserva?->estado === EstadoReserva::PENDIENTE
                     && $tipoPagoReserva !== null && $tipoPagoReserva !== TipoPagoReserva::SIN_PAGO
-                    && (float) $reserva->total_pagado >= $tipoPagoReserva->monto((float) $reserva->total)) {
+                    && (float) $reserva->total_pagado >= $this->politicaPago->obtenerMontoMinimoRequerido($reserva)) {
                     $this->confirmarReserva->ejecutar($reserva, $actor);
                     $politica = $reserva->ultimaEntradaBitacora('politica_pago') ?? [];
                     $reserva->actualizarOCrearEntradaBitacora('politica_pago', array_merge($politica, [

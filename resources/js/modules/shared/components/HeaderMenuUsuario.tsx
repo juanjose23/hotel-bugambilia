@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import {
+    Award,
     BedDouble,
     ChevronDown,
     KeyRound,
@@ -7,7 +8,6 @@ import {
     LogIn,
     LogOut,
     Shield,
-    Sparkles,
 } from 'lucide-react';
 import { buttonVariants } from '@/modules/shared/components/ui/button';
 import {
@@ -50,7 +50,7 @@ export const HeaderMenuUsuario = ({
         <div className="hidden sm:block">
             <DropdownMenu>
                 <DropdownMenuTrigger className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border/80 bg-card/90 py-1 pr-3 pl-1.5 shadow-xs transition-all hover:border-primary/40 hover:bg-card focus:outline-none">
-                    <div className="relative flex size-7 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-rose-400 text-[11px] font-black text-white shadow-xs">
+                    <div className="relative flex size-7 items-center justify-center rounded-full bg-linear-to-tr from-primary to-rose-400 text-[11px] font-black text-white shadow-xs">
                         {iniciales}
                         <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />
                     </div>
@@ -58,8 +58,8 @@ export const HeaderMenuUsuario = ({
                         <span className="max-w-28 truncate text-xs font-bold text-foreground">
                             {(usuario.name || 'Huésped').split(' ')[0]}
                         </span>
-                        <span className="text-[9px] font-black tracking-wider text-primary uppercase dark:text-rose-400">
-                            {usuario.is_admin ? 'Admin' : 'VIP'}
+                        <span className="text-[9px] font-black tracking-wider text-primary uppercase">
+                            {usuario.tipo_cliente}
                         </span>
                     </div>
                     <ChevronDown className="size-3 text-muted-foreground transition-transform group-hover:translate-y-0.5" />
@@ -70,7 +70,7 @@ export const HeaderMenuUsuario = ({
                 >
                     <DropdownMenuLabel className="rounded-xl bg-muted/40 p-3">
                         <div className="flex items-center gap-3">
-                            <div className="flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-rose-400 text-xs font-black text-white shadow-xs">
+                            <div className="flex size-9 items-center justify-center rounded-full bg-linear-to-tr from-primary to-rose-400 text-xs font-black text-white shadow-xs">
                                 {iniciales}
                             </div>
                             <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export const HeaderMenuUsuario = ({
                                 <p className="truncate text-[11px] text-muted-foreground">
                                     {usuario.email}
                                 </p>
-                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-black text-primary dark:text-rose-300">
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-black text-primary">
                                     {usuario.is_admin ? (
                                         <>
                                             <Shield className="size-2.5" />
@@ -90,8 +90,8 @@ export const HeaderMenuUsuario = ({
                                         </>
                                     ) : (
                                         <>
-                                            <Sparkles className="size-2.5" />
-                                            <span>Huésped VIP</span>
+                                            <Award className="size-2.5" />
+                                            <span>{usuario.tipo_cliente}</span>
                                         </>
                                     )}
                                 </span>
@@ -105,7 +105,7 @@ export const HeaderMenuUsuario = ({
                             onClick={() => {
                                 window.location.href = '/admin';
                             }}
-                            className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-bold text-primary focus:bg-primary/10 dark:text-rose-400"
+                            className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-bold text-primary focus:bg-primary/10"
                         >
                             <LayoutDashboard className="size-4" />
                             <span>Panel de Control Admin</span>

@@ -27,7 +27,7 @@ export const RestaurantePasoPreordenMenu = ({
         <div className="space-y-6 rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
                 <div className="flex items-center gap-3">
-                    <div className="flex size-9 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary dark:text-rose-400">
+                    <div className="flex size-9 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
                         <UtensilsCrossed className="size-4" />
                     </div>
                     <div>
@@ -93,7 +93,7 @@ export const RestaurantePasoPreordenMenu = ({
                                 <p className="line-clamp-1 text-[10px] text-muted-foreground">
                                     {plato.descripcion}
                                 </p>
-                                <span className="mt-1 block text-xs font-bold text-primary dark:text-rose-400">
+                                <span className="mt-1 block text-xs font-bold text-primary">
                                     {plato.moneda}{' '}
                                     {Number(plato.precio || 0).toFixed(2)}
                                 </span>

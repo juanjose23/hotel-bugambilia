@@ -1,4 +1,4 @@
-import { Check, Sparkles } from 'lucide-react';
+import { Check, BedDouble } from 'lucide-react';
 import type { PortalReservaDetalleCompleto } from '../../types';
 
 interface DetalleSuiteCardProps {
@@ -37,7 +37,7 @@ export const DetalleSuiteCard = ({ reserva }: DetalleSuiteCardProps) => {
                 <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-4 sm:right-6 sm:bottom-6 sm:left-6">
                     <div className="space-y-1">
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary/90 px-3 py-0.5 text-xs font-bold text-white backdrop-blur-sm">
-                            <Sparkles className="size-3" />
+                            <BedDouble className="size-3" />
                             <span>{recurso.categoria || 'Suite'}</span>
                         </span>
                         <h2 className="text-2xl font-black text-white drop-shadow-md sm:text-3xl">

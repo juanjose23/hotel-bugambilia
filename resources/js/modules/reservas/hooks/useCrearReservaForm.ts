@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { usePage } from '@inertiajs/react';
 import { useState, useMemo, useCallback } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
 import type { RoomItem } from '@/modules/shared/types';
 import { crearReservaSchema } from '../schemas/crearReservaSchema';
 import type {
@@ -50,32 +50,14 @@ export const useCrearReservaForm = ({
     initialHuespedes = 2,
     onSuccess,
 }: UseCrearReservaFormProps) => {
-    const { props } = usePage();
-    const authUser = (
-        props as {
-            auth?: {
-                user?: {
-                    name?: string;
-                    email?: string;
-                    persona?: {
-                        telefono?: string;
-                        cliente?: {
-                            id?: number;
-                            tipoCliente?: { codigo?: string; nombre?: string };
-                        };
-                    };
-                };
-            };
-        }
-    )?.auth?.user;
+    const { auth } = usePropiedadesPagina();
+    const authUser = auth?.user;
 
     // 1. Estados de Stepper y Pasarela de Pago
-    const [pasoActual, setPasoActual] = useState<1 | 2 | 3 | 4>(1);
+    const [pasoActual, setPasoActual] = useState<1 | 2 | 3>(1);
     const [stripeData, setStripeData] = useState<StripePaymentData | null>(
         null,
     );
-    const [reservaCreada, setReservaCreada] =
-        useState<ReservaCreadaResponse | null>(null);
     const [reservaConfirmada, setReservaConfirmada] =
         useState<ReservaCreadaResponse | null>(null);
     const [errorServidor, setErrorServidor] = useState<string | null>(null);
@@ -223,7 +205,7 @@ export const useCrearReservaForm = ({
     );
 
     // 6. Transición de Pasos con Validación
-    const irAlPaso = async (nuevoPaso: 1 | 2 | 3 | 4) => {
+    const irAlPaso = async (nuevoPaso: 1 | 2 | 3) => {
         setErrorServidor(null);
 
         if (nuevoPaso > pasoActual) {
@@ -280,9 +262,11 @@ export const useCrearReservaForm = ({
 
             if (result.requiere_pago_stripe && result.stripe_pago) {
                 setStripeData(result.stripe_pago);
-                setReservaCreada(result.reserva);
-            } else {
-                setReservaCreada(result.reserva);
+
+                return;
+            }
+
+            if (result.reserva) {
                 setReservaConfirmada(result.reserva);
                 onSuccess?.(result.reserva);
             }
@@ -296,42 +280,33 @@ export const useCrearReservaForm = ({
     };
 
     const handleStripeSuccess = async (paymentIntentId: string) => {
-        if (!reservaCreada) {
-            return;
-        }
-
         try {
-            await reservasService.confirmarPagoStripe({
-                reserva_id: reservaCreada.id,
-                codigo_reserva: reservaCreada.codigo_reserva,
+            const result = await reservasService.finalizarReservaPago({
                 payment_intent_id: paymentIntentId,
             });
 
             setStripeData(null);
-            setReservaConfirmada(reservaCreada);
-            onSuccess?.(reservaCreada);
+            setReservaConfirmada(result.reserva);
+            onSuccess?.(result.reserva);
         } catch (err: unknown) {
             setErrorServidor(
                 err instanceof Error
                     ? err.message
                     : 'Error al registrar la confirmación del pago.',
             );
+
+            throw err;
         }
     };
 
     const cancelarStripe = () => {
         setStripeData(null);
-        setReservaCreada(null);
     };
 
-    // 8. Información de Cliente y Membresías
-    const esCorporativo =
-        authUser?.persona?.cliente?.tipoCliente?.codigo === 'CLI_CORPORATIVO';
-    const esVip = authUser?.persona?.cliente?.tipoCliente?.codigo === 'CLI_VIP';
-    const tieneBeneficioAnticipoReducido =
-        esCorporativo ||
-        esVip ||
-        beneficiosCliente.some((b) => b.tipo === 'anticipo_reducido');
+    // 8. Beneficios del Cliente (regla de negocio basada en beneficios vigentes)
+    const beneficioAnticipoReducido =
+        beneficiosCliente.find((b) => b.tipo === 'anticipo_reducido') ?? null;
+    const tieneBeneficioAnticipoReducido = beneficioAnticipoReducido !== null;
 
     return {
         form,
@@ -361,15 +336,13 @@ export const useCrearReservaForm = ({
         toggleServicio,
         cambiarCantidadServicio,
         stripeData,
-        reservaCreada,
         reservaConfirmada,
         porcentajeAnticipoPolitica,
         cancelarStripe,
         errorServidor,
         handleStripeSuccess,
         authUser,
-        esCorporativo,
-        esVip,
+        beneficioAnticipoReducido,
         tieneBeneficioAnticipoReducido,
         tieneConflictoFechas,
         diasAgotados,

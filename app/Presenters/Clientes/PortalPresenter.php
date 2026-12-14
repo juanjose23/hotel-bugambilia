@@ -22,6 +22,8 @@ final class PortalPresenter
      */
     public function cliente(User $user, ?Cliente $cliente): array
     {
+        $user->loadMissing(['persona.personaNatural', 'persona.personaJuridica']);
+        $cliente?->loadMissing('tipoCliente');
         $persona = $user->persona;
         $identidad = $persona !== null ? ($persona->personaNatural ?? $persona->personaJuridica) : null;
 
@@ -44,11 +46,22 @@ final class PortalPresenter
      */
     public function reservaResumen(Reserva $reserva): array
     {
-        $habitacion = $reserva->habitacion;
-        $espacio = $reserva->espacio;
+        $habitacion = $reserva->habitacion_id !== null ? $reserva->habitacion : null;
+        $espacio = $reserva->espacio_id !== null ? $reserva->espacio : null;
         $imagen = $habitacion !== null && $habitacion->imagenes->first() !== null ? (string) $habitacion->imagenes->first()->url : null;
-        $recursoNombre = $habitacion !== null ? (string) $habitacion->nombre : ($espacio !== null ? (string) $espacio->nombre : 'Hospedaje');
-        $categoriaNombre = $habitacion !== null && $habitacion->categoria !== null ? (string) $habitacion->categoria->nombre : 'Suite';
+        $servicio = $reserva->servicio_id !== null ? $reserva->servicio : null;
+        $nombreHabitacion = $habitacion?->nombre;
+        $nombreEspacio = $espacio?->nombre;
+        $nombreServicio = $servicio?->nombre;
+        $recursoNombre = $nombreHabitacion ?? $nombreEspacio ?? $nombreServicio ?? $reserva->tipo_reserva->getLabel();
+
+        $categoriaHabitacion = $habitacion?->categoria?->nombre;
+        $categoriaEspacio = $espacio?->tipo?->getLabel();
+        $categoriaNombre = $categoriaHabitacion ?? $categoriaEspacio ?? $reserva->tipo_reserva->getLabel();
+
+        $idHabitacion = $habitacion?->id;
+        $idEspacio = $espacio?->id;
+        $idServicio = $servicio?->id;
 
         return [
             'id' => (int) $reserva->id,
@@ -73,7 +86,7 @@ final class PortalPresenter
             'es_restaurante' => $reserva->tipo_reserva === TipoReserva::RESTAURANTE,
             'es_servicio' => $reserva->tipo_reserva === TipoReserva::SERVICIO,
             'recurso' => [
-                'id' => $habitacion !== null ? (int) $habitacion->id : ($espacio !== null ? (int) $espacio->id : null),
+                'id' => $idHabitacion ?? $idEspacio ?? $idServicio,
                 'nombre' => $recursoNombre,
                 'categoria' => $categoriaNombre,
                 'imagen' => $imagen,

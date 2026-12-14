@@ -53,7 +53,7 @@ export const PedidosRestauranteBanner = ({
                 <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-sm">
                     <div className="flex flex-col justify-between gap-4 border-b border-border/60 pb-4 md:flex-row md:items-center">
                         <div className="flex items-center gap-3">
-                            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-rose-400">
+                            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                                 <ChefHat className="size-6 animate-pulse" />
                             </div>
                             <div>
@@ -61,7 +61,7 @@ export const PedidosRestauranteBanner = ({
                                     <span className="text-xs font-black tracking-wider text-primary uppercase">
                                         Comanda en cocina
                                     </span>
-                                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                                    <span className="rounded-full bg-success-surface px-2.5 py-0.5 text-[11px] font-bold text-success">
                                         {pedidoActivo.estado_label}
                                     </span>
                                 </div>
@@ -76,7 +76,7 @@ export const PedidosRestauranteBanner = ({
                                 <span className="block text-xs text-muted-foreground">
                                     Total de la Orden
                                 </span>
-                                <span className="text-lg font-black text-primary dark:text-rose-400">
+                                <span className="text-lg font-black text-primary">
                                     {pedidoActivo.moneda}{' '}
                                     {pedidoActivo.total.toFixed(2)}
                                 </span>

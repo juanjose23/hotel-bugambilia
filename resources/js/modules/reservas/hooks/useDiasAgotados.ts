@@ -79,7 +79,7 @@ export const useDiasAgotados = ({
         queryFn: ({ signal }) =>
             fetchDiasAgotados(slug!, meses, adultos, ninos, signal),
         enabled: Boolean(slug),
-        initialData: diasIniciales.length > 0 ? diasIniciales : undefined,
+        staleTime: 0,
     });
 
     const error = rawError instanceof Error ? rawError.message : null;

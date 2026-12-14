@@ -20,9 +20,6 @@ import {
 export const ConsultarReservaDialog = () => {
     const [abierto, setAbierto] = useState(false);
 
-    // useAccesoCodigoForm returns { form, register, setValue, handleSubmit, isSubmitting, errors }
-    // handleSubmit is already form.handleSubmit(onSubmit) — use as form onSubmit
-    // isSubmitting is form.formState.isSubmitting
     const { form, handleSubmit, isSubmitting, errors } = useAccesoCodigoForm({
         onSuccessCallback: () => setAbierto(false),
     });
@@ -34,10 +31,11 @@ export const ConsultarReservaDialog = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => setAbierto(true)}
-                className="hidden items-center gap-1.5 rounded-full px-3 text-xs font-bold text-muted-foreground hover:text-foreground sm:inline-flex"
+                aria-label="Consultar mi reserva"
+                className="min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-sm text-muted-foreground hover:text-foreground sm:px-3"
             >
-                <Search className="size-3.5" />
-                <span>Mi Reserva</span>
+                <Search className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Mi reserva</span>
             </Button>
 
             <Sheet open={abierto} onOpenChange={setAbierto}>

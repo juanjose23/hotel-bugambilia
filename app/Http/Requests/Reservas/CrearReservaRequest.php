@@ -6,11 +6,14 @@ namespace App\Http\Requests\Reservas;
 
 use App\Enums\Reservas\TipoPagoReserva;
 use App\Enums\Reservas\TipoReserva;
+use App\Http\Requests\Concerns\ReutilizaContactoDeReserva;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 final class CrearReservaRequest extends FormRequest
 {
+    use ReutilizaContactoDeReserva;
+
     public function authorize(): bool
     {
         return true;
@@ -19,6 +22,24 @@ final class CrearReservaRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        if ($this->routeIs('espacios.reservas.crear', 'servicios.reservas.crear')) {
+            return [
+                'nombre_cliente' => ['required', 'string', 'max:150'],
+                'telefono_cliente' => ['required', 'string', 'max:50'],
+                'email_cliente' => ['required', 'email', 'max:150'],
+                'fecha_check_in' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+                'hora_reserva' => ['required', 'date_format:H:i'],
+                'adultos' => ['required', 'integer', 'min:1', 'max:32767'],
+                'notas' => ['nullable', 'string', 'max:2000'],
+                ...($this->routeIs('servicios.reservas.crear')
+                    ? ['servicio_id' => ['required', 'integer', 'exists:servicios,id']]
+                    : [
+                        'espacio_id' => ['required', 'integer', 'exists:espacios,id'],
+                        'hora_fin' => ['required', 'date_format:H:i', 'after:hora_reserva'],
+                    ]),
+            ];
+        }
+
         return [
             'nombre_cliente' => ['required', 'string', 'max:150'],
             'telefono_cliente' => ['nullable', 'string', 'max:50'],

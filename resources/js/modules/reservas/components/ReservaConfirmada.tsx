@@ -35,6 +35,7 @@ export interface ReservaConfirmadaProps {
     checkOutDate?: string;
     guestCount?: number;
     mostrarAdicionales?: boolean;
+    estado?: string;
 }
 
 export const ReservaConfirmada = ({
@@ -53,6 +54,7 @@ export const ReservaConfirmada = ({
     checkOutDate,
     guestCount = 2,
     mostrarAdicionales = true,
+    estado,
 }: ReservaConfirmadaProps) => {
     const [copiado, setCopiado] = useState(false);
 
@@ -81,14 +83,18 @@ export const ReservaConfirmada = ({
             }`}
         >
             {/* Ícono de Éxito */}
-            <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 shadow-md dark:text-emerald-400">
+            <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-emerald-500/30 bg-success-surface text-emerald-600 shadow-md dark:text-emerald-400">
                 <CheckCircle2 className="size-9" />
             </div>
 
             <div className="text-center">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-black tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-full bg-success-surface px-3 py-1 text-xs font-black tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
                     <ShieldCheck className="size-3.5" />
-                    <span>Confirmación Garantizada</span>
+                    <span>
+                        {estado === 'pendiente'
+                            ? 'Pendiente de confirmación'
+                            : 'Reserva registrada'}
+                    </span>
                 </span>
                 <h2
                     className={`mt-2 font-black tracking-tight text-foreground ${
@@ -103,12 +109,12 @@ export const ReservaConfirmada = ({
             </div>
 
             {/* Código de Confirmación con Copiar */}
-            <div className="w-full rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center dark:bg-rose-950/20">
+            <div className="w-full rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center">
                 <div className="text-[11px] font-black tracking-wider text-muted-foreground uppercase">
                     Código de Confirmación
                 </div>
                 <div className="mt-1 flex items-center justify-center gap-2">
-                    <span className="font-mono text-2xl font-black text-primary sm:text-3xl dark:text-rose-400">
+                    <span className="font-mono text-2xl font-black text-primary sm:text-3xl">
                         {codigoReserva}
                     </span>
                     <Button
@@ -120,7 +126,7 @@ export const ReservaConfirmada = ({
                         title="Copiar código"
                     >
                         {copiado ? (
-                            <Check className="size-4 text-emerald-600 dark:text-emerald-400" />
+                            <Check className="size-4 text-success" />
                         ) : (
                             <Copy className="size-4" />
                         )}

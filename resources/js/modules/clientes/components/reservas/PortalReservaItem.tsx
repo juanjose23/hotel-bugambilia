@@ -6,7 +6,7 @@ import {
     FileText,
     UtensilsCrossed,
     BedDouble,
-    Sparkles,
+    CalendarCheck,
     Clock,
     CreditCard,
 } from 'lucide-react';
@@ -54,14 +54,14 @@ export const PortalReservaItem = ({
         if (esServicio) {
             return (
                 <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-black text-indigo-600 dark:text-indigo-400">
-                    <Sparkles className="size-3" />
+                    <CalendarCheck className="size-3" />
                     <span>Servicio Especial</span>
                 </span>
             );
         }
 
         return (
-            <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-black text-primary dark:bg-rose-950/60 dark:text-rose-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-black text-primary">
                 <BedDouble className="size-3" />
                 <span>Hospedaje & Suite</span>
             </span>
@@ -72,7 +72,7 @@ export const PortalReservaItem = ({
         const est = estadoLabel.toLowerCase();
 
         if (est.includes('confirmada')) {
-            return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+            return 'bg-success-surface text-success border-emerald-500/20';
         }
 
         if (est.includes('pendiente')) {
@@ -179,7 +179,7 @@ export const PortalReservaItem = ({
                             {saldoNum.toFixed(2)}
                         </span>
                     ) : (
-                        <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-semibold text-success">
                             Pagado 100%
                         </span>
                     )}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Queries\Habitaciones;
 
+use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Repository\Models\Catalogos\Catalogo;
 use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Models\Servicios\Servicio;
@@ -28,7 +29,7 @@ final class ObtenerFiltrosHomeQuery
             $query->whereIn('codigo', ['CATEGORIA_HABITACION', 'categoria_habitacion']);
         })
             ->withCount(['habitaciones' => function (Builder $query): void {
-                $query->where('estado', 1);
+                $query->where('estado', '!=', EstadoEspacio::Inactivo->value);
             }])
             ->get()
             ->map(fn (Catalogo $c): array => [
@@ -53,7 +54,7 @@ final class ObtenerFiltrosHomeQuery
         // Servicios distintos asociados a habitaciones activas (o servicios web activos)
         $serviciosHabitacion = Servicio::whereHas('servicioAsignaciones', function (Builder $query): void {
             $query->whereHasMorph('serviceable', Habitacion::class, function (Builder $q): void {
-                $q->where('estado', 1);
+                $q->where('estado', '!=', EstadoEspacio::Inactivo->value);
             });
         })
             ->orWhere('web', true)
@@ -73,7 +74,7 @@ final class ObtenerFiltrosHomeQuery
 
         // Calcular rango de precios y capacidades de habitaciones activas
         $habitaciones = Habitacion::with(['precios', 'detalle'])
-            ->activas()
+            ->visiblesWeb()
             ->get();
 
         $precios = $habitaciones->map(function (Habitacion $h): ?float {

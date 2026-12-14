@@ -107,6 +107,89 @@ test('consulta disponibilidad de mesas y horarios para una fecha', function () {
     ]);
 });
 
+test('la disponibilidad de mesas respeta los horarios configurados del restaurante', function () {
+    $restaurante = Espacio::query()
+        ->where('codigo', 'REST-TEST-001')
+        ->firstOrFail();
+
+    $restaurante->meta_datos = [
+        'horario_desayuno' => '06:00 - 08:00 AM',
+        'horario_almuerzo' => '11:00 - 01:00 PM',
+        'horario_cena' => '05:00 - 07:00 PM',
+    ];
+    $restaurante->save();
+
+    Espacio::firstOrCreate(
+        ['codigo' => 'MESA-TEST-03'],
+        [
+            'nombre' => 'Mesa Horarios',
+            'tipo' => TipoEspacio::MESA,
+            'capacidad_personas' => 4,
+            'estado' => EstadoEspacio::Disponible,
+            'web' => true,
+            'reservable' => true,
+        ]
+    );
+
+    $response = $this->getJson('/restaurante/mesas-disponibles?fecha='.date('Y-m-d').'&hora=11:00&comensales=2');
+
+    $response->assertOk();
+    $response->assertJsonCount(6, 'horarios_disponibles');
+    $response->assertJsonPath('horarios_disponibles.0.hora', '06:00');
+    $response->assertJsonPath('horarios_disponibles.0.turno', 'Desayuno');
+    $response->assertJsonPath('horarios_disponibles.2.hora', '11:00');
+    $response->assertJsonPath('horarios_disponibles.2.turno', 'Almuerzo');
+    $response->assertJsonPath('horarios_disponibles.5.hora', '18:00');
+    $response->assertJsonPath('horarios_disponibles.5.turno', 'Cena');
+});
+
+test('los ambientes se derivan de las zonas reales de las mesas cuando no hay ambientes registrados', function () {
+    $restaurante = Espacio::query()
+        ->where('codigo', 'REST-TEST-001')
+        ->firstOrFail();
+
+    Espacio::query()->create([
+        'codigo' => 'MESA-ZONA-TERRAZA',
+        'nombre' => 'Mesa Terraza 1',
+        'tipo' => TipoEspacio::MESA,
+        'padre_id' => $restaurante->id,
+        'capacidad_personas' => 4,
+        'estado' => EstadoEspacio::Disponible,
+        'web' => true,
+        'reservable' => true,
+        'meta_datos' => ['zona_restaurante' => 'Terraza'],
+    ]);
+
+    $response = $this->get('/restaurante');
+
+    $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('ambientes', 1)
+        ->where('ambientes.0.zona', 'Terraza')
+        ->where('ambientes.0.nombre', 'Terraza')
+        ->where('ambientes.0.capacidad', 4)
+        ->where('ambientes.0.mesas_count', 1)
+    );
+});
+
+test('la consulta de disponibilidad sin hora usa el primer horario configurado', function () {
+    $restaurante = Espacio::query()
+        ->where('codigo', 'REST-TEST-001')
+        ->firstOrFail();
+
+    $restaurante->meta_datos = [
+        'horario_desayuno' => '06:00 - 08:00 AM',
+        'horario_almuerzo' => '11:00 - 01:00 PM',
+        'horario_cena' => '05:00 - 07:00 PM',
+    ];
+    $restaurante->save();
+
+    $response = $this->getJson('/restaurante/mesas-disponibles?fecha='.date('Y-m-d', strtotime('+1 day')).'&comensales=2');
+
+    $response->assertOk();
+    $response->assertJsonPath('hora', '06:00');
+});
+
 test('crea una reservacion de mesa por turno horario exitosamente', function () {
     $mesa = Espacio::firstOrCreate(
         ['codigo' => 'MESA-TEST-02'],

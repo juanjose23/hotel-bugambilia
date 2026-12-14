@@ -728,30 +728,3 @@ public function ubicacionDestino(): BelongsTo
 | `ubicacionDestino` | `return $this->belongsTo(Ubicacion::class, 'ubicacion_destino_id');`               |
 
 **Dependencias de aplicación:** [Producto](../../app/Repository/Models/Catalogos/Producto.php); [ProductoVariante](../../app/Repository/Models/Catalogos/ProductoVariante.php); [Ubicacion](../../app/Repository/Models/Catalogos/Ubicacion.php)
-
-## ZonaDelivery
-
-**Fuente:** [app/Repository/Models/Restaurante/ZonaDelivery.php](../../app/Repository/Models/Restaurante/ZonaDelivery.php)
-
-**Operaciones públicas declaradas:**
-
-```php
-public function scopeActivas(Builder $query): Builder
-public function scopeOrdenadas(Builder $query): Builder
-```
-
-**Tabla explícita:** `restaurante_zonas_delivery`
-
-**Propiedades documentadas en el modelo (no sustituyen el esquema de migración):**
-
-- `int $id`
-- `string $codigo`
-- `string $nombre`
-- `float $costo_envio`
-- `bool $activo`
-- `list<string> $municipios`
-- `int $orden`
-- `Carbon\|null $created_at`
-- `Carbon\|null $updated_at`
-
-**Dependencias de aplicación:** Sin referencia local identificada por el extractor.

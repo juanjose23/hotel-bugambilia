@@ -1,19 +1,17 @@
 import {
     Calendar,
     CheckCircle2,
-    Sparkles,
+    Link2,
+    MapPin,
     Users,
     Utensils,
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { Button } from '@/modules/shared/components/ui/button';
-import {
-    mesasPorDefecto,
-    normalizarClaveZona,
-    ZONAS_RESTAURANTE,
-} from '../constants';
-import type { ClaveZonaRestaurante, ZonaRestauranteConfig } from '../constants';
-import type { MesaData } from '../types';
+import { PALETA_ZONAS } from '../constants';
+import type { AmbienteData, MesaData } from '../types';
+
+const normalizarZona = (valor: string): string => valor.trim().toLowerCase();
 
 interface MesaCardInternaProps {
     mesa: MesaData;
@@ -35,7 +33,7 @@ const RestauranteMesaCardInterna = ({
             onClick={() => alSeleccionar(mesa)}
             className={`group relative flex cursor-pointer flex-col items-center justify-between rounded-2xl border p-3 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${
                 esSeleccionada
-                    ? 'border-primary bg-primary/15 ring-2 ring-primary dark:bg-rose-950/40'
+                    ? 'border-primary bg-primary/15 ring-2 ring-primary'
                     : esUnida
                       ? 'border-amber-500 bg-amber-500/10 ring-2 ring-amber-500/30'
                       : 'border-border/80 bg-card hover:border-primary/50 dark:hover:border-rose-500/50'
@@ -46,7 +44,7 @@ const RestauranteMesaCardInterna = ({
             </div>
 
             <div className="absolute top-2 right-2 flex items-center gap-0.5 rounded-full border border-border/40 bg-background/80 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground backdrop-blur-xs">
-                <Users className="size-2.5 text-primary dark:text-rose-400" />
+                <Users className="size-2.5 text-primary" />
                 <span>{mesa.capacidad}</span>
             </div>
 
@@ -79,12 +77,12 @@ const RestauranteMesaCardInterna = ({
 
             <div className="mt-2 flex w-full items-center justify-center gap-1 border-t border-border/40 pt-1.5">
                 {esSeleccionada ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-primary dark:text-rose-400">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-primary">
                         <CheckCircle2 className="size-3" /> Seleccionada
                     </span>
                 ) : esUnida ? (
                     <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-600 dark:text-amber-400">
-                        <Sparkles className="size-3" /> Mesa Unida
+                        <Link2 className="size-3" /> Mesa Unida
                     </span>
                 ) : (
                     <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -125,6 +123,7 @@ const RestaurantePlanoCtaReserva = ({
 
 interface PropsRestaurantePlanoMesasVisual {
     mesas?: MesaData[];
+    ambientes?: AmbienteData[];
     mesaSeleccionadaId?: number | null;
     mesasUnidasIds?: number[];
     alSeleccionarMesa?: (mesa: MesaData) => void;
@@ -134,15 +133,14 @@ interface PropsRestaurantePlanoMesasVisual {
 
 export const RestaurantePlanoMesasVisual = ({
     mesas = [],
+    ambientes = [],
     mesaSeleccionadaId,
     mesasUnidasIds = [],
     alSeleccionarMesa,
     alAbrirReserva,
     esModoModal = false,
 }: PropsRestaurantePlanoMesasVisual) => {
-    const [zonaFiltro, setZonaFiltro] = useState<
-        ClaveZonaRestaurante | 'todas'
-    >('todas');
+    const [zonaFiltro, setZonaFiltro] = useState<string>('todas');
     const [comensalesFiltro, setComensalesFiltro] = useState<number | null>(
         null,
     );
@@ -150,32 +148,77 @@ export const RestaurantePlanoMesasVisual = ({
         number | null
     >(mesaSeleccionadaId ?? null);
 
-    // Si no hay mesas recibidas, generar mesas por defecto bien organizadas
-    const mesasEfectivas = useMemo(() => {
-        if (Array.isArray(mesas) && mesas.length > 0) {
-            return [...mesas].sort(
+    const mesasEfectivas = useMemo(
+        () =>
+            [...(mesas ?? [])].sort(
                 (a, b) => (a.orden ?? a.id) - (b.orden ?? b.id),
-            );
-        }
+            ),
+        [mesas],
+    );
 
-        return mesasPorDefecto;
-    }, [mesas]);
+    const mesasFiltradas = useMemo(
+        () =>
+            comensalesFiltro === null
+                ? mesasEfectivas
+                : mesasEfectivas.filter(
+                      (mesa) => mesa.capacidad >= comensalesFiltro,
+                  ),
+        [mesasEfectivas, comensalesFiltro],
+    );
 
-    // Agrupar mesas por zona
-    const mesasPorZona = useMemo(() => {
-        const grupos: Record<ClaveZonaRestaurante, MesaData[]> = {
-            interior: [],
-            terraza: [],
-            barra: [],
-            vip: [],
-        };
+    const zonas = useMemo(() => {
+        const grupos = new Map<string, MesaData[]>();
 
-        mesasEfectivas.forEach((mesa) => {
-            const zonaNorm = normalizarClaveZona(mesa.zona);
-            grupos[zonaNorm].push(mesa);
+        mesasFiltradas.forEach((mesa) => {
+            const clave = (mesa.zona || 'General').trim() || 'General';
+            const mesasDeZona = grupos.get(clave) ?? [];
+            mesasDeZona.push(mesa);
+            grupos.set(clave, mesasDeZona);
         });
 
-        return grupos;
+        const ambientesPorZona = new Map(
+            (ambientes ?? []).map((ambiente) => [
+                normalizarZona(ambiente.zona || ''),
+                ambiente,
+            ]),
+        );
+
+        return Array.from(grupos.entries())
+            .sort(([a], [b]) => a.localeCompare(b, 'es'))
+            .map(([clave, mesasDeZona], index) => {
+                const ambiente = ambientesPorZona.get(normalizarZona(clave));
+
+                return {
+                    clave,
+                    nombre: ambiente?.nombre ?? clave,
+                    descripcion: ambiente?.descripcion ?? '',
+                    mesas: mesasDeZona,
+                    paleta: PALETA_ZONAS[index % PALETA_ZONAS.length],
+                };
+            });
+    }, [mesasFiltradas, ambientes]);
+
+    const zonaActiva =
+        zonaFiltro === 'todas' ||
+        zonas.some((zona) => zona.clave === zonaFiltro)
+            ? zonaFiltro
+            : 'todas';
+
+    const zonasVisibles =
+        zonaActiva === 'todas'
+            ? zonas
+            : zonas.filter((zona) => zona.clave === zonaActiva);
+
+    const opcionesCapacidad = useMemo(() => {
+        const capacidades = Array.from(
+            new Set(
+                mesasEfectivas
+                    .map((mesa) => mesa.capacidad)
+                    .filter((capacidad) => capacidad > 0),
+            ),
+        ).sort((a, b) => a - b);
+
+        return capacidades.slice(0, 5);
     }, [mesasEfectivas]);
 
     const idActiva = mesaSeleccionadaId ?? idSeleccionadaInterna;
@@ -188,10 +231,16 @@ export const RestaurantePlanoMesasVisual = ({
         }
     };
 
-    const zonasVisibles: ClaveZonaRestaurante[] =
-        zonaFiltro === 'todas'
-            ? (Object.keys(ZONAS_RESTAURANTE) as ClaveZonaRestaurante[])
-            : [zonaFiltro];
+    if (mesasEfectivas.length === 0) {
+        return (
+            <p
+                role="status"
+                className="rounded-xl border border-border p-4 text-sm text-muted-foreground"
+            >
+                El plano todavía no tiene mesas publicadas.
+            </p>
+        );
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -201,40 +250,35 @@ export const RestaurantePlanoMesasVisual = ({
                 <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-muted/60 p-1 dark:bg-muted/30">
                     <Button
                         type="button"
-                        variant={zonaFiltro === 'todas' ? 'default' : 'ghost'}
+                        variant={zonaActiva === 'todas' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setZonaFiltro('todas')}
                         className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-                            zonaFiltro === 'todas'
+                            zonaActiva === 'todas'
                                 ? 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90'
                                 : 'text-muted-foreground hover:text-foreground'
                         }`}
                     >
                         Todas las Zonas
                     </Button>
-                    {(
-                        Object.entries(ZONAS_RESTAURANTE) as Array<
-                            [ClaveZonaRestaurante, ZonaRestauranteConfig]
-                        >
-                    ).map(([key, config]) => {
-                        const Icono = config.icono;
-                        const esActivo = zonaFiltro === key;
+                    {zonas.map((zona) => {
+                        const esActivo = zonaActiva === zona.clave;
 
                         return (
                             <Button
-                                key={key}
+                                key={zona.clave}
                                 type="button"
                                 variant={esActivo ? 'default' : 'ghost'}
                                 size="sm"
-                                onClick={() => setZonaFiltro(key)}
-                                className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                                onClick={() => setZonaFiltro(zona.clave)}
+                                className={`flex max-w-[12rem] cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                                     esActivo
                                         ? 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                <Icono className="size-3.5" />
-                                <span>{config.nombre.split(' ')[0]}</span>
+                                <MapPin className="size-3.5 shrink-0" />
+                                <span className="truncate">{zona.nombre}</span>
                             </Button>
                         );
                     })}
@@ -246,7 +290,7 @@ export const RestaurantePlanoMesasVisual = ({
                         Comensales:
                     </span>
                     <div className="flex items-center gap-1">
-                        {[null, 2, 4, 6].map((num) => (
+                        {[null, ...opcionesCapacidad].map((num) => (
                             <Button
                                 key={num === null ? 'todos' : num}
                                 type="button"
@@ -255,7 +299,7 @@ export const RestaurantePlanoMesasVisual = ({
                                 onClick={() => setComensalesFiltro(num)}
                                 className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all ${
                                     comensalesFiltro === num
-                                        ? 'border-primary bg-primary/10 font-black text-primary hover:bg-primary/20 dark:text-rose-400'
+                                        ? 'border-primary bg-primary/10 font-black text-primary hover:bg-primary/20'
                                         : 'border-border/60 text-muted-foreground hover:bg-muted/40'
                                 }`}
                             >
@@ -295,51 +339,57 @@ export const RestaurantePlanoMesasVisual = ({
             </div>
 
             {/* Cuadrícula de Zonas y Mesas */}
+            {zonasVisibles.length === 0 && (
+                <p
+                    role="status"
+                    className="rounded-xl border border-border p-4 text-center text-sm text-muted-foreground"
+                >
+                    No hay mesas disponibles con los filtros actuales.
+                </p>
+            )}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {zonasVisibles.map((zonaKey) => {
-                    const config =
-                        ZONAS_RESTAURANTE[zonaKey] ??
-                        ZONAS_RESTAURANTE.interior;
-                    const mesasZona = mesasPorZona[zonaKey] ?? [];
-                    const IconoZona = config.icono;
+                {zonasVisibles.map((zona) => {
+                    const { paleta } = zona;
 
                     return (
                         <div
-                            key={zonaKey}
-                            className={`flex flex-col rounded-3xl border ${config.colorBorde} ${config.colorFondo} p-5 shadow-xs transition-all duration-200`}
+                            key={zona.clave}
+                            className={`flex flex-col rounded-3xl border ${paleta.colorBorde} ${paleta.colorFondo} p-5 shadow-xs transition-all duration-200`}
                         >
                             {/* Cabecera de la Zona */}
                             <div className="flex items-center justify-between border-b border-border/40 pb-3">
                                 <div className="flex items-center gap-2.5">
                                     <div
-                                        className={`rounded-xl p-2 ${config.colorBadge}`}
+                                        className={`rounded-xl p-2 ${paleta.colorBadge}`}
                                     >
-                                        <IconoZona className="size-4" />
+                                        <MapPin className="size-4" />
                                     </div>
                                     <div>
                                         <h3
-                                            className={`text-sm font-black tracking-tight ${config.colorTitulo}`}
+                                            className={`text-sm font-black tracking-tight ${paleta.colorTitulo}`}
                                         >
-                                            {config.nombre}
+                                            {zona.nombre}
                                         </h3>
-                                        <p className="text-[11px] text-muted-foreground">
-                                            {config.descripcion}
-                                        </p>
+                                        {zona.descripcion && (
+                                            <p className="text-[11px] text-muted-foreground">
+                                                {zona.descripcion}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 
                                 <span
-                                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black ${config.colorBadge}`}
+                                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black ${paleta.colorBadge}`}
                                 >
-                                    {mesasZona.length}{' '}
-                                    {mesasZona.length === 1 ? 'mesa' : 'mesas'}
+                                    {zona.mesas.length}{' '}
+                                    {zona.mesas.length === 1 ? 'mesa' : 'mesas'}
                                 </span>
                             </div>
 
                             {/* Distribución de Mesas en la Zona */}
                             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                {mesasZona.length > 0 ? (
-                                    mesasZona.map((mesa) => {
+                                {zona.mesas.length > 0 ? (
+                                    zona.mesas.map((mesa) => {
                                         const esSeleccionada =
                                             idActiva === mesa.id;
                                         const esUnida =

@@ -34,8 +34,8 @@ export const ContactoInfoCards = () => {
             enlace: `tel:${telefono.replace(/\s+/g, '')}`,
             icono: Phone,
             estiloIcono:
-                'bg-primary/15 text-primary dark:text-rose-400 border-primary/25',
-            colorTexto: 'text-primary dark:text-rose-400',
+                'bg-primary/15 text-primary border-primary/25',
+            colorTexto: 'text-primary',
             badge: '24 Horas',
         },
         {
@@ -124,7 +124,7 @@ export const ContactoInfoCards = () => {
                                         {card.valor}
                                     </span>
 
-                                    <div className="mt-2.5 flex items-center justify-between text-xs font-bold text-foreground transition-colors group-hover:text-primary dark:group-hover:text-rose-400">
+                                    <div className="mt-2.5 flex items-center justify-between text-xs font-bold text-foreground transition-colors group-hover:text-primary">
                                         <span>{card.cta}</span>
                                         <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                     </div>
