@@ -9,7 +9,7 @@ use App\Repository\Persistencia\Usuarios\ClientePersistencia;
 
 /**
  * Resuelve el tipo de pago que debe aplicarse a la reserva.
- * Orden: tipo de cliente > tipo_pago_reserva explícito > registrar_abono > SIN_PAGO.
+ * La reserva pública respeta la modalidad elegida. El flujo interno conserva la política del tipo de cliente.
  */
 final readonly class ResolverTipoPagoReserva
 {
@@ -22,6 +22,12 @@ final readonly class ResolverTipoPagoReserva
      */
     public function resolver(array $datos): TipoPagoReserva
     {
+        $solicitado = TipoPagoReserva::tryFrom(is_string($datos['tipo_pago_reserva'] ?? null) ? $datos['tipo_pago_reserva'] : '');
+
+        if (($datos['origen_pago_reserva'] ?? null) === 'publico' && $solicitado !== null) {
+            return $solicitado;
+        }
+
         $tipoPagoCliente = $this->resolverDesdeCliente($datos);
 
         if ($tipoPagoCliente !== null) {

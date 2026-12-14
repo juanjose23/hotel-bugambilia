@@ -113,6 +113,7 @@ export const restauranteService = {
         hora: string;
         duracion_horas: number;
         comensales: number;
+        mesa_id?: number;
     }): Promise<DisponibilidadMesasResponse> {
         const params = new URLSearchParams({
             fecha: parametros.fecha,
@@ -120,6 +121,10 @@ export const restauranteService = {
             duracion_horas: String(parametros.duracion_horas),
             comensales: String(parametros.comensales),
         });
+
+        if (parametros.mesa_id) {
+            params.set('mesa_id', String(parametros.mesa_id));
+        }
 
         const response = await fetch(
             `/restaurante/mesas-disponibles?${params.toString()}`,
@@ -145,6 +150,9 @@ export const restauranteService = {
 
     async crearReservaMesa(
         datos: FormReservaMesa,
+        pago: { tipo: 'sin_pago' | 'abono_50'; beneficio?: number } = {
+            tipo: 'sin_pago',
+        },
     ): Promise<RespuestaReservaMesaBackend> {
         return peticionJson('/restaurante/reservar-mesa', {
             method: 'POST',
@@ -156,8 +164,10 @@ export const restauranteService = {
                 hora: datos.hora,
                 duracion_horas: Number(datos.duracion_horas || 1),
                 adultos: Number(datos.adultos || 2),
+                ninos: datos.ninos ?? 0,
                 espacio_id: datos.espacio_id || null,
-                tipo_pago_reserva: 'sin_pago',
+                tipo_pago_reserva: pago.tipo,
+                beneficio_anticipo_id: pago.beneficio,
                 promocion_id: datos.promocion_id || null,
                 items_preorden: datos.items_preorden,
                 notas: datos.notas || null,

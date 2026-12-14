@@ -1,166 +1,145 @@
-import { Head } from '@inertiajs/react';
-import {
-    BedDouble,
-    LayoutGrid,
-    SlidersHorizontal,
-} from 'lucide-react';
-import { useState } from 'react';
-import { HabitacionFiltros } from '@/modules/habitaciones/components/HabitacionFiltros';
-import { HabitacionHero } from '@/modules/habitaciones/components/HabitacionHero';
-import { useFiltrosHabitacionesPage } from '@/modules/habitaciones/hooks/useFiltrosHabitacionesPage';
-import type { HabitacionesPageProps } from '@/modules/habitaciones/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { BedDouble } from 'lucide-react';
+import { HomeBusquedaForm } from '@/modules/home/components/forms/HomeBusquedaForm';
 import { CatalogEmptyState } from '@/modules/shared/components/CatalogEmptyState';
 import { RoomCard } from '@/modules/shared/components/RoomCard';
-import { RoomGridSkeleton } from '@/modules/shared/components/skeletons';
-import { Button } from '@/modules/shared/components/ui/button';
+import { buttonVariants } from '@/modules/shared/components/ui/button';
+import type {
+    FiltrosDisponiblesDomain,
+    RoomItem,
+} from '@/modules/shared/types';
 
-export const Habitaciones = ({
+interface HabitacionesProps {
+    rooms?: RoomItem[];
+    categorias?: string[];
+    filtrosDisponibles?: FiltrosDisponiblesDomain;
+    pagination?: {
+        total: number;
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
+}
+
+export default function Habitaciones({
     rooms = [],
     categorias = [],
-    selectedCategory = null,
-    searchQuery = '',
-}: HabitacionesPageProps) => {
-    const [vistaMobileGrid, setVistaMobileGrid] = useState(false);
-    const {
-        categoria,
-        buscar,
-        huespedes,
-        checkIn,
-        checkOut,
-        noches,
-        orden,
-        isPending,
-        habitacionesFiltradas,
-        setBuscar,
-        setHuespedes,
-        setCheckIn,
-        setCheckOut,
-        setOrden,
-        manejarCambioCategoria,
-        manejarSubmitBusqueda,
-        manejarReset,
-    } = useFiltrosHabitacionesPage({
-        rooms,
-        selectedCategory,
-        searchQuery,
-    });
+    pagination,
+    filtrosDisponibles,
+}: HabitacionesProps) {
+    const { url } = usePage();
+    const params = new URLSearchParams(url.split('?')[1]);
+    const checkIn = params.get('check_in') ?? '';
+    const checkOut = params.get('check_out') ?? '';
+    const adultos =
+        params.get('adultos') ??
+        params.get('huespedes') ??
+        params.get('personas') ??
+        '2';
+    const ninos = params.get('ninos') ?? '0';
+    const categoria = params.get('categoria') ?? 'todas';
+    const orden = params.get('orden');
+    const noches =
+        checkIn && checkOut
+            ? Math.max(
+                  0,
+                  (Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000,
+              ) || 0
+            : 0;
+    const capacidades =
+        filtrosDisponibles?.capacidades ??
+        rooms.flatMap((room) => (room.capacidad ? [room.capacidad] : []));
 
     return (
-        <div className="min-h-screen bg-background font-sans">
-            <Head>
-                <title>Habitaciones & Suites — Hotel Bugambilias Estelí</title>
-                <meta
-                    name="description"
-                    content="Explora nuestras habitaciones y suites de lujo en Hotel Bugambilias Estelí. Aire acondicionado, WiFi, piscina y confort superior."
-                />
-            </Head>
-
-            {/* Cabecera Hero */}
-            <HabitacionHero totalHabitaciones={rooms.length} />
-
-            {/* Barra de Filtros Interactiva con "¿Cuándo te hospedas?" */}
-            <HabitacionFiltros
-                categorias={categorias}
-                categoriaActiva={categoria}
-                alSeleccionarCategoria={manejarCambioCategoria}
-                busqueda={buscar}
-                alCambiarBusqueda={setBuscar}
-                alBuscar={manejarSubmitBusqueda}
-                huespedes={huespedes}
-                alCambiarHuespedes={setHuespedes}
-                checkIn={checkIn}
-                alCambiarCheckIn={setCheckIn}
-                checkOut={checkOut}
-                alCambiarCheckOut={setCheckOut}
-                noches={noches}
-                orden={orden}
-                alCambiarOrden={setOrden}
-                alLimpiar={manejarReset}
-                totalResultados={habitacionesFiltradas.length}
+        <>
+            <Head title="Habitaciones y suites" />
+            <div className="border-b border-border">
+                <div className="site-container py-7 sm:py-12">
+                    <h1 className="border-l-2 border-[#a18459] pl-4 font-serif text-4xl font-medium tracking-tight sm:pl-6 sm:text-6xl">
+                        Habitaciones y suites
+                    </h1>
+                </div>
+            </div>
+            <HomeBusquedaForm
+                key={url}
+                categorias={categorias.map((nombre) => ({
+                    id: nombre,
+                    nombre,
+                }))}
+                capacidades={capacidades}
+                servicios={filtrosDisponibles?.servicios ?? []}
+                valoresIniciales={{
+                    check_in: checkIn,
+                    check_out: checkOut,
+                    adultos,
+                    ninos,
+                    categoria,
+                    precio_min: params.get('precio_min') ?? '',
+                    precio_max: params.get('precio_max') ?? '',
+                    amenidad: params.get('amenidad') ?? 'todas',
+                    orden:
+                        orden === 'precio-asc' || orden === 'precio-desc'
+                            ? orden
+                            : 'recomendado',
+                }}
             />
-
-            {/* Rejilla / Carrusel Horizontal de Habitaciones */}
-            <div className="site-container px-4 py-8 sm:px-6 sm:py-10">
-                {isPending ? (
-                    <RoomGridSkeleton cantidad={4} />
-                ) : habitacionesFiltradas.length === 0 ? (
+            <div className="site-container py-8">
+                {rooms.length === 0 ? (
                     <CatalogEmptyState
                         icon={<BedDouble className="size-6" />}
-                        title="No encontramos habitaciones disponibles"
-                        description="Prueba ajustando los filtros de categoría, cantidad de huéspedes o las fechas seleccionadas."
+                        title="No encontramos habitaciones para esta búsqueda"
+                        description="Prueba cambiando las fechas, la categoría o el número de huéspedes."
                         actionLabel="Restablecer búsqueda"
-                        onAction={manejarReset}
+                        onAction={() => router.get('/habitaciones')}
                     />
                 ) : (
-                    <div className="space-y-4">
-                        {/* Cabecera móvil con alternador de vista */}
-                        <div className="flex items-center justify-between text-xs font-bold text-muted-foreground sm:hidden">
-                            <span>
-                                {vistaMobileGrid
-                                    ? 'Vista en cuadrícula'
-                                    : 'Desliza para ver suites →'}
-                            </span>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    setVistaMobileGrid(!vistaMobileGrid)
-                                }
-                                className="h-7 rounded-full px-2.5 text-[11px] font-bold"
-                            >
-                                {vistaMobileGrid ? (
-                                    <>
-                                        <SlidersHorizontal className="mr-1 size-3" />
-                                        <span>Carrusel</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <LayoutGrid className="mr-1 size-3" />
-                                        <span>Cuadrícula</span>
-                                    </>
-                                )}
-                            </Button>
+                    <>
+                        <p className="mb-5 text-sm text-muted-foreground">
+                            Resultados disponibles:{' '}
+                            {pagination?.total ?? rooms.length}
+                        </p>
+                        <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                            {rooms.map((room) => (
+                                <RoomCard
+                                    key={room.id}
+                                    room={room}
+                                    checkIn={checkIn}
+                                    checkOut={checkOut}
+                                    noches={noches}
+                                    filtrosBusqueda={params.toString()}
+                                />
+                            ))}
                         </div>
-
-                        {vistaMobileGrid ? (
-                            /* Vista Cuadrícula Vertical en Móvil */
-                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                                {habitacionesFiltradas.map((room) => (
-                                    <RoomCard
-                                        key={room.id}
-                                        room={room}
-                                        noches={noches}
-                                        checkIn={checkIn}
-                                        checkOut={checkOut}
-                                        huespedes={huespedes}
-                                    />
-                                ))}
-                            </div>
-                        ) : (
-                            /* Vista Carrusel Horizontal Snap en Móvil / Cuadrícula en Desktop */
-                            <div className="-mx-4 flex snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto px-4 pb-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4">
-                                {habitacionesFiltradas.map((room) => (
-                                    <div
-                                        key={room.id}
-                                        className="w-[84vw] max-w-[340px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink"
-                                    >
-                                        <RoomCard
-                                            room={room}
-                                            noches={noches}
-                                            checkIn={checkIn}
-                                            checkOut={checkOut}
-                                            huespedes={huespedes}
-                                        />
-                                    </div>
-                                ))}
-                            </div>
+                    </>
+                )}
+                {(pagination?.prev_page_url || pagination?.next_page_url) && (
+                    <nav
+                        aria-label="Páginas de habitaciones"
+                        className="mt-8 flex justify-between gap-4"
+                    >
+                        {pagination.prev_page_url && (
+                            <Link
+                                href={pagination.prev_page_url}
+                                className={buttonVariants({
+                                    variant: 'outline',
+                                })}
+                            >
+                                Anterior
+                            </Link>
                         )}
-                    </div>
+                        {pagination.next_page_url && (
+                            <Link
+                                href={pagination.next_page_url}
+                                className={buttonVariants({
+                                    variant: 'outline',
+                                    className: 'ml-auto',
+                                })}
+                            >
+                                Siguiente
+                            </Link>
+                        )}
+                    </nav>
                 )}
             </div>
-        </div>
+        </>
     );
-};
-
-export default Habitaciones;
+}

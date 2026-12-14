@@ -208,6 +208,10 @@ test('cliente ajeno no lee cuenta ni evidencia y archivos públicos no son acept
 });
 
 test('portal permite enviar comprobante y rechaza archivos ejecutables', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $this->actingAs($this->cliente)->get(route('portal.comprobantes', ['cuenta' => $this->cuenta->id]))
+        ->assertOk()
+        ->assertInertia(fn ($pagina) => $pagina->component('portal/Comprobantes')->where('cuenta.id', $this->cuenta->id));
     $this->actingAs($this->cliente)->post(route('portal.comprobantes.store', ['cuenta' => $this->cuenta->id]), ['banco_id' => $this->banco->id, 'importe' => 40, 'fecha' => today()->toDateString(), 'referencia' => 'DEMO-PORTAL', 'archivo' => UploadedFile::fake()->image('voucher.png'), 'clave' => Str::uuid()->toString()])->assertRedirect()->assertSessionHasNoErrors();
     $this->post(route('portal.comprobantes.store', ['cuenta' => $this->cuenta->id]), ['banco_id' => $this->banco->id, 'importe' => 40, 'fecha' => today()->toDateString(), 'referencia' => 'DEMO-MALO', 'archivo' => UploadedFile::fake()->create('mal.php', 1, 'text/x-php'), 'clave' => Str::uuid()->toString()])->assertSessionHasErrors('archivo');
     expect(PagoCuenta::count())->toBe(0);

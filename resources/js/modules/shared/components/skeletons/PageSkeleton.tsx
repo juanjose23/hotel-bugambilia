@@ -1,8 +1,28 @@
 import { Skeleton } from '../ui/skeleton';
+import { CatalogPageSkeleton } from './pages/CatalogPageSkeleton';
+import { DetailPageSkeleton } from './pages/DetailPageSkeleton';
+import { FormPageSkeleton } from './pages/FormPageSkeleton';
+import { HomePageSkeleton } from './pages/HomePageSkeleton';
+import { InfoPageSkeleton } from './pages/InfoPageSkeleton';
+import { PortalPageSkeleton } from './pages/PortalPageSkeleton';
+import { PromocionDetallePageSkeleton } from './pages/PromocionDetallePageSkeleton';
+import { PromocionesPageSkeleton } from './pages/PromocionesPageSkeleton';
+import { ReservarPromocionPageSkeleton } from './pages/ReservarPromocionPageSkeleton';
+import { FieldsSkeleton } from './primitives';
 
 export type SkeletonLayout = 'public' | 'portal' | 'auth';
+
 type SkeletonVariant =
-    'home' | 'catalog' | 'detail' | 'form' | 'dashboard' | 'history' | 'info';
+    | 'home'
+    | 'promociones'
+    | 'promocion-detalle'
+    | 'reservar-promocion'
+    | 'catalog'
+    | 'detail'
+    | 'form'
+    | 'dashboard'
+    | 'history'
+    | 'info';
 
 function variantFor(href: string, layout: SkeletonLayout): SkeletonVariant {
     const path =
@@ -25,11 +45,19 @@ function variantFor(href: string, layout: SkeletonLayout): SkeletonVariant {
         return 'home';
     }
 
-    if (
-        /^\/(habitaciones|espacios|servicios|promociones|restaurante)$/.test(
-            path,
-        )
-    ) {
+    if (path === '/promociones') {
+        return 'promociones';
+    }
+
+    if (/\/promociones\/[A-Za-z0-9][A-Za-z0-9_-]*\/?$/.test(path)) {
+        return 'promocion-detalle';
+    }
+
+    if (/promociones\/[A-Za-z0-9][A-Za-z0-9_-]*\/reservar/.test(path)) {
+        return 'reservar-promocion';
+    }
+
+    if (/^\/(habitaciones|espacios|servicios|restaurante)$/.test(path)) {
         return 'catalog';
     }
 
@@ -40,54 +68,6 @@ function variantFor(href: string, layout: SkeletonLayout): SkeletonVariant {
     return 'info';
 }
 
-function HeadingSkeleton() {
-    return (
-        <div className="space-y-3">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-9 w-3/4 max-w-96" />
-            <Skeleton className="h-4 w-full max-w-lg" />
-        </div>
-    );
-}
-
-function FieldsSkeleton({ count = 4 }: { count?: number }) {
-    return (
-        <div className="space-y-5">
-            {Array.from({ length: count }, (_, index) => (
-                <div key={index} className="space-y-2">
-                    <Skeleton className="h-3 w-28" />
-                    <Skeleton className="h-11 w-full rounded-xl" />
-                </div>
-            ))}
-            <Skeleton className="h-11 w-full rounded-full" />
-        </div>
-    );
-}
-
-function CardsSkeleton() {
-    return (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, index) => (
-                <div
-                    key={index}
-                    className="overflow-hidden rounded-3xl border border-border bg-card"
-                >
-                    <Skeleton className="aspect-4/3 w-full rounded-none" />
-                    <div className="space-y-4 p-5">
-                        <Skeleton className="h-5 w-3/4" />
-                        <Skeleton className="h-3 w-full" />
-                        <Skeleton className="h-3 w-2/3" />
-                        <div className="flex items-center justify-between gap-4">
-                            <Skeleton className="h-7 w-24" />
-                            <Skeleton className="h-10 w-28 rounded-full" />
-                        </div>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
 export function PageSkeleton({
     href,
     layout = 'public',
@@ -96,134 +76,30 @@ export function PageSkeleton({
     layout?: SkeletonLayout;
 }) {
     const variant = variantFor(href, layout);
-    const compact = layout === 'auth';
 
-    return (
-        <section
-            role="status"
-            aria-live="polite"
-            aria-label="Cargando página"
-            data-page-skeleton={variant}
-            className={
-                compact
-                    ? 'py-2'
-                    : 'mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8'
-            }
-        >
-            <span className="sr-only">
-                Cargando contenido, espera un momento.
-            </span>
-            <div aria-hidden="true" className="min-w-0 space-y-8">
-                {!compact && <HeadingSkeleton />}
-                {variant === 'home' && (
-                    <>
-                        <Skeleton className="h-64 w-full rounded-3xl sm:h-96" />
-                        <div className="flex gap-3 overflow-hidden">
-                            <Skeleton className="h-11 w-40 shrink-0 rounded-full" />
-                            <Skeleton className="h-11 w-40 shrink-0 rounded-full" />
-                            <Skeleton className="h-11 w-40 shrink-0 rounded-full" />
-                        </div>
-                        <CardsSkeleton />
-                    </>
-                )}
-                {variant === 'catalog' && (
-                    <>
-                        <div className="flex flex-wrap gap-3">
-                            <Skeleton className="h-11 w-64 max-w-full rounded-full" />
-                            <Skeleton className="h-11 w-32 rounded-full" />
-                            <Skeleton className="h-11 w-32 rounded-full" />
-                        </div>
-                        <CardsSkeleton />
-                    </>
-                )}
-                {variant === 'detail' && (
-                    <>
-                        <div className="grid gap-4 md:grid-cols-3">
-                            <Skeleton className="h-64 rounded-3xl md:col-span-2 md:h-96" />
-                            <div className="hidden space-y-4 md:block">
-                                <Skeleton className="h-44 rounded-2xl" />
-                                <Skeleton className="h-44 rounded-2xl" />
-                            </div>
-                        </div>
-                        <div className="grid gap-8 lg:grid-cols-3">
-                            <div className="space-y-4 lg:col-span-2">
-                                <Skeleton className="h-7 w-2/3" />
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-4 w-3/4" />
-                            </div>
-                            <div className="rounded-3xl border border-border p-6">
-                                <FieldsSkeleton count={2} />
-                            </div>
-                        </div>
-                    </>
-                )}
-                {variant === 'form' &&
-                    (compact ? (
-                        <FieldsSkeleton count={3} />
-                    ) : (
-                        <div className="grid gap-8 lg:grid-cols-3">
-                            <div className="space-y-6 rounded-3xl border border-border bg-card p-5 sm:p-8 lg:col-span-2">
-                                <Skeleton className="h-6 w-2/3" />
-                                <FieldsSkeleton />
-                            </div>
-                            <div className="space-y-5 rounded-3xl border border-border bg-card p-6">
-                                <Skeleton className="aspect-video w-full rounded-xl" />
-                                <Skeleton className="h-5 w-3/4" />
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-9 w-1/2" />
-                            </div>
-                        </div>
-                    ))}
-                {variant === 'dashboard' && (
-                    <>
-                        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                            {Array.from({ length: 4 }, (_, index) => (
-                                <div
-                                    key={index}
-                                    className="space-y-4 rounded-2xl border border-border p-5"
-                                >
-                                    <Skeleton className="size-9 rounded-xl" />
-                                    <Skeleton className="h-8 w-16" />
-                                    <Skeleton className="h-3 w-3/4" />
-                                </div>
-                            ))}
-                        </div>
-                        <CardsSkeleton />
-                    </>
-                )}
-                {variant === 'history' && (
-                    <div className="space-y-5">
-                        {Array.from({ length: 3 }, (_, index) => (
-                            <div
-                                key={index}
-                                className="flex flex-col gap-5 rounded-3xl border border-border p-5 sm:flex-row"
-                            >
-                                <Skeleton className="h-36 w-full shrink-0 rounded-xl sm:w-44" />
-                                <div className="flex-1 space-y-4">
-                                    <Skeleton className="h-5 w-2/3" />
-                                    <Skeleton className="h-4 w-full" />
-                                    <Skeleton className="h-4 w-3/4" />
-                                    <Skeleton className="h-10 w-32 rounded-full" />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-                {variant === 'info' && (
-                    <>
-                        <Skeleton className="h-64 w-full rounded-3xl" />
-                        <div className="space-y-4">
-                            <Skeleton className="h-6 w-1/2" />
-                            <Skeleton className="h-4 w-full" />
-                            <Skeleton className="h-4 w-full" />
-                            <Skeleton className="h-4 w-4/5" />
-                        </div>
-                    </>
-                )}
-            </div>
-        </section>
-    );
+    switch (variant) {
+        case 'home':
+            return <HomePageSkeleton />;
+        case 'promociones':
+            return <PromocionesPageSkeleton />;
+        case 'promocion-detalle':
+            return <PromocionDetallePageSkeleton />;
+        case 'reservar-promocion':
+            return <ReservarPromocionPageSkeleton />;
+        case 'catalog':
+            return <CatalogPageSkeleton />;
+        case 'detail':
+            return <DetailPageSkeleton />;
+        case 'form':
+            return <FormPageSkeleton compact={layout === 'auth'} />;
+        case 'dashboard':
+            return <PortalPageSkeleton variant="dashboard" />;
+        case 'history':
+            return <PortalPageSkeleton variant="history" />;
+        case 'info':
+        default:
+            return <InfoPageSkeleton />;
+    }
 }
 
 export function PaymentFormSkeleton() {

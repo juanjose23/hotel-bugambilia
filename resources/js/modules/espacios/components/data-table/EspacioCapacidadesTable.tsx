@@ -22,7 +22,9 @@ export function EspacioCapacidadesTable({
             header: 'Espacio',
             render: (row) => (
                 <div>
-                    <p className="font-semibold text-foreground">{row.nombre}</p>
+                    <p className="font-semibold text-foreground">
+                        {row.nombre}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                         {row.ubicacion}
                     </p>

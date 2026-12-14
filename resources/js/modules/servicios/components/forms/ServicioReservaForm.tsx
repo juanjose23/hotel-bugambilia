@@ -1,17 +1,20 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
+import { SelectorBeneficioAnticipo } from '@/modules/reservas/components/forms/SelectorBeneficioAnticipo';
 import { StripePaymentForm } from '@/modules/reservas/components/forms/StripePaymentForm';
+import { useBeneficioAnticipo } from '@/modules/reservas/hooks/useBeneficioAnticipo';
 import { reservasService } from '@/modules/reservas/services/reservasService';
 import type {
     ReservaCreadaResponse,
     StripePaymentData,
 } from '@/modules/reservas/types';
 import { ContactoCuenta } from '@/modules/shared/components/booking/ContactoCuenta';
-import { useContactoReserva } from '@/modules/shared/hooks/useContactoReserva';
 import { Button } from '@/modules/shared/components/ui/button';
 import { Input } from '@/modules/shared/components/ui/input';
 import { Textarea } from '@/modules/shared/components/ui/textarea';
+import { useContactoReserva } from '@/modules/shared/hooks/useContactoReserva';
+import { leerSeleccionReserva } from '@/modules/shared/utils/seleccionReserva';
 import type { DatosServicio, ServicioItem } from '../../dtos';
 import { crearReservaServicio } from '../../services/reservaServicio';
 
@@ -23,20 +26,32 @@ export function ServicioReservaForm({
     fechaMinima: string;
 }) {
     const contacto = useContactoReserva();
+    const grupo = leerSeleccionReserva(usePage().url, 1);
     const {
         register,
+        control,
         handleSubmit,
         setError,
         clearErrors,
         formState: { errors, isSubmitting },
     } = useForm<DatosServicio>({
         defaultValues: {
-            adultos: 1,
+            adultos: grupo.adultos,
+            ninos: grupo.ninos,
+            fecha_check_in: grupo.checkIn,
+            hora_reserva: grupo.hora,
             notas: '',
             nombre_cliente: contacto?.nombre ?? '',
             email_cliente: contacto?.correo ?? '',
             telefono_cliente: contacto?.telefono ?? '',
         },
+    });
+    const fechaCheckIn = useWatch({ control, name: 'fecha_check_in' });
+    const [pagarAnticipo, setPagarAnticipo] = useState(false);
+    const totalEstimado = Number(servicio.precio ?? 0);
+    const anticipo = useBeneficioAnticipo(pagarAnticipo, {
+        monto: totalEstimado,
+        fecha: fechaCheckIn,
     });
     const [pago, setPago] = useState<StripePaymentData | null>(null);
     const [reserva, setReserva] = useState<ReservaCreadaResponse | null>(null);
@@ -44,11 +59,23 @@ export function ServicioReservaForm({
 
     const enviar = handleSubmit(async (datos) => {
         clearErrors('root');
+
         try {
+            if (!anticipo.listo) {
+                throw new Error(
+                    'Selecciona un beneficio de anticipo para continuar.',
+                );
+            }
+
             const resultado = await crearReservaServicio({
                 ...datos,
                 servicio_id: servicio.id,
+                tipo_pago_reserva: pagarAnticipo ? 'abono_50' : 'pago_completo',
+                beneficio_anticipo_id: pagarAnticipo
+                    ? anticipo.beneficio?.id
+                    : undefined,
             });
+
             if (resultado.reserva) {
                 setReserva(resultado.reserva);
             } else if (resultado.stripe_pago) {
@@ -80,7 +107,7 @@ export function ServicioReservaForm({
         <section
             id="reservar-servicio"
             aria-labelledby="servicio-reserva-titulo"
-            className="scroll-mt-24 rounded-2xl border bg-card p-4 sm:p-6"
+            className="booking-panel scroll-mt-24"
         >
             <h2
                 id="servicio-reserva-titulo"
@@ -90,7 +117,7 @@ export function ServicioReservaForm({
                     ? 'Reserva registrada'
                     : pago
                       ? 'Completa el pago'
-                      : 'Reserva tu horario'}
+                      : 'Reserva tu servicio'}
             </h2>
             {reserva ? (
                 <div className="mt-4 space-y-3" role="status">
@@ -115,7 +142,7 @@ export function ServicioReservaForm({
                     />
                 </div>
             ) : (
-                <form onSubmit={enviar} className="mt-4 space-y-5">
+                <form onSubmit={enviar} className="mt-4 min-w-0 space-y-5">
                     <fieldset className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
                         <legend className="mb-2 text-sm font-semibold">
                             Fecha y participantes
@@ -126,7 +153,7 @@ export function ServicioReservaForm({
                                 type="date"
                                 required
                                 min={fechaMinima}
-                                className="h-11 min-w-0"
+                                className="w-full min-w-0"
                                 {...register('fecha_check_in')}
                             />
                         </label>
@@ -135,12 +162,12 @@ export function ServicioReservaForm({
                             <Input
                                 type="time"
                                 required
-                                className="h-11 min-w-0"
+                                className="w-full min-w-0"
                                 {...register('hora_reserva')}
                             />
                         </label>
                         <label className="grid gap-1 text-sm">
-                            Participantes
+                            Adultos
                             <Input
                                 type="number"
                                 required
@@ -152,11 +179,20 @@ export function ServicioReservaForm({
                                 })}
                             />
                         </label>
+                        <label className="grid gap-1 text-sm">
+                            Niños
+                            <Input
+                                type="number"
+                                min={0}
+                                max={20}
+                                required
+                                className="h-11"
+                                {...register('ninos', { valueAsNumber: true })}
+                            />
+                        </label>
                     </fieldset>
                     {contacto && <ContactoCuenta contacto={contacto} />}
-                    {(!contacto?.nombre ||
-                        !contacto?.correo ||
-                        !contacto?.telefono) && (
+                    {
                         <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2">
                             <legend className="mb-2 text-sm font-semibold">
                                 Contacto
@@ -186,21 +222,24 @@ export function ServicioReservaForm({
                                     />
                                 </label>
                             )}
-                            {!contacto?.telefono && (
+                            {
                                 <label className="grid gap-1 text-sm">
                                     Teléfono
                                     <Input
                                         autoComplete="tel"
                                         type="tel"
                                         required
-                                        maxLength={50}
+                                        maxLength={20}
                                         className="h-11"
                                         {...register('telefono_cliente')}
                                     />
+                                    <span className="text-xs text-muted-foreground">
+                                        Se guardará como teléfono de tu cuenta.
+                                    </span>
                                 </label>
-                            )}
+                            }
                         </fieldset>
-                    )}
+                    }
                     <details>
                         <summary className="cursor-pointer py-2 text-sm font-medium">
                             Agregar una nota
@@ -215,6 +254,25 @@ export function ServicioReservaForm({
                         <p role="alert" className="text-sm text-destructive">
                             {errors.root.message}
                         </p>
+                    )}
+                    {totalEstimado > 0 && (
+                        <label className="flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={pagarAnticipo}
+                                onChange={(evento) =>
+                                    setPagarAnticipo(evento.target.checked)
+                                }
+                            />
+                            Pagar un anticipo
+                        </label>
+                    )}
+                    {pagarAnticipo && (
+                        <SelectorBeneficioAnticipo
+                            anticipo={anticipo}
+                            total={totalEstimado}
+                            moneda={servicio.moneda}
+                        />
                     )}
                     <Button
                         type="submit"

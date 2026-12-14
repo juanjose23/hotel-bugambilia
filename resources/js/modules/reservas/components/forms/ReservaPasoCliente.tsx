@@ -10,6 +10,7 @@ import {
     MessageSquare,
 } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import { ContactoCuenta } from '@/modules/shared/components/booking/ContactoCuenta';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     Field,
@@ -19,7 +20,6 @@ import {
 } from '@/modules/shared/components/ui/field';
 import { Input } from '@/modules/shared/components/ui/input';
 import { Textarea } from '@/modules/shared/components/ui/textarea';
-import { ContactoCuenta } from '@/modules/shared/components/booking/ContactoCuenta';
 import { useContactoReserva } from '@/modules/shared/hooks/useContactoReserva';
 import type { BeneficioClienteItem } from '../../types';
 
@@ -202,66 +202,63 @@ export const ReservaPasoCliente = <
                     )}
 
                     {/* Correo y Teléfono en grid */}
-                    {(!contacto?.telefono || !contacto?.correo) && (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            {!contacto?.telefono && (
-                                <Field>
-                                    <FieldLabel className={etiquetaClase}>
-                                        Teléfono / WhatsApp *
-                                    </FieldLabel>
-                                    <div className="relative">
-                                        {!esModal && (
-                                            <Phone className="absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
-                                        )}
-                                        <Input
-                                            type="tel"
-                                            placeholder="+505 8888 8888"
-                                            {...registrarCampo(
-                                                'telefono_cliente',
-                                            )}
-                                            className={inputClase}
-                                        />
-                                    </div>
-                                    {errors.telefono_cliente && (
-                                        <FieldError className="text-[10px]">
-                                            {String(
-                                                errors.telefono_cliente
-                                                    .message ||
-                                                    'Teléfono requerido',
-                                            )}
-                                        </FieldError>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <Field>
+                            <FieldLabel className={etiquetaClase}>
+                                Teléfono / WhatsApp *
+                            </FieldLabel>
+                            <div className="relative">
+                                {!esModal && (
+                                    <Phone className="absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
+                                )}
+                                <Input
+                                    type="tel"
+                                    maxLength={20}
+                                    placeholder="+505 8888 8888"
+                                    {...registrarCampo('telefono_cliente')}
+                                    className={inputClase}
+                                />
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Se actualizará el teléfono de tu cuenta.
+                            </p>
+                            {errors.telefono_cliente && (
+                                <FieldError className="text-[10px]">
+                                    {String(
+                                        errors.telefono_cliente.message ||
+                                            'Teléfono requerido',
                                     )}
-                                </Field>
+                                </FieldError>
                             )}
+                        </Field>
 
-                            {!contacto?.correo && (
-                                <Field>
-                                    <FieldLabel className={etiquetaClase}>
-                                        Correo Electrónico
-                                    </FieldLabel>
-                                    <div className="relative">
-                                        {!esModal && (
-                                            <Mail className="absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
-                                        )}
-                                        <Input
-                                            type="email"
-                                            placeholder="carlos@correo.com"
-                                            {...registrarCampo('email_cliente')}
-                                            className={inputClase}
-                                        />
-                                    </div>
-                                    {errors.email_cliente && (
-                                        <FieldError className="text-[10px]">
-                                            {String(
-                                                errors.email_cliente.message ||
-                                                    'Correo inválido',
-                                            )}
-                                        </FieldError>
+                        {!contacto?.correo && (
+                            <Field>
+                                <FieldLabel className={etiquetaClase}>
+                                    Correo Electrónico
+                                </FieldLabel>
+                                <div className="relative">
+                                    {!esModal && (
+                                        <Mail className="absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
                                     )}
-                                </Field>
-                            )}
-                        </div>
-                    )}
+                                    <Input
+                                        type="email"
+                                        placeholder="carlos@correo.com"
+                                        {...registrarCampo('email_cliente')}
+                                        className={inputClase}
+                                    />
+                                </div>
+                                {errors.email_cliente && (
+                                    <FieldError className="text-[10px]">
+                                        {String(
+                                            errors.email_cliente.message ||
+                                                'Correo inválido',
+                                        )}
+                                    </FieldError>
+                                )}
+                            </Field>
+                        )}
+                    </div>
 
                     {/* Peticiones / Ocasiones Especiales */}
                     {mostrarPeticionesEspeciales && (

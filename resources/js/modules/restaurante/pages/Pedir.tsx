@@ -28,8 +28,8 @@ export default function Pedir({ menu }: { menu: PlatoPedido[] }) {
         evento.preventDefault();
 
         if (!seleccionados.length || form.processing) {
-return;
-}
+            return;
+        }
 
         clave.current ||= crypto.randomUUID();
         form.transform(({ cantidades }) => ({

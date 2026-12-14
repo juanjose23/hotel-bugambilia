@@ -147,9 +147,6 @@ final class ReservaHistoricaSeeder extends Seeder
                 foreach ($bloque as $estadia) {
                     $secuencia++;
                     $cliente = $this->clientes[($secuencia * 7 + $estadia['indice'] * 3) % $this->clientes->count()];
-                    if (! $cliente instanceof Cliente) {
-                        throw new \RuntimeException('No se encontró el cliente de la reserva histórica.');
-                    }
                     $escenario = $this->escenario();
                     if ($escenario === 'COMPLETADA') {
                         $this->crearEstadiaCompleta($secuencia, $estadia['habitacion'], $cliente, $estadia['entrada'], $estadia['noches'], $monedaUsd, $monedaNio);

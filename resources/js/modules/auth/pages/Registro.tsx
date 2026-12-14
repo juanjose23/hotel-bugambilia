@@ -6,8 +6,8 @@ import { RegistroForm } from '@/modules/auth/components/forms/RegistroForm';
 export const Registro = () => {
     return (
         <AuthLayout
-            titulo="Crear Cuenta"
-            subtitulo="Únete al Club de Huéspedes de Hotel Bugambilias y accede a beneficios exclusivos, historial de reservas y tarifas preferenciales."
+            titulo="Crear cuenta"
+            subtitulo="Crea tu cuenta para reservar en línea y consultar tus estancias."
             imagenFondo="/images/hero-secondary.webp"
         >
             <Head>

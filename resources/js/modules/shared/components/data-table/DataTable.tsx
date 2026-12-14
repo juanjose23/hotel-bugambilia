@@ -1,7 +1,12 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/modules/shared/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/modules/shared/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from '@/modules/shared/components/ui/card';
 import { Input } from '@/modules/shared/components/ui/input';
 import {
     Table,
@@ -61,7 +66,10 @@ export function DataTable<T>({
                         {title && (
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <span>{title}</span>
-                                <Badge variant="secondary" className="tabular-nums">
+                                <Badge
+                                    variant="secondary"
+                                    className="tabular-nums"
+                                >
                                     {badgeLabel ?? filteredRows.length}
                                 </Badge>
                             </CardTitle>

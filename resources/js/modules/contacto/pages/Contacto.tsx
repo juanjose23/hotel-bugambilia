@@ -1,43 +1,36 @@
 import { Head } from '@inertiajs/react';
-import { ContactoFaq } from '@/modules/contacto/components/ContactoFaq';
-import { ContactoForm } from '@/modules/contacto/components/forms/ContactoForm';
-import { ContactoHero } from '@/modules/contacto/components/ContactoHero';
-import { ContactoInfoCards } from '@/modules/contacto/components/ContactoInfoCards';
-import { ContactoMapa } from '@/modules/contacto/components/ContactoMapa';
+import { FormularioContacto } from '../components/FormularioContacto';
+import { HeroContacto } from '../components/HeroContacto';
+import { InfoContacto } from '../components/InfoContacto';
+import type { ContactoPageProps } from '../types';
 
-export const Contacto = () => {
+export function Contacto(
+    props: ContactoPageProps & {
+        asuntoInicial?: string;
+        mensajeInicial?: string;
+    },
+) {
+    const { hotelInfo = {} } = props;
+
     return (
         <>
-            <Head>
-                <title>Contacto & Ubicación — Hotel Bugambilias Estelí</title>
+            <Head title="Contacto - Hotel Bugambilias">
                 <meta
                     name="description"
-                    content="Comunícate con recepción de Hotel Bugambilias en Estelí, Nicaragua. Consulta disponibilidad de habitaciones, salones de eventos y cómo llegar."
+                    content="Contacta con Hotel Bugambilias en Estelí. Escríbenos por WhatsApp, correo o teléfono para reservas y consultas."
                 />
             </Head>
 
-            <div className="flex flex-col">
-                <ContactoHero />
-                <ContactoInfoCards />
+            <HeroContacto />
 
-                {/* Formulario y Mapa en 2 Columnas */}
-                <section className="bg-background py-8 md:py-12">
-                    <div className="site-container px-4 sm:px-6">
-                        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-                            <div className="lg:col-span-7">
-                                <ContactoForm />
-                            </div>
-                            <div className="lg:col-span-5">
-                                <ContactoMapa />
-                            </div>
-                        </div>
-                    </div>
-                </section>
+            <InfoContacto hotelInfo={hotelInfo} />
 
-                <ContactoFaq />
-            </div>
+            <FormularioContacto
+                asuntoInicial={props.asuntoInicial}
+                mensajeInicial={props.mensajeInicial}
+            />
         </>
     );
-};
+}
 
 export default Contacto;

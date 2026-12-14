@@ -48,8 +48,10 @@ final readonly class CrearReservaMesaPublica
      *     hora: string,
      *     duracion_horas?: int|null,
      *     adultos: int,
+     *     ninos?: int|null,
      *     espacio_id?: int|null,
      *     tipo_pago_reserva?: string|null,
+     *     beneficio_anticipo_id?: int|string|null,
      *     canal_pago_reserva?: string|null,
      *     promocion_id?: int|null,
      *     items_preorden?: array<int, array{plato_id: int, cantidad: int, observaciones?: ?string}>,
@@ -78,14 +80,20 @@ final readonly class CrearReservaMesaPublica
         if (! $this->restauranteActivo->estaHabilitadoWeb()) {
             throw new DomainException('El restaurante no está disponible para reservaciones.');
         }
-        $comensales = max(1, (int) $datos['adultos']);
+        $adultos = max(1, (int) $datos['adultos']);
+        $ninos = (int) ($datos['ninos'] ?? 0);
+        $comensales = $adultos + $ninos;
+        if ($comensales > 30) {
+            throw new DomainException('La reserva de mesa admite hasta 30 comensales en total.');
+        }
         $duracion = max(1, (int) ($datos['duracion_horas'] ?? 1));
         $fecha = $datos['fecha'];
         $hora = $datos['hora'];
 
-        return DB::transaction(function () use ($datos, $comensales, $duracion, $fecha, $hora): array {
+        return DB::transaction(function () use ($datos, $comensales, $duracion, $fecha, $hora, $adultos, $ninos): array {
             // 1. Resolver o registrar el cliente
-            $cliente = $this->resolverCliente($datos['nombre_cliente'], $datos['telefono_cliente']);
+            $cliente = app(ResolverClienteDeCuenta::class)->ejecutar(auth()->user())
+                ?? $this->resolverCliente($datos['nombre_cliente'], $datos['telefono_cliente']);
 
             // 2. Consultar mesas disponibles en ese horario
             $disponibilidad = $this->obtenerMesasDisponibles->ejecutar(
@@ -143,8 +151,9 @@ final readonly class CrearReservaMesaPublica
                     'fecha_check_out' => $fecha,
                     'hora_reserva' => $hora,
                     'duracion_horas' => $duracion,
-                    'adultos' => $comensales,
-                    'ninos' => 0,
+                    'adultos' => $adultos,
+                    'ninos' => $ninos,
+                    'beneficio_anticipo_id' => $datos['beneficio_anticipo_id'] ?? null,
                     'tipo_pago_reserva' => $tipoPago,
                     'canal_pago_reserva' => $datos['canal_pago_reserva'] ?? ($tipoPago === TipoPagoReserva::SIN_PAGO->value ? null : PasarelaCodigo::Stripe->value),
                     'items_preorden' => $preorden,

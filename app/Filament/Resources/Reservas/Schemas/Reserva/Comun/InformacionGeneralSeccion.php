@@ -110,9 +110,7 @@ class InformacionGeneralSeccion
                                 $habAdicionales = [];
                                 for ($i = 1; $i < $habitacionesItems->count(); $i++) {
                                     $item = $habitacionesItems[$i];
-                                    if ($item !== null) {
-                                        $habAdicionales[] = ['habitacion_id' => (int) $item->item_id];
-                                    }
+                                    $habAdicionales[] = ['habitacion_id' => (int) $item->item_id];
                                 }
                                 $set('habitaciones_adicionales', $habAdicionales);
                             }
@@ -131,9 +129,7 @@ class InformacionGeneralSeccion
                                 $espAdicionales = [];
                                 for ($i = 1; $i < $espaciosItems->count(); $i++) {
                                     $item = $espaciosItems[$i];
-                                    if ($item !== null) {
-                                        $espAdicionales[] = ['espacio_id' => (int) $item->item_id];
-                                    }
+                                    $espAdicionales[] = ['espacio_id' => (int) $item->item_id];
                                 }
                                 $set('espacios_adicionales', $espAdicionales);
                             }

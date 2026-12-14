@@ -41,17 +41,17 @@ export const SolicitarServicios = ({
                 />
             </Head>
 
-            <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:p-8 lg:p-10">
+            <div className="portal-page">
                 {/* Header y Retorno */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-6">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
                         <Link
                             href={`/portal/reservas/${reserva.id}`}
                             aria-label="Volver a la reserva"
                             className={buttonVariants({
                                 variant: 'ghost',
                                 size: 'icon',
-                                className: 'rounded-xl',
+                                className: 'size-11 shrink-0 rounded-xl',
                             })}
                         >
                             <ArrowLeft className="size-5" />

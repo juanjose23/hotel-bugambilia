@@ -1,196 +1,102 @@
 import { Link } from '@inertiajs/react';
+import { Send } from 'lucide-react';
+import { buttonVariants } from '@/modules/shared/components/ui/button';
+import { CANTIDAD_INCLUIDOS_EN_TARJETA } from '../constants';
+import type { PromocionItem } from '../interfaces';
 import {
-    Calendar,
-    Tag,
-    Gift,
-    Percent,
-    CheckCircle2,
-    ArrowRight,
-} from 'lucide-react';
-import { Button } from '@/modules/shared/components/ui/button';
-import type { PromocionItem } from '../types';
+    obtenerImagenPromocion,
+    obtenerTextoDescuentoPromocion,
+    obtenerUrlDetallePromocion,
+    obtenerUrlReservaPromocion,
+} from '../utils';
+import { PromocionDatos } from './PromocionDatos';
+import { PromocionIncluidos } from './PromocionIncluidos';
+import { PromocionPrecio } from './PromocionPrecio';
 
 interface PromocionCardProps {
     promocion: PromocionItem;
-    alSeleccionar: (promo: PromocionItem) => void;
-    telefonoWhatsApp?: string;
 }
 
-export const PromocionCard = ({
-    promocion,
-    alSeleccionar,
-}: PromocionCardProps) => {
-    const tieneDescuento =
-        (promocion.descuento_porcentaje &&
-            promocion.descuento_porcentaje > 0) ||
-        (promocion.descuento_monto && promocion.descuento_monto > 0);
-
-    const textoDescuento = promocion.descuento_porcentaje
-        ? `${Math.round(promocion.descuento_porcentaje)}% OFF`
-        : promocion.descuento_monto
-          ? `-${promocion.moneda}${Number(promocion.descuento_monto).toFixed(0)}`
-          : null;
-
-    const formatearFecha = (str?: string) => {
-        if (!str) {
-            return null;
-        }
-
-        try {
-            const [y, m, d] = str.split('-').map(Number);
-
-            if (!y || !m || !d) {
-                return null;
-            }
-
-            const dt = new Date(y, m - 1, d);
-
-            return dt.toLocaleDateString('es-NI', {
-                day: 'numeric',
-                month: 'short',
-            });
-        } catch {
-            return null;
-        }
-    };
-
-    const fechaInicioTxt = formatearFecha(promocion.fecha_inicio);
-    const fechaFinTxt = formatearFecha(promocion.fecha_fin);
+export function PromocionCard({ promocion }: PromocionCardProps) {
+    const descuento = obtenerTextoDescuentoPromocion(promocion);
+    const urlReserva = obtenerUrlReservaPromocion(promocion);
+    const incluidos =
+        (promocion.items?.filter((item) => item.incluido).length ?? 0) +
+        (promocion.beneficios?.length ?? 0);
 
     return (
-        <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-            {/* Cabecera con Imagen */}
-            <div className="relative aspect-16/9 w-full overflow-hidden bg-muted">
+        <article className="group flex h-full flex-col overflow-hidden border border-border bg-card transition-colors hover:border-primary/40">
+            <div className="relative aspect-[16/10] overflow-hidden bg-muted">
                 <img
-                    src={promocion.imagen || '/images/hero-main.webp'}
+                    src={obtenerImagenPromocion(promocion)}
                     alt={promocion.nombre}
-                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                     loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.04]"
                 />
-
-                {/* Badge de Categoría / Tipo */}
-                <span className="absolute top-3.5 left-3.5 rounded-full border border-white/20 bg-background/90 px-3 py-0.5 text-[10px] font-black text-foreground uppercase shadow-xs backdrop-blur-md">
+                <span className="absolute top-4 left-4 max-w-[75%] rounded-full bg-background/95 px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md">
                     {promocion.tipo}
                 </span>
-
-                {/* Badge de Descuento Destacado */}
-                {textoDescuento && (
-                    <span className="absolute top-3.5 right-3.5 flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-xs font-black text-white shadow-md">
-                        <Percent className="size-3" />
-                        <span>{textoDescuento}</span>
-                    </span>
-                )}
-
-                {/* Badge de Vigencia */}
-                {(fechaInicioTxt || fechaFinTxt) && (
-                    <span className="absolute bottom-3.5 left-3.5 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] font-bold text-white shadow-xs backdrop-blur-md">
-                        <Calendar className="size-3 text-rose-300" />
-                        <span>
-                            {fechaInicioTxt ? `Desde ${fechaInicioTxt}` : ''}{' '}
-                            {fechaFinTxt
-                                ? `hasta ${fechaFinTxt}`
-                                : 'Válido hoy'}
-                        </span>
-                    </span>
-                )}
-            </div>
-
-            {/* Contenido */}
-            <div className="flex flex-1 flex-col justify-between p-6">
-                <div>
-                    {/* Código de Cupón / Promo */}
-                    <div className="flex items-center gap-1.5 text-[11px] font-black text-primary uppercase">
-                        <Tag className="size-3" />
-                        <span>Código: {promocion.codigo}</span>
-                    </div>
-
-                    <h3 className="mt-1.5 text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
-                        {promocion.nombre}
-                    </h3>
-
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                        {promocion.descripcion ||
-                            'Aprovecha nuestras tarifas especiales con beneficios exclusivos para una estancia inolvidable.'}
+                {descuento && (
+                    <p className="absolute bottom-4 left-4 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground">
+                        {descuento}
                     </p>
+                )}
+            </div>
 
-                    {/* Beneficios Incluidos */}
-                    {promocion.beneficios &&
-                        promocion.beneficios.length > 0 && (
-                            <div className="mt-4 space-y-1.5 border-t border-border/60 pt-3">
-                                <div className="flex items-center gap-1 text-[11px] font-black text-muted-foreground uppercase">
-                                    <Gift className="size-3 text-primary" />
-                                    <span>Incluye en este paquete:</span>
-                                </div>
-                                {promocion.beneficios.slice(0, 3).map((ben) => (
-                                    <div
-                                        key={ben.id}
-                                        className="flex items-center gap-2 truncate text-xs font-semibold text-foreground"
-                                    >
-                                        <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                        <span className="truncate">
-                                            {ben.titulo}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+            <div className="flex flex-1 flex-col p-6">
+                <div className="grid gap-2">
+                    <h2 className="font-serif text-[1.55rem] leading-[1.15] font-semibold tracking-tight text-balance text-foreground">
+                        {promocion.nombre}
+                    </h2>
+                    <PromocionPrecio promocion={promocion} compact />
                 </div>
 
-                {/* Precios y Botones */}
-                <div className="mt-6 border-t border-border/60 pt-4">
-                    <div className="mb-4 flex items-baseline justify-between">
-                        <div className="flex flex-col">
-                            {tieneDescuento &&
-                                promocion.precio_original &&
-                                promocion.precio_original >
-                                    promocion.precio_final && (
-                                    <span className="text-xs font-bold text-muted-foreground line-through">
-                                        {promocion.moneda}
-                                        {Number(
-                                            promocion.precio_original,
-                                        ).toFixed(0)}
-                                    </span>
-                                )}
-                            <div className="flex items-baseline gap-1">
-                                <span className="text-2xl font-black text-foreground">
-                                    {promocion.precio_original
-                                        ? `${promocion.moneda}${Number(promocion.precio_final).toFixed(0)}`
-                                        : 'Descuento sobre tarifa vigente'}
-                                </span>
-                                <span className="text-xs font-bold text-muted-foreground">
-                                    {promocion.precio_original
-                                        ? '/ paquete'
-                                        : ''}
-                                </span>
-                            </div>
-                        </div>
+                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                    {promocion.descripcion}
+                </p>
 
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => alSeleccionar(promocion)}
-                            className="cursor-pointer rounded-full border-border text-xs font-bold hover:bg-muted"
-                        >
-                            <span>Detalles</span>
-                            <ArrowRight className="ml-1 size-3" />
-                        </Button>
+                <div className="mt-4">
+                    <PromocionDatos promocion={promocion} />
+                </div>
+
+                {incluidos > 0 && (
+                    <div className="mt-5 border-t border-border/70 pt-4">
+                        <PromocionIncluidos
+                            promocion={promocion}
+                            limite={CANTIDAD_INCLUIDOS_EN_TARJETA}
+                            compact
+                        />
                     </div>
+                )}
 
-                    <Link
-                        href={
-                            promocion.url_reserva ??
-                            `/promociones/${promocion.id}/reservar`
-                        }
-                        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-2.5 text-xs font-bold text-primary-foreground"
-                    >
-                        <ArrowRight className="size-4" />
-                        <span>Reservar esta oferta</span>
-                    </Link>
+                <div className="mt-auto pt-6">
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+                        <Link
+                            href={obtenerUrlDetallePromocion(promocion)}
+                            aria-label={`Ver detalles de ${promocion.nombre}`}
+                            className={buttonVariants({
+                                variant: 'outline',
+                                size: 'lg',
+                                className: 'min-h-11 rounded-xl px-4',
+                            })}
+                        >
+                            Detalles
+                        </Link>
+                        <Link
+                            href={urlReserva}
+                            aria-label={`Reservar ${promocion.nombre}`}
+                            className={buttonVariants({
+                                size: 'lg',
+                                className: 'min-h-11 rounded-xl px-4',
+                            })}
+                        >
+                            <Send className="mr-2 size-4" aria-hidden="true" />
+                            Reservar oferta
+                        </Link>
+                    </div>
                 </div>
             </div>
-        </div>
+        </article>
     );
-};
-
-export default PromocionCard;
+}

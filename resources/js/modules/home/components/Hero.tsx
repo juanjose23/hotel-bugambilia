@@ -1,48 +1,41 @@
-import { MapPin } from 'lucide-react';
-import type { CategoriaFiltro } from '@/modules/shared/types';
-import { HomeBusquedaForm } from './forms/HomeBusquedaForm';
+import { ArrowDown, Flower2 } from 'lucide-react';
 
-interface HeroProps {
-    nombre: string;
-    categorias: CategoriaFiltro[];
-    capacidades: number[];
-}
-
-export const Hero = ({ nombre, categorias, capacidades }: HeroProps) => {
+export function Hero({ nombre }: { nombre: string }) {
     return (
-        <section
-            aria-labelledby="titulo-hotel"
-            className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8"
-        >
-            <div className="grid overflow-hidden rounded-3xl bg-[var(--hotel-accent)] text-white md:min-h-[26rem] md:grid-cols-[0.9fr_1.1fr]">
-                <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:px-14">
-                    <p className="flex items-center gap-2 text-sm text-emerald-100">
-                        <MapPin className="size-4" aria-hidden="true" />
-                        <span>Estelí, Nicaragua</span>
+        <section aria-labelledby="titulo-hotel" className="home-masthead">
+            <div className="home-masthead-inner site-container">
+                <div className="home-masthead-copy">
+                    <p className="text-sm font-semibold text-primary">
+                        Estelí, Nicaragua
                     </p>
-                    <h1
-                        id="titulo-hotel"
-                        className="mt-4 max-w-[12ch] font-serif text-4xl leading-[1.03] font-semibold tracking-tight sm:text-5xl lg:text-6xl"
-                    >
+                    <h1 id="titulo-hotel" className="font-serif text-primary">
                         {nombre}
                     </h1>
-                    <p className="mt-4 max-w-sm text-sm leading-relaxed text-emerald-50 sm:text-base">
-                        Explora las habitaciones, la piscina y el Restaurante
-                        Absoluto. Consulta disponibilidad para tus fechas.
+                    <p className="mt-5 max-w-86 text-base leading-relaxed text-muted-foreground">
+                        Una tarde en la piscina, una buena mesa en Restaurante
+                        Absoluto y una habitación donde descansar.
                     </p>
+                    <a
+                        href="#seccion-habitaciones"
+                        className="home-reserve-link"
+                    >
+                        Explorar habitaciones{' '}
+                        <ArrowDown className="size-4" aria-hidden="true" />
+                    </a>
                 </div>
-                <img
-                    src="/images/hero-main.webp"
-                    alt="Fachada de Hotel Bugambilias"
-                    className="aspect-[16/9] h-full w-full object-cover md:aspect-auto"
-                    fetchPriority="high"
-                />
+                <figure className="home-masthead-frame">
+                    <img
+                        src="/images/pool-front-view.webp"
+                        alt="Piscina y patio de Hotel Bugambilias"
+                        fetchPriority="high"
+                        decoding="async"
+                        className="home-masthead-photo"
+                    />
+                    <span className="home-bracts" aria-hidden="true">
+                        <Flower2 />
+                    </span>
+                </figure>
             </div>
-
-            <HomeBusquedaForm
-                categorias={categorias}
-                capacidades={capacidades}
-            />
         </section>
     );
-};
+}

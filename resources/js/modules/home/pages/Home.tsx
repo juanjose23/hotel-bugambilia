@@ -1,32 +1,26 @@
-import { Head, Link } from '@inertiajs/react';
-import { Hotel, LayoutGrid, SlidersHorizontal } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { BookingCtaBanner } from '@/modules/home/components/BookingCtaBanner';
-import { CategoryBar } from '@/modules/home/components/CategoryBar';
-import { HomeTarifasTable } from '@/modules/home/components/data-table/HomeTarifasTable';
-import { FilterSheet } from '@/modules/home/components/FilterSheet';
-import { Hero } from '@/modules/home/components/Hero';
-import { ServicesSection } from '@/modules/home/components/ServicesSection';
-import { mapearResumenTarifasHome } from '@/modules/home/mappers';
-import type { PropiedadesHomePage } from '@/modules/home/types';
-import { CatalogEmptyState } from '@/modules/shared/components/CatalogEmptyState';
-import { RoomCard } from '@/modules/shared/components/RoomCard';
-import { Button, buttonVariants } from '@/modules/shared/components/ui/button';
-import { useFiltrosHabitaciones } from '@/modules/shared/hooks/useFiltrosHabitaciones';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { BookingCtaBanner } from '../components/BookingCtaBanner';
+import { CategoryBar } from '../components/CategoryBar';
+import { FilterSheet } from '../components/FilterSheet';
+import { HomeBusquedaForm } from '../components/forms/HomeBusquedaForm';
+import { HabitacionesSection } from '../components/HabitacionesSection';
+import { Hero } from '../components/Hero';
+import { PromocionesPortada } from '../components/PromocionesPortada';
+import { ServicesSection } from '../components/ServicesSection';
+import { FILTROS_HOME_POR_DEFECTO } from '../constants';
+import { useHomeHabitaciones } from '../hooks/useHomeHabitaciones';
+import type { HomePageProps } from '../interfaces';
+import '../home.css';
 
 export const Home = ({
     hotelInfo,
     habitaciones = [],
     servicios = [],
     espacios = [],
-    filtrosDisponibles = {
-        categorias: [],
-        servicios: [],
-        capacidades: [1, 2, 3, 4],
-        precioMin: 35,
-        precioMax: 150,
-    },
-}: PropiedadesHomePage) => {
+    promociones = [],
+    filtrosDisponibles = FILTROS_HOME_POR_DEFECTO,
+}: HomePageProps) => {
+    const { restaurante_activo } = usePage().props;
     const {
         filtros,
         setFiltros,
@@ -35,47 +29,29 @@ export const Home = ({
         totalFiltrosActivos,
         habitacionesFiltradas,
         manejarReset,
-    } = useFiltrosHabitaciones({ habitaciones, filtrosDisponibles });
+    } = useHomeHabitaciones({ habitaciones, filtrosDisponibles });
 
     const nombre =
         typeof hotelInfo?.nombre === 'string'
             ? hotelInfo.nombre
             : 'Hotel Bugambilias';
 
-    const [vistaMobileGrid, setVistaMobileGrid] = useState(false);
-    const resumenTarifas = useMemo(
-        () => mapearResumenTarifasHome(habitacionesFiltradas),
-        [habitacionesFiltradas],
-    );
-
     return (
-        <div className="min-h-screen bg-background font-sans">
-            <Head title="Habitaciones y reservas en Estelí">
+        <div className="home-landing">
+            <Head title="Habitaciones y promociones en Estelí">
                 <meta
                     name="description"
-                    content="Reserva en Hotel Bugambilias Estelí. Habitaciones de lujo, piscina tropical, restaurante Absoluto y servicio de primera categoría."
+                    content="Reserva en Hotel Bugambilias Estelí. Habitaciones de lujo, piscina tropical, restaurante Absoluto y promociones activas para tu estancia."
                 />
             </Head>
 
-            {/* Hero Principal con Cápsula de Búsqueda RHF */}
-            <Hero
-                nombre={nombre}
+            <Hero nombre={nombre} />
+            <HomeBusquedaForm
                 categorias={filtrosDisponibles.categorias}
                 capacidades={filtrosDisponibles.capacidades}
             />
+            <PromocionesPortada promociones={promociones} />
 
-            {/* Barra de Categorías Dinámicas con Botón de Filtros */}
-            <CategoryBar
-                categoriaActiva={filtros.categoria}
-                alSeleccionarCategoria={(cat) =>
-                    setFiltros((prev) => ({ ...prev, categoria: cat }))
-                }
-                categorias={filtrosDisponibles.categorias}
-                alAbrirFiltros={() => setSheetFiltrosAbierto(true)}
-                totalFiltrosActivos={totalFiltrosActivos}
-            />
-
-            {/* Sheet Lateral con Filtros Dinámicos */}
             <FilterSheet
                 abierto={sheetFiltrosAbierto}
                 alCerrar={() => setSheetFiltrosAbierto(false)}
@@ -86,112 +62,57 @@ export const Home = ({
                 totalResultados={habitacionesFiltradas.length}
             />
 
-            {/* Listado de Habitaciones con Soporte Anti-Scroll Móvil */}
-            <section
-                id="seccion-habitaciones"
-                aria-label="Catálogo de Habitaciones y Suites"
-                className="py-6 md:py-10"
+            <HabitacionesSection
+                habitaciones={habitacionesFiltradas}
+
+                alResetearFiltros={manejarReset}
             >
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="mb-5 flex items-center justify-between">
-                        <div>
-                            <h2 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                                Habitaciones y suites
-                            </h2>
-                            <p className="text-xs text-muted-foreground sm:text-sm">
-                                {habitacionesFiltradas.length}{' '}
-                                {habitacionesFiltradas.length === 1
-                                    ? 'habitación en el catálogo'
-                                    : 'habitaciones en el catálogo'}
-                            </p>
-                        </div>
+                <CategoryBar
+                    categoriaActiva={filtros.categoria}
+                    alSeleccionarCategoria={(categoria) =>
+                        setFiltros((previos) => ({ ...previos, categoria }))
+                    }
+                    categorias={filtrosDisponibles.categorias}
+                    alAbrirFiltros={() => setSheetFiltrosAbierto(true)}
+                    totalFiltrosActivos={totalFiltrosActivos}
+                />
+            </HabitacionesSection>
 
-                        {/* Botón de alternancia de vista móvil */}
-                        <div className="flex items-center gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="icon"
-                                onClick={() =>
-                                    setVistaMobileGrid(!vistaMobileGrid)
-                                }
-                                aria-label={
-                                    vistaMobileGrid
-                                        ? 'Cambiar a carrusel'
-                                        : 'Cambiar a cuadrícula'
-                                }
-                                className="flex size-9 rounded-full sm:hidden"
-                            >
-                                {vistaMobileGrid ? (
-                                    <SlidersHorizontal className="size-4" />
-                                ) : (
-                                    <LayoutGrid className="size-4" />
-                                )}
-                            </Button>
-                        </div>
-                    </div>
-
-                    {/* Estados de Resultados */}
-                    {habitacionesFiltradas.length === 0 ? (
-                        <CatalogEmptyState
-                            icon={<Hotel className="size-6" />}
-                            title="No se encontraron habitaciones"
-                            description="Prueba ajustando los filtros de precio, capacidad o amenidades."
-                            actionLabel="Restablecer filtros"
-                            onAction={manejarReset}
-                        />
-                    ) : (
-                        <div
-                            className={
-                                vistaMobileGrid
-                                    ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                                    : '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4'
-                            }
-                        >
-                            {habitacionesFiltradas.map((room) => (
-                                <div
-                                    key={room.id}
-                                    className={
-                                        vistaMobileGrid
-                                            ? 'min-w-0'
-                                            : 'w-[min(80vw,280px)] shrink-0 snap-center sm:w-auto'
-                                    }
-                                >
-                                    <RoomCard room={room} />
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Botón Ver Todas */}
-                    {habitacionesFiltradas.length > 0 && (
-                        <div className="mt-6 flex justify-center">
-                            <Link
-                                href="/habitaciones"
-                                className={buttonVariants({
-                                    variant: 'outline',
-                                    className:
-                                        'rounded-full px-6 text-xs font-semibold',
-                                })}
-                            >
-                                <Hotel className="size-3.5 text-primary" />
-                                <span>Ver todas las habitaciones</span>
-                            </Link>
-                        </div>
-                    )}
-
-                    {resumenTarifas.length > 0 && (
-                        <div className="mt-10">
-                            <HomeTarifasTable rows={resumenTarifas} />
-                        </div>
-                    )}
-                </div>
-            </section>
-
-            {/* Espacios Bugambilias & Amenidades desde BD */}
             <ServicesSection espacios={espacios} servicios={servicios} />
 
-            {/* Banner de Reserva Directa & Preguntas Frecuentes */}
+            {restaurante_activo && (
+                <section
+                    aria-labelledby="titulo-restaurante-home"
+                    className="site-container py-8 sm:py-12"
+                >
+                    <div className="grid overflow-hidden rounded-2xl bg-accent md:grid-cols-2">
+                        <img
+                            src="/images/restaurant-hero.jpg"
+                            alt="Restaurante Absoluto"
+                            loading="lazy"
+                            className="aspect-video h-full w-full object-cover md:aspect-auto"
+                        />
+                        <div className="grid content-center gap-4 p-6 sm:p-9">
+                            <h2
+                                id="titulo-restaurante-home"
+                                className="font-serif text-3xl sm:text-4xl"
+                            >
+                                Restaurante Absoluto
+                            </h2>
+                            <p className="text-muted-foreground">
+                                Consulta el menú, los horarios de servicio y la
+                                disponibilidad de mesas.
+                            </p>
+                            <Link
+                                href="/restaurante"
+                                className="inline-flex min-h-11 w-fit items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                            >
+                                Ver menú y horarios
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+            )}
             <BookingCtaBanner />
         </div>
     );

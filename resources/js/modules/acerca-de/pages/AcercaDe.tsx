@@ -1,32 +1,56 @@
 import { Head } from '@inertiajs/react';
-import { AcercaCta } from '@/modules/acerca-de/components/AcercaCta';
-import { AcercaHero } from '@/modules/acerca-de/components/AcercaHero';
-import { AcercaHistoria } from '@/modules/acerca-de/components/AcercaHistoria';
-import { AcercaInstalaciones } from '@/modules/acerca-de/components/AcercaInstalaciones';
-import { AcercaPilares } from '@/modules/acerca-de/components/AcercaPilares';
-import { AcercaStats } from '@/modules/acerca-de/components/AcercaStats';
+import { PromocionDestacadaDelMesSkeleton } from '@/modules/shared/components/skeletons';
+import { EquipoSection } from '../components/EquipoSection';
+import { GaleriaSection } from '../components/GaleriaSection';
+import { HeroAcercaDe } from '../components/HeroAcercaDe';
+import { HistoriaSection } from '../components/HistoriaSection';
+import { ValoresSection } from '../components/ValoresSection';
+import type { AcercaDePageProps } from '../types';
 
-export const AcercaDe = () => {
+export function AcercaDe(props: AcercaDePageProps) {
+    const {
+        hotelInfo = {},
+        historia = '',
+        mision = '',
+        vision = '',
+        valores = [],
+        equipo = [],
+        galeria = [],
+    } = props;
+
+    const nombre =
+        typeof hotelInfo?.['nombre'] === 'string'
+            ? (hotelInfo['nombre'] as string)
+            : 'Hotel Bugambilias';
+
+    if (!hotelInfo || Object.keys(hotelInfo).length === 0) {
+        return <PromocionDestacadaDelMesSkeleton />;
+    }
+
     return (
         <>
-            <Head>
-                <title>Acerca de Nosotros — Hotel Bugambilias Estelí</title>
+            <Head title="Nosotros - Hotel Bugambilias">
                 <meta
                     name="description"
-                    content="Descubre la historia, valores y hospitalidad de Hotel Bugambilias en Estelí, Nicaragua. Un refugio de descanso con jardines coloniales y atención personalizada."
+                    content="Conoce la historia, misión y valores de Hotel Bugambilias en Estelí. Conoce a nuestro equipo y nuestras instalaciones."
                 />
             </Head>
 
-            <div className="flex flex-col">
-                <AcercaHero />
-                <AcercaHistoria />
-                <AcercaPilares />
-                <AcercaStats />
-                <AcercaInstalaciones />
-                <AcercaCta />
-            </div>
+            <HeroAcercaDe nombre={nombre} historia={historia} />
+
+            <HistoriaSection
+                mision={mision}
+                vision={vision}
+                historia={historia}
+            />
+
+            <ValoresSection valores={valores} />
+
+            <EquipoSection equipo={equipo} />
+
+            <GaleriaSection galeria={galeria} />
         </>
     );
-};
+}
 
 export default AcercaDe;

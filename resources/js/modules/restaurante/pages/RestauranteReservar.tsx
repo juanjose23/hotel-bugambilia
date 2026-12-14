@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import {
     ArrowLeft,
     CheckCircle2,
@@ -9,8 +9,11 @@ import {
     UtensilsCrossed,
     ArrowRight,
 } from 'lucide-react';
+import { useState } from 'react';
 import { ReservaPasoCliente } from '@/modules/reservas/components/forms/ReservaPasoCliente';
+import { SelectorBeneficioAnticipo } from '@/modules/reservas/components/forms/SelectorBeneficioAnticipo';
 import { ReservaConfirmada } from '@/modules/reservas/components/ReservaConfirmada';
+import { useBeneficioAnticipo } from '@/modules/reservas/hooks/useBeneficioAnticipo';
 import { RestaurantePasoMesaHorario } from '@/modules/restaurante/components/reserva/RestaurantePasoMesaHorario';
 import { RestaurantePasoPreordenMenu } from '@/modules/restaurante/components/reserva/RestaurantePasoPreordenMenu';
 import { OCASIONES_RAPIDAS } from '@/modules/restaurante/constants';
@@ -21,7 +24,9 @@ import {
     BookingSummary,
     CompactBookingProgress,
 } from '@/modules/shared/components/booking';
+import { BookingHeading } from '@/modules/shared/components/booking/BookingHeading';
 import { Button } from '@/modules/shared/components/ui/button';
+import { useBookingStepFocus } from '@/modules/shared/hooks/useBookingStepFocus';
 
 const PASOS_RESTAURANTE = [
     { num: 1, title: 'Horario & Mesa', subtitle: 'Fecha y personas' },
@@ -47,7 +52,9 @@ export const RestauranteReservar = ({
         errorEnvio,
         fechaSeleccionada,
         horaSeleccionada,
+        duracionSeleccionada,
         adultosSeleccionados,
+        totalComensales,
         espacioIdSeleccionado,
         cambiarFecha,
         seleccionarHora,
@@ -70,11 +77,20 @@ export const RestauranteReservar = ({
         subtotalPreorden,
     } = useReservaFlujoReserva(menu, form);
 
+    const [pagarAnticipo, setPagarAnticipo] = useState(false);
+    const abonar = pagarAnticipo && subtotalPreorden > 0;
+    const anticipo = useBeneficioAnticipo(abonar, {
+        monto: subtotalPreorden,
+        fecha: fechaSeleccionada,
+    });
+
     const mesaAsignada = disponibilidad?.mesa_asignada?.nombre
         ? disponibilidad.mesa_asignada.nombre
         : disponibilidad?.requiere_union
           ? 'Mesa unida para grupo'
           : 'Mesa asignada automáticamente';
+
+    useBookingStepFocus(pasoActual, 'mesa-paso');
 
     const summaryRows = [
         {
@@ -89,7 +105,7 @@ export const RestauranteReservar = ({
         },
         {
             label: 'Comensales',
-            value: `${adultosSeleccionados} ${adultosSeleccionados === 1 ? 'persona' : 'personas'}`,
+            value: `${totalComensales} ${totalComensales === 1 ? 'persona' : 'personas'}`,
             icon: <Users className="size-3.5 text-muted-foreground" />,
         },
         {
@@ -118,23 +134,13 @@ export const RestauranteReservar = ({
                 />
             </Head>
 
-            <div className="site-container px-4 py-6 pb-28 sm:px-6 lg:max-w-6xl lg:pb-12">
-                {/* Cabecera retorno */}
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
-                    <Link
-                        href="/restaurante"
-                        className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                        <ArrowLeft className="size-4" />
-                        <span>Volver al Restaurante</span>
-                    </Link>
-
-                    <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-black text-primary">
-                        Reservación Gastronómica Inmediata
-                    </span>
-                </div>
-
-                <div className="mb-5 flex justify-end"></div>
+            <div className="booking-screen">
+                <BookingHeading
+                    title="Reserva tu mesa"
+                    resource={restaurante.nombre}
+                    backHref="/restaurante"
+                    backLabel="Volver al restaurante"
+                />
                 {/* Stepper Compacto */}
                 <div className="mb-8">
                     <CompactBookingProgress
@@ -164,7 +170,7 @@ export const RestauranteReservar = ({
                         }
                         subtitulo={reservaCreada.mensaje}
                         checkInDate={reservaCreada.fecha}
-                        guestCount={adultosSeleccionados}
+                        guestCount={totalComensales}
                         detalles={[
                             { label: 'Fecha', valor: reservaCreada.fecha },
                             { label: 'Horario', valor: reservaCreada.hora },
@@ -180,9 +186,13 @@ export const RestauranteReservar = ({
                         variante="pagina"
                     />
                 ) : (
-                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                    <div className="booking-grid">
                         {/* Columna Izquierda: Pasos de Reserva */}
-                        <div className="space-y-6 lg:col-span-8">
+                        <div
+                            id="mesa-paso"
+                            tabIndex={-1}
+                            className="min-w-0 scroll-mt-24 space-y-5 outline-none"
+                        >
                             {pasoActual === 1 && (
                                 <div
                                     className="space-y-6"
@@ -196,6 +206,11 @@ export const RestauranteReservar = ({
                                             cargandoDisponibilidad
                                         }
                                         horaSeleccionada={horaSeleccionada}
+                                        fechaSeleccionada={fechaSeleccionada}
+                                        totalComensales={totalComensales}
+                                        duracionSeleccionada={
+                                            duracionSeleccionada
+                                        }
                                         adultosSeleccionados={
                                             adultosSeleccionados
                                         }
@@ -216,7 +231,7 @@ export const RestauranteReservar = ({
                                     />
 
                                     {/* Botones de Navegación del Paso 1 */}
-                                    <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+                                    <div className="booking-actions justify-between">
                                         <div />
                                         <div className="flex flex-wrap items-center gap-2">
                                             <Button
@@ -232,7 +247,7 @@ export const RestauranteReservar = ({
                                             <Button
                                                 type="button"
                                                 onClick={() => irPaso(3)}
-                                                className="h-11 rounded-2xl bg-primary px-6 text-xs font-black text-primary-foreground shadow-md hover:bg-primary/90"
+                                                className="hidden min-h-11 lg:inline-flex"
                                             >
                                                 <span>
                                                     Continuar al contacto
@@ -267,7 +282,7 @@ export const RestauranteReservar = ({
                                     />
 
                                     {/* Botones de Navegación del Paso 2 */}
-                                    <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+                                    <div className="booking-actions justify-between">
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -292,8 +307,14 @@ export const RestauranteReservar = ({
 
                             {pasoActual === 3 && (
                                 <form
+                                    id="reserva-mesa"
                                     data-guia="reserva-mesa-contacto"
-                                    onSubmit={onSubmit}
+                                    onSubmit={onSubmit({
+                                        tipo: abonar ? 'abono_50' : 'sin_pago',
+                                        beneficio: abonar
+                                            ? anticipo.beneficio?.id
+                                            : undefined,
+                                    })}
                                     className="space-y-6"
                                 >
                                     <ReservaPasoCliente
@@ -307,13 +328,35 @@ export const RestauranteReservar = ({
                                         variante="pagina"
                                     />
 
+                                    {subtotalPreorden > 0 && (
+                                        <label className="flex items-center gap-2 text-sm">
+                                            <input
+                                                type="checkbox"
+                                                checked={pagarAnticipo}
+                                                onChange={(evento) =>
+                                                    setPagarAnticipo(
+                                                        evento.target.checked,
+                                                    )
+                                                }
+                                            />
+                                            Pagar un anticipo de la preorden
+                                        </label>
+                                    )}
+                                    {abonar && (
+                                        <SelectorBeneficioAnticipo
+                                            anticipo={anticipo}
+                                            total={subtotalPreorden}
+                                            moneda={menu[0]?.moneda}
+                                        />
+                                    )}
+
                                     {errorEnvio && (
                                         <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-xs font-bold text-destructive">
                                             {errorEnvio}
                                         </div>
                                     )}
 
-                                    <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+                                    <div className="booking-actions justify-between">
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -326,8 +369,10 @@ export const RestauranteReservar = ({
 
                                         <Button
                                             type="submit"
-                                            disabled={isSubmitting}
-                                            className="h-12 rounded-2xl bg-primary px-8 text-xs font-black text-primary-foreground shadow-lg hover:bg-primary/90"
+                                            disabled={
+                                                isSubmitting || !anticipo.listo
+                                            }
+                                            className="hidden min-h-11 lg:inline-flex"
                                         >
                                             {isSubmitting ? (
                                                 <>
@@ -352,14 +397,34 @@ export const RestauranteReservar = ({
                         </div>
 
                         {/* Columna Derecha: Sticky BookingSummary & Mobile Bottom Drawer */}
-                        <div className="lg:col-span-4">
+                        <div>
                             <BookingSummary
-                                title="Tu Mesa"
-                                subtitle="Reserva de cortesía en restaurante"
+                                title="Tu mesa"
                                 resourceName={restaurante.nombre}
-                                resourceCategory="Gastronomía & Cocina de Autor"
                                 rows={summaryRows}
                                 pricing={pricingData}
+                                mobileAction={
+                                    pasoActual === 3 ? (
+                                        <Button
+                                            type="submit"
+                                            form="reserva-mesa"
+                                            className="min-h-11"
+                                            disabled={
+                                                isSubmitting || !anticipo.listo
+                                            }
+                                        >
+                                            Confirmar
+                                        </Button>
+                                    ) : (
+                                        <Button
+                                            type="button"
+                                            className="min-h-11"
+                                            onClick={() => irPaso(3)}
+                                        >
+                                            Continuar
+                                        </Button>
+                                    )
+                                }
                                 guarantees={[
                                     'Sin costo por reservación de mesa',
                                     'Mesa reservada y lista a tu llegada',

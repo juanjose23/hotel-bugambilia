@@ -21,7 +21,7 @@ final class ObtenerPedidosPortalClienteQuery
 
         /** @var Builder<Pedido> $query */
         $query = Pedido::with([
-            'items.plato.precios.moneda',
+            'items.plato:id,nombre',
             'mesa',
             'cuenta',
         ])->orderBy('id', 'desc');

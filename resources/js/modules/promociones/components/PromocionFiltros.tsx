@@ -1,117 +1,154 @@
-import { Search, X, SlidersHorizontal, RotateCcw } from 'lucide-react';
-import type { SubmitEvent } from 'react';
+import { Loader2, RotateCcw, Search, X } from 'lucide-react';
+import type { UseFormReturn } from 'react-hook-form';
 import { Button } from '@/modules/shared/components/ui/button';
 import { Input } from '@/modules/shared/components/ui/input';
+import { CATEGORIA_TODAS_PROMOCIONES } from '../constants';
+import type { PromocionFiltrosValues } from '../schemas/promocionFiltrosSchema';
 
 interface PromocionFiltrosProps {
+    form: UseFormReturn<PromocionFiltrosValues>;
     categorias: string[];
     categoriaActiva: string;
-    alSeleccionarCategoria: (cat: string) => void;
     busqueda: string;
-    alCambiarBusqueda: (val: string) => void;
-    alBuscar: (e: SubmitEvent<HTMLFormElement>) => void;
-    alLimpiar: () => void;
     totalResultados: number;
+    isSubmitting: boolean;
+    alBuscar: () => void;
+    alSeleccionarCategoria: (categoria: string) => void;
+    alLimpiarBusqueda: () => void;
+    alLimpiar: () => void;
 }
 
-export const PromocionFiltros = ({
+export function PromocionFiltros({
+    form,
     categorias,
     categoriaActiva,
-    alSeleccionarCategoria,
     busqueda,
-    alCambiarBusqueda,
-    alBuscar,
-    alLimpiar,
     totalResultados,
-}: PromocionFiltrosProps) => {
-    const todasLasCategorias = [
-        'todas',
-        ...(categorias.length > 0
-            ? categorias
-            : ['Temporada', 'Fin de Semana', 'Corporativo', 'Romántico']),
-    ];
+    isSubmitting,
+    alBuscar,
+    alSeleccionarCategoria,
+    alLimpiarBusqueda,
+    alLimpiar,
+}: PromocionFiltrosProps) {
+    const opciones = [CATEGORIA_TODAS_PROMOCIONES, ...categorias];
+    const tieneFiltros =
+        categoriaActiva !== CATEGORIA_TODAS_PROMOCIONES || busqueda !== '';
 
     return (
-        <div className="sticky top-16 z-20 border-b border-border bg-card/85 py-3.5 backdrop-blur-xl transition-colors">
-            <div className="container mx-auto flex flex-col gap-3 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-                {/* Selector de Categorías Horizontal */}
-                <div className="-mx-4 flex scrollbar-none items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
-                    {todasLasCategorias.map((cat) => {
-                        const activa =
-                            categoriaActiva.toLowerCase() === cat.toLowerCase();
-
-                        return (
-                            <Button
-                                key={cat}
-                                type="button"
-                                variant={activa ? 'default' : 'secondary'}
-                                size="sm"
-                                onClick={() => alSeleccionarCategoria(cat)}
-                                className={`h-7 shrink-0 rounded-full px-4 text-xs font-black transition-all ${
-                                    activa
-                                        ? 'shadow-xs'
-                                        : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
-                                }`}
-                            >
-                                {cat === 'todas'
-                                    ? 'Todas las Promociones'
-                                    : cat}
-                            </Button>
-                        );
-                    })}
-                </div>
-
-                {/* Barra de Búsqueda y Resultados */}
-                <div className="flex items-center gap-3">
+        <section
+            aria-label="Filtrar promociones"
+            className="mt-5 border-y border-border bg-background md:sticky md:top-16 md:z-20 md:bg-background/95 md:backdrop-blur-xl"
+        >
+            <div className="site-container py-4">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <form
-                        onSubmit={alBuscar}
-                        className="relative flex w-full items-center sm:w-64"
+                        action="/promociones"
+                        method="get"
+                        role="search"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            alBuscar();
+                        }}
+                        className="flex w-full gap-2 lg:order-2 lg:w-auto"
                     >
-                        <Search className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" />
-                        <Input
-                            type="text"
-                            value={busqueda}
-                            onChange={(e) => alCambiarBusqueda(e.target.value)}
-                            placeholder="Buscar oferta o paquete..."
-                            className="h-9 rounded-full bg-background pr-8 pl-8.5 text-xs font-medium shadow-xs focus-visible:ring-1 focus-visible:ring-primary"
-                        />
-                        {busqueda && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={alLimpiar}
-                                className="absolute right-1 size-6 rounded-full p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                            >
-                                <X className="size-3.5" />
-                            </Button>
-                        )}
+                        <div className="relative min-w-0 flex-1 lg:w-72">
+                            <Search
+                                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            <Input
+                                type="search"
+                                placeholder="Buscar una oferta"
+                                aria-label="Buscar una oferta"
+                                aria-invalid={Boolean(
+                                    form.formState.errors.buscar,
+                                )}
+                                className="h-11 rounded-xl bg-card pr-10 pl-10 text-sm"
+                                {...form.register('buscar')}
+                            />
+                            {busqueda && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-lg"
+                                    onClick={alLimpiarBusqueda}
+                                    aria-label="Limpiar búsqueda"
+                                    className="absolute top-1/2 right-0 size-11 -translate-y-1/2 rounded-xl"
+                                >
+                                    <X className="size-4" />
+                                </Button>
+                            )}
+                        </div>
+                        <Button
+                            type="submit"
+                            size="icon-lg"
+                            disabled={isSubmitting}
+                            aria-label="Aplicar búsqueda"
+                            className="size-11 shrink-0 rounded-xl"
+                        >
+                            {isSubmitting ? (
+                                <Loader2 className="size-4 animate-spin" />
+                            ) : (
+                                <Search className="size-4" />
+                            )}
+                        </Button>
                     </form>
 
-                    {(categoriaActiva !== 'todas' || busqueda !== '') && (
+                    <div className="-mx-4 flex scrollbar-none items-center gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:order-1 lg:mx-0 lg:px-0 lg:pb-0">
+                        {opciones.map((categoria) => {
+                            const activa =
+                                categoriaActiva.toLowerCase() ===
+                                categoria.toLowerCase();
+
+                            return (
+                                <Button
+                                    key={categoria}
+                                    type="button"
+                                    variant={activa ? 'default' : 'secondary'}
+                                    disabled={isSubmitting}
+                                    aria-pressed={activa}
+                                    onClick={() =>
+                                        alSeleccionarCategoria(categoria)
+                                    }
+                                    className="min-h-11 shrink-0 rounded-full px-4 text-xs font-semibold whitespace-nowrap"
+                                >
+                                    {categoria === CATEGORIA_TODAS_PROMOCIONES
+                                        ? 'Todas'
+                                        : categoria}
+                                </Button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {form.formState.errors.buscar && (
+                    <p role="alert" className="mt-2 text-xs text-destructive">
+                        {form.formState.errors.buscar.message}
+                    </p>
+                )}
+
+                <div className="mt-3 flex min-h-6 items-center justify-between gap-3 text-xs text-muted-foreground">
+                    <p aria-live="polite" className="tabular-nums">
+                        {totalResultados}{' '}
+                        {totalResultados === 1 ? 'oferta' : 'ofertas'}
+                    </p>
+                    {tieneFiltros && (
                         <Button
                             type="button"
                             variant="ghost"
                             size="sm"
                             onClick={alLimpiar}
-                            className="h-9 cursor-pointer rounded-full px-2.5 text-xs font-bold text-muted-foreground hover:text-foreground"
+                            disabled={isSubmitting}
+                            className="min-h-11 rounded-full px-2.5 text-xs sm:min-h-8"
                         >
                             <RotateCcw className="size-3.5" />
-                            <span className="hidden sm:inline">Limpiar</span>
+                            <span>Limpiar filtros</span>
                         </Button>
                     )}
-
-                    <div className="hidden items-center gap-1.5 text-xs font-bold text-muted-foreground sm:flex">
-                        <SlidersHorizontal className="size-3 text-primary" />
-                        <span>
-                            {totalResultados}{' '}
-                            {totalResultados === 1 ? 'oferta' : 'ofertas'}
-                        </span>
-                    </div>
                 </div>
             </div>
-        </div>
+        </section>
     );
-};
+}
 
 export default PromocionFiltros;

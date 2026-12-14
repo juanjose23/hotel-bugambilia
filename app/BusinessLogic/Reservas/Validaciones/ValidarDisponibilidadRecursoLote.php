@@ -27,9 +27,9 @@ final readonly class ValidarDisponibilidadRecursoLote
     /**
      * Valida y resuelve recursos adicionales en lote.
      *
-     * @param  array<int, array{habitacion_id: int, precio: float}>  $habitaciones
-     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float}>  $servicios
-     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float}>  $espacios
+     * @param  array<int, array{habitacion_id: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $habitaciones
+     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $servicios
+     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $espacios
      * @return array<int, RecursoReservable> Recursos resueltos indexados por posición global
      *
      * @throws InvalidArgumentException si algún recurso con control de disponibilidad tiene conflicto
@@ -56,7 +56,28 @@ final readonly class ValidarDisponibilidadRecursoLote
 
         $this->reservas->bloquearRecursosReservables($recursoIds);
 
-        $conflictos = $this->disponibilidadRecursos->existenConflictosLote($recursoIds, $inicio, $fin, $reservaExcluidaId);
+        $items = array_merge(array_values($habitaciones), array_values($servicios), array_values($espacios));
+        $grupos = [];
+        foreach ($recursos as $indice => $recurso) {
+            $periodo = $items[$indice]['periodo'] ?? null;
+            $desde = $periodo['inicio'] ?? $inicio;
+            $hasta = $periodo['fin'] ?? $fin;
+            if ($periodo !== null && $recurso->control_disponibilidad === ControlDisponibilidad::FECHAS) {
+                $desde = $desde->setTime(0, 0);
+                $hasta = $desde->modify('+1 day');
+            }
+
+            $clave = $desde->getTimestamp().':'.$hasta->getTimestamp();
+            $grupos[$clave]['inicio'] = $desde;
+            $grupos[$clave]['fin'] = $hasta;
+            $grupos[$clave]['ids'][] = $recurso->id;
+        }
+        $conflictos = [];
+        foreach ($grupos as $grupo) {
+            $conflictos += $this->disponibilidadRecursos->existenConflictosLote(
+                $grupo['ids'], $grupo['inicio'], $grupo['fin'], $reservaExcluidaId,
+            );
+        }
 
         foreach ($recursos as $recurso) {
             if ($recurso->estado !== EstadoRecursoReservable::ACTIVO) {
@@ -82,9 +103,9 @@ final readonly class ValidarDisponibilidadRecursoLote
     /**
      * Construye la lista unificada de solicitudes respetando los índices globales.
      *
-     * @param  array<int, array{habitacion_id: int, precio: float}>  $habitaciones
-     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float}>  $servicios
-     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float}>  $espacios
+     * @param  array<int, array{habitacion_id: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $habitaciones
+     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $servicios
+     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $espacios
      * @return array<int, array{tipo: TipoReserva, entidad_id: int}>
      */
     private function construirSolicitudes(array $habitaciones, array $servicios, array $espacios): array

@@ -25,10 +25,14 @@ final readonly class ResolverClienteDeCuenta
             return $persona->cliente;
         }
 
-        return DB::transaction(function () use ($persona): Cliente {
+        $cliente = DB::transaction(function () use ($persona): Cliente {
             $titular = Persona::query()->lockForUpdate()->findOrFail($persona->id);
 
             return $this->clientes->crearORecuperarDesdePersona($titular, []);
         });
+
+        $persona->setRelation('cliente', $cliente);
+
+        return $cliente;
     }
 }

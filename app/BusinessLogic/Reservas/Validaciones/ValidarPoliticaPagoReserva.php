@@ -68,7 +68,7 @@ final class ValidarPoliticaPagoReserva
         if ($tipoPago === TipoPagoReserva::ABONO_50 && $reserva->porcentaje_anticipo !== null) {
             $porcentaje = (float) $reserva->porcentaje_anticipo;
 
-            if ($porcentaje > 0.0 && $porcentaje <= 100.0) {
+            if ($porcentaje >= 0.0 && $porcentaje <= 100.0) {
                 return round($totalReserva * $porcentaje / 100, 2);
             }
         }

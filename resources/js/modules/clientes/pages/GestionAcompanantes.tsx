@@ -45,16 +45,17 @@ export const GestionAcompanantes = ({ reserva }: GestionAcompanantesProps) => {
                 />
             </Head>
 
-            <div className="mx-auto max-w-4xl space-y-8 p-5 sm:p-8 lg:p-10">
+            <div className="portal-page">
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-6">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
                         <Link
+                            aria-label="Volver a la reserva"
                             href={`/portal/reservas/${reserva.id}`}
                             className={buttonVariants({
                                 variant: 'ghost',
                                 size: 'icon',
-                                className: 'rounded-xl',
+                                className: 'size-11 shrink-0 rounded-xl',
                             })}
                         >
                             <ArrowLeft className="size-5" />
@@ -70,13 +71,13 @@ export const GestionAcompanantes = ({ reserva }: GestionAcompanantesProps) => {
                                 </span>
                             </div>
                             <h1 className="mt-0.5 text-xl font-black text-foreground sm:text-2xl">
-                                Registro de Acompañantes
+                                Acompañantes
                             </h1>
                         </div>
                     </div>
                 </div>
 
-                <div className="space-y-6 rounded-3xl border border-border/70 bg-card p-6 shadow-xs sm:p-8">
+                <div className="portal-panel space-y-5">
                     <div className="border-b border-border/40 pb-4">
                         <p className="text-xs leading-relaxed text-muted-foreground">
                             Ingresa los nombres y datos de las personas que se

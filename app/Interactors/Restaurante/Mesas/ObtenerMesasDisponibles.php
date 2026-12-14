@@ -10,12 +10,15 @@ use App\Enums\Reservas\ControlDisponibilidad;
 use App\Enums\Reservas\TipoReserva;
 use App\Presenters\Restaurante\MesaDisponiblePresenter;
 use App\Repository\Models\Espacios\Espacio;
+use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
 use App\Repository\Persistencia\Restaurante\RestauranteRepositorioInterface;
 use App\Repository\Queries\Reservas\DisponibilidadRecursoQuery;
 use App\Repository\Queries\Restaurante\Mesas\ObtenerMesasActivasQuery;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
+use Illuminate\Support\Collection;
 
 final readonly class ObtenerMesasDisponibles
 {
@@ -49,9 +52,10 @@ final readonly class ObtenerMesasDisponibles
         string $hora = '',
         int $duracionHoras = 1,
         int $comensales = 2,
+        ?int $mesaId = null,
     ): array {
         $fechaCarbon = Carbon::parse($fecha)->startOfDay();
-        $horasCatalogo = $this->generarSlots->ejecutar($this->metaDatosRestaurante());
+        $horasCatalogo = $this->horariosBase();
         $hora = $hora !== '' ? $hora : ($horasCatalogo[0]['hora'] ?? '13:00');
 
         $mesas = $this->obtenerMesasActivas->ejecutar();
@@ -106,18 +110,17 @@ final readonly class ObtenerMesasDisponibles
             $slotInicio = new DateTimeImmutable($fechaCarbon->format('Y-m-d').' '.$slot['hora']);
             $slotFin = $slotInicio->modify("+{$duracionHoras} hours");
 
-            $libresEnHorario = collect();
+            $libresEnHorario = [];
             if (Carbon::instance($slotInicio)->greaterThanOrEqualTo(now())) {
                 foreach ($mesas as $m) {
                     $rec = $recursos[$m->id];
                     if ($rec->control_disponibilidad === ControlDisponibilidad::SIN_BLOQUEO
                         || ! $this->disponibilidadQuery->existeConflicto((int) $rec->id, $slotInicio, $slotFin)) {
-                        $libresEnHorario->push($m);
+                        $libresEnHorario[] = $m;
                     }
                 }
             }
-            $asignacionHorario = $this->resolverUnionMesas->seleccionarMejorAsignacion($comensales, $libresEnHorario);
-            $alMenosUnaLibre = $asignacionHorario['mesa_principal'] instanceof Espacio;
+            $alMenosUnaLibre = $this->tieneMesaParaGrupo(collect($libresEnHorario), $comensales, $mesaId);
 
             $horariosDisponibles[] = [
                 'hora' => $slot['hora'],
@@ -141,9 +144,87 @@ final readonly class ObtenerMesasDisponibles
         ];
     }
 
+    /** @return list<string> */
+    public function diasAgotados(
+        CarbonImmutable $inicio,
+        CarbonImmutable $fin,
+        int $duracionHoras,
+        int $comensales,
+        ?int $mesaId = null,
+    ): array {
+        $mesas = $this->obtenerMesasActivas->ejecutar()->loadMissing('reservable')->keyBy('id');
+        $bloqueables = [];
+        foreach ($mesas as $mesa) {
+            $recurso = $mesa->getRelation('reservable');
+            if ($recurso instanceof RecursoReservable
+                && $recurso->control_disponibilidad !== ControlDisponibilidad::SIN_BLOQUEO) {
+                $bloqueables[] = $recurso->id;
+            }
+        }
+        $ocupacion = $this->disponibilidadQuery->intervalosOcupados($bloqueables, $inicio, $fin->addHours($duracionHoras));
+        $horarios = $this->horariosBase();
+        $agotados = [];
+        $ahora = now();
+
+        for ($fecha = $inicio; $fecha < $fin; $fecha = $fecha->addDay()) {
+            foreach ($horarios as $horario) {
+                $entrada = $fecha->setTimeFromTimeString($horario['hora']);
+                if ($entrada < $ahora) {
+                    continue;
+                }
+                $salida = $entrada->addHours($duracionHoras);
+                $libres = $mesas->filter(function (Espacio $mesa) use ($ocupacion, $entrada, $salida): bool {
+                    foreach ($ocupacion[$mesa->reservable_id] ?? [] as [$desde, $hasta]) {
+                        if ($desde < $salida && ($hasta === null || $hasta > $entrada)) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                });
+
+                if ($this->tieneMesaParaGrupo($libres, $comensales, $mesaId)) {
+                    continue 2;
+                }
+            }
+
+            $agotados[] = $fecha->toDateString();
+        }
+
+        return $agotados;
+    }
+
     /**
-     * @return array<string, mixed>
+     * @param  Collection<int, Espacio>  $libres
      */
+    private function tieneMesaParaGrupo(Collection $libres, int $comensales, ?int $mesaId): bool
+    {
+        if ($mesaId === null) {
+            return $this->resolverUnionMesas->seleccionarMejorAsignacion($comensales, $libres)['mesa_principal'] instanceof Espacio;
+        }
+
+        $principal = $libres->firstWhere('id', $mesaId);
+        if (! $principal instanceof Espacio) {
+            return false;
+        }
+
+        $union = $this->resolverUnionMesas->resolver($principal, $comensales, $libres);
+        $capacidadUnidas = 0;
+
+        foreach ($libres->whereIn('id', $union) as $mesa) {
+            $capacidadUnidas += $mesa->capacidad_personas;
+        }
+
+        return $principal->capacidad_personas + $capacidadUnidas >= $comensales;
+    }
+
+    /** @return list<array{hora: string, turno: string}> */
+    public function horariosBase(): array
+    {
+        return $this->generarSlots->ejecutar($this->metaDatosRestaurante());
+    }
+
+    /** @return array<string, mixed> */
     private function metaDatosRestaurante(): array
     {
         $restaurante = $this->restauranteRepositorio->obtenerRestaurantePublico();

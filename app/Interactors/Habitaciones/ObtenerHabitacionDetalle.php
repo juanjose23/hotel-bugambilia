@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interactors\Habitaciones;
 
+use App\Enums\Reservas\TipoPagoReserva;
 use App\Presenters\Habitaciones\HabitacionDetallePresenter;
 use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Models\Servicios\Servicio;
@@ -28,7 +29,9 @@ final readonly class ObtenerHabitacionDetalle
      *     similarRooms: array<int, array<string, mixed>>,
      *     serviciosDisponibles: array<int, array{id: int, nombre: string, precio: float, moneda: string, descripcion: string}>,
      *     beneficiosCliente: array<int, array{id: int, nombre: string, tipo: string, valor: float, es_porcentaje: bool, descripcion: string}>,
-     *     diasAgotados: array<int, string>
+     *     diasAgotados: array<int, string>,
+     *     porcentaje_anticipo: float,
+     *     puede_coordinar_pago_hotel: bool
      * }
      */
     public function ejecutar(string $slug): array
@@ -41,10 +44,11 @@ final readonly class ObtenerHabitacionDetalle
 
         $cliente = Auth::user()?->persona?->cliente;
         $beneficios = [];
+        $porcentajeAnticipo = TipoPagoReserva::porcentajeAnticipoBase();
 
         if ($cliente !== null) {
-            $beneficios = $this->obtenerBeneficios
-                ->paraCliente($cliente, ['categoria_habitacion_id' => $habitacion->categoria_id])
+            $elegibles = $this->obtenerBeneficios->paraCliente($cliente, ['categoria_habitacion_id' => $habitacion->categoria_id]);
+            $beneficios = $elegibles
                 ->map(fn ($b): array => [
                     'id' => (int) $b->id,
                     'nombre' => (string) ($b->nombre ?: ($b->promocion->nombre ?? $b->tipo->getLabel())),
@@ -82,6 +86,8 @@ final readonly class ObtenerHabitacionDetalle
             'similarRooms' => $this->presenter->similares($habitacion),
             'serviciosDisponibles' => $serviciosDisponibles,
             'beneficiosCliente' => $beneficios,
+            'porcentaje_anticipo' => $porcentajeAnticipo,
+            'puede_coordinar_pago_hotel' => $cliente !== null && $cliente->puede_coordinar_pago_hotel,
             'diasAgotados' => $disponibilidad['dias_agotados'],
         ];
     }

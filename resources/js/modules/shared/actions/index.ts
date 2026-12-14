@@ -9,7 +9,7 @@ export const navegarConFiltros = (
         preserveScroll: true,
         replace: true,
     });
-}
+};
 
 export function abrirEnNuevaPestana(url: string): void {
     if (typeof window === 'undefined') {

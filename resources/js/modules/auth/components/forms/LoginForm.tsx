@@ -1,262 +1,238 @@
 import { Link } from '@inertiajs/react';
-import {
-    Mail,
-    Lock,
-    Eye,
-    EyeOff,
-    Loader2,
-    KeyRound,
-    Search,
-    ArrowRight,
-    UserCheck,
-} from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useAccesoCodigoForm } from '@/modules/clientes/hooks/useAccesoCodigoForm';
 import { Button } from '@/modules/shared/components/ui/button';
 import { Checkbox } from '@/modules/shared/components/ui/checkbox';
+import {
+    Field,
+    FieldError,
+    FieldLabel,
+    FieldSeparator,
+} from '@/modules/shared/components/ui/field';
 import { Input } from '@/modules/shared/components/ui/input';
+import {
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+} from '@/modules/shared/components/ui/tabs';
 import { useLoginForm } from '../../hooks/useLoginForm';
 import { GoogleButton } from '../GoogleButton';
 
-export const LoginForm = () => {
-    const [metodo, setMetodo] = useState<'password' | 'codigo'>('password');
+export function LoginForm() {
     const [mostrarContrasena, setMostrarContrasena] = useState(false);
-
-    // Formulario de login normal
-    const {
-        register: registerLogin,
-        handleSubmit: handleLoginSubmit,
-        setValue: setLoginValue,
-        watch: watchLogin,
-        errors: errorsLogin,
-        isSubmitting: isSubmittingLogin,
-    } = useLoginForm();
-
-    // Formulario de código de reserva
-    const {
-        register: registerCodigo,
-        handleSubmit: handleCodigoSubmit,
-        errors: errorsCodigo,
-        isSubmitting: isSubmittingCodigo,
-    } = useAccesoCodigoForm();
-
-    const remember = watchLogin('remember');
+    const cuenta = useLoginForm();
+    const reserva = useAccesoCodigoForm();
 
     return (
-        <div className="space-y-4">
-            {/* Tabs de Selección de Método de Autenticación */}
-            <div className="grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1 dark:bg-zinc-800/80">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setMetodo('password')}
-                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition-all ${
-                        metodo === 'password'
-                            ? 'bg-card text-foreground shadow-sm hover:bg-card/90'
-                            : 'text-muted-foreground hover:text-foreground'
-                    }`}
+        <div className="space-y-5">
+            <Tabs defaultValue="password">
+                <TabsList
+                    aria-label="Método de acceso"
+                    className="grid h-auto w-full grid-cols-2 rounded-sm border border-border p-1"
                 >
-                    <UserCheck className="size-3.5" />
-                    <span>Contraseña</span>
-                </Button>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setMetodo('codigo')}
-                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition-all ${
-                        metodo === 'codigo'
-                            ? 'bg-card text-foreground shadow-sm hover:bg-card/90'
-                            : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                    <KeyRound className="size-3.5" />
-                    <span>Código Reserva</span>
-                </Button>
-            </div>
-
-            {metodo === 'password' ? (
-                /* FORMULARIO LOGIN TRADICIONAL */
-                <form
-                    onSubmit={handleLoginSubmit}
-                    noValidate
-                    className="space-y-4"
-                >
-                    {/* Campo Correo Electrónico */}
-                    <div className="space-y-1">
-                        <div className="relative">
-                            <Mail className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <TabsTrigger
+                        value="password"
+                        className="min-h-11 rounded-sm px-1 text-sm"
+                    >
+                        Cuenta
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="codigo"
+                        className="min-h-11 rounded-sm px-1 text-sm"
+                    >
+                        Código de reserva
+                    </TabsTrigger>
+                </TabsList>
+                <TabsContent value="password">
+                    <form
+                        onSubmit={cuenta.handleSubmit}
+                        noValidate
+                        className="space-y-4"
+                    >
+                        <Field
+                            data-invalid={!!cuenta.errors.email}
+                            className="gap-2"
+                        >
+                            <FieldLabel htmlFor="email">
+                                Correo electrónico
+                            </FieldLabel>
                             <Input
                                 id="email"
                                 type="email"
                                 autoComplete="email"
-                                autoFocus
-                                placeholder="Correo Electrónico"
-                                {...registerLogin('email')}
-                                className="h-11 rounded-full border-0 bg-slate-100 pr-4 pl-11 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                            />
-                        </div>
-                        {errorsLogin.email && (
-                            <p className="px-3 text-[11px] font-bold text-destructive">
-                                {errorsLogin.email.message}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Campo Contraseña */}
-                    <div className="space-y-1">
-                        <div className="relative">
-                            <Lock className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                id="password"
-                                type={mostrarContrasena ? 'text' : 'password'}
-                                autoComplete="current-password"
-                                placeholder="Contraseña"
-                                {...registerLogin('password')}
-                                className="h-11 rounded-full border-0 bg-slate-100 pr-11 pl-11 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                            />
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                    setMostrarContrasena(!mostrarContrasena)
+                                aria-invalid={!!cuenta.errors.email}
+                                aria-describedby={
+                                    cuenta.errors.email
+                                        ? 'login-email-error'
+                                        : undefined
                                 }
-                                className="absolute top-1/2 right-2 size-7 -translate-y-1/2 rounded-full p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                                aria-label={
-                                    mostrarContrasena
-                                        ? 'Ocultar contraseña'
-                                        : 'Mostrar contraseña'
-                                }
-                            >
-                                {mostrarContrasena ? (
-                                    <EyeOff className="size-4" />
-                                ) : (
-                                    <Eye className="size-4" />
-                                )}
-                            </Button>
-                        </div>
-                        {errorsLogin.password && (
-                            <p className="px-3 text-[11px] font-bold text-destructive">
-                                {errorsLogin.password.message}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Recordar Sesión */}
-                    <div className="flex items-center justify-between px-1">
+                                className="h-11"
+                                {...cuenta.register('email')}
+                            />
+                            <FieldError
+                                id="login-email-error"
+                                errors={[cuenta.errors.email]}
+                            />
+                        </Field>
+                        <Field
+                            data-invalid={!!cuenta.errors.password}
+                            className="gap-2"
+                        >
+                            <FieldLabel htmlFor="password">
+                                Contraseña
+                            </FieldLabel>
+                            <div className="relative">
+                                <Input
+                                    id="password"
+                                    type={
+                                        mostrarContrasena ? 'text' : 'password'
+                                    }
+                                    autoComplete="current-password"
+                                    aria-invalid={!!cuenta.errors.password}
+                                    aria-describedby={
+                                        cuenta.errors.password
+                                            ? 'login-password-error'
+                                            : undefined
+                                    }
+                                    className="h-11 pr-12"
+                                    {...cuenta.register('password')}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                        setMostrarContrasena(
+                                            (visible) => !visible,
+                                        )
+                                    }
+                                    aria-label={
+                                        mostrarContrasena
+                                            ? 'Ocultar contraseña'
+                                            : 'Mostrar contraseña'
+                                    }
+                                    className="absolute inset-y-0 right-0 h-full w-11"
+                                >
+                                    {mostrarContrasena ? (
+                                        <EyeOff aria-hidden="true" />
+                                    ) : (
+                                        <Eye aria-hidden="true" />
+                                    )}
+                                </Button>
+                            </div>
+                            <FieldError
+                                id="login-password-error"
+                                errors={[cuenta.errors.password]}
+                            />
+                        </Field>
                         <div className="flex items-center gap-2">
                             <Checkbox
                                 id="remember"
-                                checked={remember}
+                                checked={cuenta.watch('remember')}
                                 onCheckedChange={(checked) =>
-                                    setLoginValue('remember', !!checked)
+                                    cuenta.setValue(
+                                        'remember',
+                                        checked === true,
+                                    )
                                 }
                             />
-                            <label
-                                htmlFor="remember"
-                                className="cursor-pointer text-xs font-medium text-muted-foreground select-none"
-                            >
+                            <FieldLabel htmlFor="remember">
                                 Recordar mi sesión
-                            </label>
+                            </FieldLabel>
                         </div>
-                    </div>
-
-                    {/* Botón Principal Iniciar Sesión */}
-                    <Button
-                        type="submit"
-                        disabled={isSubmittingLogin}
-                        className="mt-2 h-11 w-full cursor-pointer rounded-full bg-primary text-xs font-black text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                        <Button
+                            type="submit"
+                            size="lg"
+                            disabled={cuenta.isSubmitting}
+                            className="h-11 w-full rounded-sm"
+                        >
+                            {cuenta.isSubmitting && (
+                                <Loader2
+                                    className="animate-spin"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            {cuenta.isSubmitting
+                                ? 'Iniciando sesión…'
+                                : 'Iniciar sesión'}
+                        </Button>
+                    </form>
+                    <FieldError>
+                        {cuenta.errors.root?.['envio']?.message ||
+                            cuenta.errorServidor}
+                    </FieldError>
+                    <FieldSeparator className="my-5 [&>[data-slot=separator]]:h-px">
+                        o
+                    </FieldSeparator>
+                    <GoogleButton variante="completo" />
+                </TabsContent>
+                <TabsContent value="codigo">
+                    <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+                        Encuentra el código en tu confirmación para consultar la
+                        reserva.
+                    </p>
+                    <form
+                        onSubmit={reserva.handleSubmit}
+                        noValidate
+                        className="space-y-4"
                     >
-                        {isSubmittingLogin ? (
-                            <>
-                                <Loader2 className="mr-2 size-4 animate-spin" />
-                                <span>Iniciando sesión...</span>
-                            </>
-                        ) : (
-                            <span>Iniciar Sesión</span>
-                        )}
-                    </Button>
-                </form>
-            ) : (
-                /* FORMULARIO ACCESO RÁPIDO CON CÓDIGO DE RESERVA */
-                <form
-                    onSubmit={handleCodigoSubmit}
-                    noValidate
-                    className="space-y-4"
-                >
-                    <div className="rounded-2xl bg-secondary/40 p-3 text-center">
-                        <p className="text-xs text-muted-foreground">
-                            Ingresa el código de confirmación de tu reserva para
-                            acceder de inmediato a tu portal y estancia.
-                        </p>
-                    </div>
-
-                    <div className="space-y-1">
-                        <div className="relative">
-                            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Field
+                            data-invalid={!!reserva.errors.codigo}
+                            className="gap-2"
+                        >
+                            <FieldLabel htmlFor="codigo">
+                                Código de confirmación
+                            </FieldLabel>
                             <Input
                                 id="codigo"
-                                type="text"
-                                autoFocus
+                                autoCapitalize="characters"
                                 placeholder="Ej. RES-2026-ABCD"
-                                {...registerCodigo('codigo')}
-                                className="h-11 rounded-full border-0 bg-slate-100 pr-4 pl-11 font-mono text-xs font-black tracking-wider uppercase placeholder:font-sans placeholder:tracking-normal focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
+                                aria-invalid={!!reserva.errors.codigo}
+                                aria-describedby={
+                                    reserva.errors.codigo
+                                        ? 'login-code-error'
+                                        : undefined
+                                }
+                                className="h-11 uppercase placeholder:normal-case"
+                                {...reserva.register('codigo')}
                             />
-                        </div>
-                        {errorsCodigo.codigo && (
-                            <p className="px-3 text-[11px] font-bold text-destructive">
-                                {errorsCodigo.codigo.message}
-                            </p>
-                        )}
-                    </div>
-
-                    <Button
-                        type="submit"
-                        disabled={isSubmittingCodigo}
-                        className="mt-2 h-11 w-full cursor-pointer rounded-full bg-primary text-xs font-black text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
-                    >
-                        {isSubmittingCodigo ? (
-                            <>
-                                <Loader2 className="mr-2 size-4 animate-spin" />
-                                <span>Verificando reservación...</span>
-                            </>
-                        ) : (
-                            <div className="flex items-center justify-center gap-1.5">
-                                <span>Acceder con mi Reserva</span>
-                                <ArrowRight className="size-4" />
-                            </div>
-                        )}
-                    </Button>
-                </form>
-            )}
-
-            {/* Separador */}
-            <div className="relative my-4 flex items-center justify-center">
-                <div className="w-full border-t border-border/70" />
-                <span className="absolute bg-card px-3 text-[11px] font-medium text-muted-foreground">
-                    O continúa con tu cuenta
-                </span>
-            </div>
-
-            {/* Botón Circular de Google (OAuth) */}
-            <div className="flex items-center justify-center pt-0.5">
-                <GoogleButton variante="circular" />
-            </div>
-
-            {/* Enlace a Registro */}
-            <div className="border-t border-border/40 pt-3 text-center text-xs text-muted-foreground">
-                ¿No tienes cuenta aún?{' '}
+                            <FieldError
+                                id="login-code-error"
+                                errors={[reserva.errors.codigo]}
+                            />
+                        </Field>
+                        <Button
+                            type="submit"
+                            size="lg"
+                            disabled={reserva.isSubmitting}
+                            className="h-11 w-full rounded-sm"
+                        >
+                            {reserva.isSubmitting && (
+                                <Loader2
+                                    className="animate-spin"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            {reserva.isSubmitting
+                                ? 'Verificando reserva…'
+                                : 'Acceder a mi reserva'}
+                        </Button>
+                    </form>
+                </TabsContent>
+            </Tabs>
+            <p className="text-sm text-muted-foreground">
+                ¿Aún no tienes cuenta?{' '}
                 <Link
                     href="/auth/registro"
-                    className="font-black text-primary hover:underline"
+                    className="font-semibold text-primary underline underline-offset-4"
                 >
-                    Regístrate aquí
+                    Crea una cuenta
                 </Link>
-            </div>
+            </p>
         </div>
     );
-};
+}
 
 export default LoginForm;

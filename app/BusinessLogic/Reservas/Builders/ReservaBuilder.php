@@ -164,7 +164,7 @@ final class ReservaBuilder
 
     public function conPorcentajeAnticipo(?float $porcentajeAnticipo): self
     {
-        $this->porcentajeAnticipo = $porcentajeAnticipo !== null && $porcentajeAnticipo > 0.0 && $porcentajeAnticipo <= 100.0
+        $this->porcentajeAnticipo = $porcentajeAnticipo !== null && $porcentajeAnticipo >= 0.0 && $porcentajeAnticipo <= 100.0
             ? round($porcentajeAnticipo, 2)
             : null;
 

@@ -27,6 +27,7 @@ final readonly class ResolverHabitacionDisponibleLogica
         ?DateTimeImmutable $checkOut,
         int $adultos,
         int $ninos,
+        bool $habitacionFija = false,
     ): int {
         $salida = $checkOut ?? $checkIn->modify('+1 day');
         $totalPersonas = $adultos + $ninos;
@@ -42,6 +43,10 @@ final readonly class ResolverHabitacionDisponibleLogica
         $habitacionDisponibleId = null;
 
         foreach ($candidatas as $candidata) {
+            if ($habitacionFija && (int) $candidata->id !== $habitacionSolicitadaId) {
+                continue;
+            }
+
             $reservableId = $candidata->reservable_id;
             $recurso = $candidata->reservable;
             $conflicto = $reservableId !== null

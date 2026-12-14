@@ -36,6 +36,8 @@ interface UseCalendarioRangoProps {
     checkIn: string;
     checkOut: string;
     diasAgotados?: string[];
+    fechaMinima?: string;
+    fechaMaxima?: string;
     onSelectRango: (checkIn: string, checkOut: string) => void;
 }
 
@@ -44,6 +46,8 @@ export const useCalendarioRango = ({
     checkOut,
     diasAgotados = [],
     onSelectRango,
+    fechaMinima,
+    fechaMaxima,
 }: UseCalendarioRangoProps) => {
     const hoy = useMemo(() => {
         const d = new Date();
@@ -51,7 +55,12 @@ export const useCalendarioRango = ({
 
         return d;
     }, []);
-    const hoyStr = useMemo(() => hoy.toISOString().split('T')[0], [hoy]);
+    const hoyStr = [
+        hoy.getFullYear(),
+        String(hoy.getMonth() + 1).padStart(2, '0'),
+        String(hoy.getDate()).padStart(2, '0'),
+    ].join('-');
+    const minimo = fechaMinima && fechaMinima > hoyStr ? fechaMinima : hoyStr;
 
     const diasAgotadosSet = useMemo(
         () => new Set(diasAgotados),
@@ -159,7 +168,9 @@ export const useCalendarioRango = ({
                 const mesStr = String(mes + 1).padStart(2, '0');
                 const diaStr = String(d).padStart(2, '0');
                 const fechaStr = `${anio}-${mesStr}-${diaStr}`;
-                const esPasado = fechaStr < hoyStr;
+                const esPasado =
+                    fechaStr < minimo ||
+                    Boolean(fechaMaxima && fechaStr > fechaMaxima);
                 const esAgotado = diasAgotadosSet.has(fechaStr);
 
                 dias.push({ dia: d, fechaStr, esAgotado, esPasado });
@@ -173,7 +184,7 @@ export const useCalendarioRango = ({
                 dias,
             };
         },
-        [diasAgotadosSet, hoyStr],
+        [diasAgotadosSet, minimo, fechaMaxima],
     );
 
     const mes1 = useMemo(

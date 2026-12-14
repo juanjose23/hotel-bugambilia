@@ -1,6 +1,6 @@
-import { Head, Link, usePoll } from '@inertiajs/react';
+import { Head, Link, usePage, usePoll } from '@inertiajs/react';
 import { UtensilsCrossed, ChefHat, ShoppingBag } from 'lucide-react';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
+import { PortalPageHeading } from '@/modules/clientes/components/layouts/PortalPageHeading';
 import { PedidoActivoCard } from '@/modules/clientes/components/pedidos/PedidoActivoCard';
 import { PedidoHistorialCard } from '@/modules/clientes/components/pedidos/PedidoHistorialCard';
 import type {
@@ -19,7 +19,7 @@ export const MisPedidos = ({
     pedidos_activos = [],
     historial_pedidos = [],
 }: MisPedidosProps) => {
-    const { restaurante_activo } = usePropiedadesPagina();
+    const { restaurante_activo } = usePage().props;
     usePoll(15000, {
         only: ['pedidos_activos', 'historial_pedidos'],
     });
@@ -34,42 +34,27 @@ export const MisPedidos = ({
                 />
             </Head>
 
-            <div className="mx-auto max-w-6xl space-y-8 p-5 sm:p-8 lg:p-10">
-                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs font-black tracking-wider text-primary uppercase">
-                                Restaurante
-                            </span>
-                            <span>·</span>
-                            <span className="text-xs text-muted-foreground">
-                                Portal de Huésped
-                            </span>
-                        </div>
-                        <h1 className="mt-1 text-2xl font-black text-foreground sm:text-3xl">
-                            Mis Pedidos y Comandas
-                        </h1>
-                        <p className="mt-0.5 text-sm text-muted-foreground">
-                            Seguimiento de comandas en cocina y pedidos
-                            anteriores.
-                        </p>
-                    </div>
-
-                    {restaurante_activo && (
-                        <Link
-                            href="/restaurante/pedir"
-                            className={buttonVariants({
-                                className: 'min-h-11',
-                            })}
-                        >
-                            <ShoppingBag
-                                className="size-4"
-                                aria-hidden="true"
-                            />
-                            Nuevo pedido
-                        </Link>
-                    )}
-                </div>
+            <div className="portal-page">
+                <PortalPageHeading
+                    title="Mis pedidos"
+                    description="Consulta el estado de tus pedidos y las comandas anteriores."
+                    action={
+                        restaurante_activo && (
+                            <Link
+                                href="/restaurante/pedir"
+                                className={buttonVariants({
+                                    className: 'min-h-11',
+                                })}
+                            >
+                                <ShoppingBag
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                Nuevo pedido
+                            </Link>
+                        )
+                    }
+                />
 
                 {todosLosPedidos.length === 0 ? (
                     <div className="rounded-3xl border border-dashed border-border/80 bg-secondary/20 p-12 text-center">

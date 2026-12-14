@@ -24,12 +24,13 @@ final class ObtenerEspaciosHomeQuery
      */
     public function ejecutar(): array
     {
-        $espacios = Espacio::with(['imagenes', 'ubicacion'])
+        $espacios = Espacio::query()
+            ->with(['imagenes:id,imagenable_id,imagenable_type,url'])
             ->whereNull('padre_id')
             ->where('estado', '!=', EstadoEspacio::Inactivo)
             ->where('web', true)
             ->orderBy('orden')
-            ->get();
+            ->get(['id', 'codigo', 'slug', 'nombre', 'descripcion', 'tipo', 'capacidad_personas']);
 
         return $espacios->map(function (Espacio $espacio): array {
             return $this->mapear($espacio);

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Ban, CheckCircle2 } from 'lucide-react';
+import { useEffect } from 'react';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     DIAS_SEMANA,
@@ -33,7 +34,7 @@ const CalendarioDiaBoton = ({
     const { dia, fechaStr, esAgotado, esPasado } = diaInfo;
 
     if (ocultarAgotado && esAgotado) {
-        return <div className="h-9" aria-hidden="true" />;
+        return <div className="h-10" aria-hidden="true" />;
     }
 
     const esBloqueadoPorRango = Boolean(
@@ -62,7 +63,7 @@ const CalendarioDiaBoton = ({
         !esDeshabilitado;
 
     let claseBoton =
-        'relative flex h-9 w-full items-center justify-center p-0 text-xs font-bold transition-all';
+        'relative flex h-10 w-full items-center justify-center p-0 text-sm font-semibold transition-colors';
 
     if (esDeshabilitado) {
         claseBoton +=
@@ -90,13 +91,15 @@ const CalendarioDiaBoton = ({
             type="button"
             variant="ghost"
             disabled={esDeshabilitado}
+            aria-label={fechaStr}
+            aria-pressed={esCheckIn || esCheckOut}
             onClick={() => onDiaClick(fechaStr, esDeshabilitado)}
             onMouseEnter={() => onHoverChange(fechaStr)}
             onMouseLeave={() => onHoverChange(null)}
             className={claseBoton}
             title={
                 esAgotado
-                    ? 'Agotado en esta categoría'
+                    ? 'Sin disponibilidad'
                     : esPasado
                       ? 'Fecha pasada'
                       : fechaStr
@@ -148,7 +151,7 @@ const CalendarioMesGrilla = ({
             <div className="grid grid-cols-7 gap-1">
                 {Array.from({ length: datosMes.diaInicioSemana }).map(
                     (_, i) => (
-                        <div key={`empty-${i}`} className="h-9" />
+                        <div key={`empty-${i}`} className="h-10" />
                     ),
                 )}
 
@@ -196,6 +199,12 @@ interface CalendarioRangoReservaProps {
     onSelectRango: (checkIn: string, checkOut: string) => void;
     meses?: 1 | 2;
     ocultarAgotados?: boolean;
+    fechaUnica?: boolean;
+    fechaMinima?: string;
+    fechaMaxima?: string;
+    cargando?: boolean;
+    errorDisponibilidad?: string | null;
+    onConsultarMes?: (mes: string) => void;
 }
 
 export const CalendarioRangoReserva = ({
@@ -205,6 +214,12 @@ export const CalendarioRangoReserva = ({
     onSelectRango,
     meses = 2,
     ocultarAgotados = false,
+    fechaUnica = false,
+    fechaMinima,
+    fechaMaxima,
+    cargando = false,
+    errorDisponibilidad,
+    onConsultarMes,
 }: CalendarioRangoReservaProps) => {
     const {
         mes1,
@@ -221,14 +236,29 @@ export const CalendarioRangoReserva = ({
         checkOut,
         diasAgotados,
         onSelectRango,
+        fechaMinima,
+        fechaMaxima,
     });
+    const mesVisible = mes1.anio + '-' + String(mes1.mes + 1).padStart(2, '0');
+    useEffect(() => onConsultarMes?.(mesVisible), [mesVisible, onConsultarMes]);
+    const elegirDia = (fecha: string, deshabilitado: boolean) => {
+        if (deshabilitado || cargando || errorDisponibilidad) {
+            return;
+        }
+
+        if (fechaUnica) {
+            onSelectRango(fecha, '');
+        } else {
+            handleDiaClick(fecha, false);
+        }
+    };
 
     return (
-        <div className="rounded-3xl border border-border bg-card p-4 font-sans shadow-sm sm:p-6">
+        <div className="rounded-2xl border border-border bg-card p-2.5 font-sans sm:p-4">
             {/* Header con controles de navegación */}
             <div className="flex items-center justify-between border-b border-border/70 pb-4">
                 <div className="text-xs font-black tracking-wider text-muted-foreground uppercase">
-                    Calendario de Disponibilidad
+                    Disponibilidad
                 </div>
                 <div className="flex items-center gap-1.5">
                     <Button
@@ -237,7 +267,8 @@ export const CalendarioRangoReserva = ({
                         size="icon"
                         disabled={!puedeRetroceder}
                         onClick={() => cambiarMes(-1)}
-                        className="size-8 rounded-xl border-border bg-background hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
+                        aria-label="Mes anterior"
+                        className="size-11 rounded-xl border-border bg-background hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
                     >
                         <ChevronLeft className="size-4" />
                     </Button>
@@ -246,13 +277,24 @@ export const CalendarioRangoReserva = ({
                         variant="outline"
                         size="icon"
                         onClick={() => cambiarMes(1)}
-                        className="size-8 rounded-xl border-border bg-background hover:bg-muted"
+                        aria-label="Mes siguiente"
+                        className="size-11 rounded-xl border-border bg-background hover:bg-muted"
                     >
                         <ChevronRight className="size-4" />
                     </Button>
                 </div>
             </div>
 
+            {cargando && (
+                <p role="status" className="mt-3 text-sm">
+                    Consultando disponibilidad…
+                </p>
+            )}
+            {errorDisponibilidad && (
+                <p role="alert" className="mt-3 text-sm text-destructive">
+                    {errorDisponibilidad}
+                </p>
+            )}
             {/* Grillas de Meses */}
             <div
                 className={
@@ -266,9 +308,11 @@ export const CalendarioRangoReserva = ({
                     checkIn={checkIn}
                     checkOut={checkOut}
                     hoverFecha={hoverFecha}
-                    primerDiaAgotadoPosterior={primerDiaAgotadoPosterior}
+                    primerDiaAgotadoPosterior={
+                        fechaUnica ? null : primerDiaAgotadoPosterior
+                    }
                     ocultarAgotados={ocultarAgotados}
-                    onDiaClick={handleDiaClick}
+                    onDiaClick={elegirDia}
                     onHoverChange={setHoverFecha}
                 />
                 {meses === 2 && (
@@ -279,10 +323,10 @@ export const CalendarioRangoReserva = ({
                             checkOut={checkOut}
                             hoverFecha={hoverFecha}
                             primerDiaAgotadoPosterior={
-                                primerDiaAgotadoPosterior
+                                fechaUnica ? null : primerDiaAgotadoPosterior
                             }
                             ocultarAgotados={ocultarAgotados}
-                            onDiaClick={handleDiaClick}
+                            onDiaClick={elegirDia}
                             onHoverChange={setHoverFecha}
                         />
                     </div>

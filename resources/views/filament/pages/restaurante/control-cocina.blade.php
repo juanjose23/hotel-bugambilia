@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     <div class="kitchen-shell" wire:poll.30s>
-        @if(config('cocina.demo'))
+        @if(env('COCINA_DEMO', false))
             <div class="kitchen-demo"><span></span> Demostración · los datos que ves son de ejemplo</div>
         @endif
         <section class="kitchen-hero">

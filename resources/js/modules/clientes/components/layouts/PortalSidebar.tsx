@@ -1,8 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { CalendarPlus, LogOut, Moon, ShoppingBag, Sun } from 'lucide-react';
 import { Button } from '@/modules/shared/components/ui/button';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
-import { useTema } from '@/modules/shared/hooks/useTema';
+import { useTheme } from '@/modules/shared/hooks/useTheme';
 import { enlacePortalActivo, enlacesPortal } from './portalNavegacion';
 interface PortalSidebarProps {
     nombre?: string;
@@ -16,18 +15,18 @@ export const PortalSidebar = ({
     autenticado,
 }: PortalSidebarProps) => {
     const url = usePage().url;
-    const { tema, alternarTema } = useTema();
+    const { isDark, toggleTheme } = useTheme();
 
-    const { restaurante_activo } = usePropiedadesPagina();
+    const { restaurante_activo } = usePage().props;
 
     const iniciales = nombre
         ? nombre
-            .trim()
-            .split(/\s+/)
-            .map((n) => n[0])
-            .slice(0, 2)
-            .join('')
-            .toUpperCase()
+              .trim()
+              .split(/\s+/)
+              .map((n) => n[0])
+              .slice(0, 2)
+              .join('')
+              .toUpperCase()
         : 'HB';
 
     return (
@@ -54,7 +53,7 @@ export const PortalSidebar = ({
 
                 {/* Perfil del Huésped */}
                 <div className="flex items-center gap-3.5 rounded-2xl bg-muted/60 p-3">
-                    <div className="flex size-11 items-center justify-center rounded-xl bg-linear-to-br from-primary to-primary/80 text-base font-bold text-white shadow-sm">
+                    <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-base font-semibold text-accent-foreground">
                         {iniciales}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -70,13 +69,7 @@ export const PortalSidebar = ({
                 </div>
 
                 {/* Menú de Navegación */}
-                <nav
-                    aria-label="Portal de huéspedes"
-                    className="space-y-1 pt-2"
-                >
-                    <div className="px-3 pb-2 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                        Portal de Huéspedes
-                    </div>
+                <nav aria-label="Portal de huéspedes" className="space-y-1">
                     {enlacesPortal
                         .filter(
                             (enlace) =>
@@ -92,10 +85,11 @@ export const PortalSidebar = ({
                                     key={enlace.href}
                                     href={enlace.href}
                                     aria-current={activo ? 'page' : undefined}
-                                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${activo
-                                        ? 'bg-primary/10 font-semibold text-primary'
-                                        : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-                                        }`}
+                                    className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                                        activo
+                                            ? 'bg-primary/10 font-semibold text-primary'
+                                            : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                                    }`}
                                 >
                                     <Icono className="size-4.5" />
                                     <span>{enlace.nombre}</span>
@@ -133,10 +127,10 @@ export const PortalSidebar = ({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={alternarTema}
+                        onClick={toggleTheme}
                         className="flex-1 justify-start gap-2 text-xs text-muted-foreground"
                     >
-                        {tema === 'dark' ? (
+                        {isDark ? (
                             <>
                                 <Sun className="size-4 text-amber-400" />
                                 <span>Modo Claro</span>

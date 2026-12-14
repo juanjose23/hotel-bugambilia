@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interactors\Publico;
 
+use App\BusinessLogic\Reservas\Validaciones\ValidarPoliticaPagoReserva;
 use App\Repository\Models\Reservas\Reserva;
 use App\Repository\Models\Servicios\Servicio;
 use App\Repository\Queries\Habitaciones\ObtenerHabitacionDetalleWebQuery;
@@ -12,6 +13,7 @@ final readonly class ObtenerPagoPublico
 {
     public function __construct(
         private ObtenerHabitacionDetalleWebQuery $serviciosWebQuery,
+        private ValidarPoliticaPagoReserva $politicaPago,
     ) {}
 
     /**
@@ -55,6 +57,9 @@ final readonly class ObtenerPagoPublico
                 'total' => (float) $reserva->total,
                 'totalPagado' => (float) $reserva->total_pagado,
                 'saldo' => (float) $reserva->saldo,
+                'montoPendiente' => min((float) $reserva->saldo, $this->politicaPago->obtenerMontoFaltantePolitica($reserva)),
+                'beneficioAnticipo' => $reserva->beneficio_anticipo_aplicado,
+                'admitePago' => $reserva->admitePagoPortal(),
                 'monedaCodigo' => $reserva->moneda?->codigo,
             ],
             'serviciosExtras' => $this->serviciosExtras(),

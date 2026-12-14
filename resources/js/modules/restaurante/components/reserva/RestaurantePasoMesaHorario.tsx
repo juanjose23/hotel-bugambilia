@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import { CalendarioRangoReserva } from '@/modules/shared/components/booking/CalendarioRangoReserva';
 import { AvailabilitySkeleton } from '@/modules/shared/components/skeletons/PageSkeleton';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
@@ -20,6 +21,7 @@ import {
     FieldLabel,
 } from '@/modules/shared/components/ui/field';
 import { Input } from '@/modules/shared/components/ui/input';
+import { useDisponibilidadCalendario } from '@/modules/shared/hooks/useDisponibilidadCalendario';
 import {
     iconoTurno,
     iconoTurnoRapido,
@@ -36,6 +38,9 @@ export interface PasoMesaHorarioProps {
     disponibilidad: DisponibilidadMesasResponse | null;
     cargandoDisponibilidad: boolean;
     horaSeleccionada: string;
+    fechaSeleccionada: string;
+    totalComensales: number;
+    duracionSeleccionada: number;
     adultosSeleccionados: number;
     espacioIdSeleccionado: number | null | undefined;
     mesas: MesaData[];
@@ -54,6 +59,9 @@ export const RestaurantePasoMesaHorario = ({
     disponibilidad,
     cargandoDisponibilidad,
     horaSeleccionada,
+    fechaSeleccionada,
+    totalComensales,
+    duracionSeleccionada,
     adultosSeleccionados,
     espacioIdSeleccionado,
     mesas,
@@ -71,8 +79,12 @@ export const RestaurantePasoMesaHorario = ({
         useState<MesaData | null>(null);
 
     const esModal = variante === 'modal';
-    const hoy = new Date().toISOString().split('T')[0];
-    const campoFecha = register('fecha');
+    const calendario = useDisponibilidadCalendario(fechaSeleccionada, {
+        adultos: adultosSeleccionados,
+        ninos: totalComensales - adultosSeleccionados,
+        duracion_horas: duracionSeleccionada,
+        mesa_id: espacioIdSeleccionado ?? undefined,
+    });
 
     const mesaAsignada = !disponibilidad?.requiere_union
         ? disponibilidad?.mesa_asignada
@@ -145,24 +157,17 @@ export const RestaurantePasoMesaHorario = ({
 
                 {/* Fecha y Cantidad de Personas */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field>
-                        <FieldLabel className="text-xs font-bold text-foreground">
-                            Fecha de Visita *
-                        </FieldLabel>
-                        <Input
-                            type="date"
-                            min={hoy}
-                            className="h-11 rounded-2xl text-xs font-bold"
-                            {...campoFecha}
-                            onChange={(e) => {
-                                campoFecha.onChange(e);
-                                cambiarFecha(e.target.value);
-                            }}
+                    <Field className="sm:col-span-2">
+                        <CalendarioRangoReserva
+                            {...calendario}
+                            checkIn={fechaSeleccionada}
+                            checkOut=""
+                            fechaUnica
+                            meses={variante === 'modal' ? 1 : 2}
+                            onSelectRango={cambiarFecha}
                         />
                         {errors.fecha && (
-                            <FieldError className="text-[10px]">
-                                {errors.fecha.message}
-                            </FieldError>
+                            <FieldError>{errors.fecha.message}</FieldError>
                         )}
                     </Field>
 
@@ -174,8 +179,8 @@ export const RestaurantePasoMesaHorario = ({
                             </span>
                             <span className="text-[11px] font-normal text-muted-foreground">
                                 {adultosSeleccionados === 1
-                                    ? '1 comensal'
-                                    : `${adultosSeleccionados} comensales`}
+                                    ? '1 adulto'
+                                    : `${adultosSeleccionados} adultos`}
                             </span>
                         </FieldLabel>
                         <div className="flex items-center gap-2">
@@ -217,6 +222,19 @@ export const RestaurantePasoMesaHorario = ({
                     </Field>
                 </div>
 
+                <Field>
+                    <FieldLabel htmlFor="mesa-ninos">Niños</FieldLabel>
+                    <Input
+                        id="mesa-ninos"
+                        type="number"
+                        min={0}
+                        max={20}
+                        className="h-11"
+                        {...register('ninos', { valueAsNumber: true })}
+                    />
+                    <FieldError>{errors.ninos?.message}</FieldError>
+                </Field>
+
                 {/* Atajos de Comensales */}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                     <span className="text-xs font-bold text-muted-foreground">
@@ -239,7 +257,7 @@ export const RestaurantePasoMesaHorario = ({
                                     : 'text-muted-foreground hover:text-foreground'
                             }`}
                         >
-                            {num} {num === 1 ? 'persona' : 'personas'}
+                            {num} {num === 1 ? 'adulto' : 'adultos'}
                         </Button>
                     ))}
                 </div>

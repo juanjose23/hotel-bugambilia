@@ -109,7 +109,9 @@ function instalar(): () => void {
         }
 
         try {
-            const datos: unknown = JSON.parse(boton.dataset['hotelGuide'] ?? '{}');
+            const datos: unknown = JSON.parse(
+                boton.dataset['hotelGuide'] ?? '{}',
+            );
 
             if (!esGuia(datos)) {
                 throw new Error('Guía no disponible');

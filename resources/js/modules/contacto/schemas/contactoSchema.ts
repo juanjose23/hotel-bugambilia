@@ -1,23 +1,31 @@
 import { z } from 'zod';
 
 export const contactoSchema = z.object({
-    nombre_completo: z
+    nombre: z
         .string()
+        .trim()
         .min(2, 'El nombre debe tener al menos 2 caracteres')
-        .max(100, 'El nombre no puede exceder 100 caracteres'),
+        .max(100, 'El nombre es demasiado largo'),
     email: z
         .string()
-        .email('Ingresa un correo electrónico válido')
-        .max(150, 'El correo no puede exceder 150 caracteres'),
+        .trim()
+        .email('Escribe un correo electrónico válido')
+        .max(150, 'El correo es demasiado largo'),
     telefono: z
         .string()
-        .min(8, 'Ingresa un número telefónico válido')
-        .max(25, 'El teléfono no puede exceder 25 caracteres'),
-    asunto: z.string().min(1, 'Selecciona un motivo de contacto'),
+        .trim()
+        .min(8, 'El teléfono debe tener al menos 8 dígitos')
+        .max(25, 'El teléfono es demasiado largo'),
+    asunto: z
+        .string()
+        .trim()
+        .min(3, 'El asunto es requerido')
+        .max(200, 'El asunto es demasiado largo'),
     mensaje: z
         .string()
-        .min(10, 'Tu mensaje debe tener al menos 10 caracteres')
-        .max(1000, 'El mensaje no puede exceder 1000 caracteres'),
+        .trim()
+        .min(10, 'El mensaje debe tener al menos 10 caracteres')
+        .max(1000, 'El mensaje es demasiado largo'),
 });
 
 export type ContactoFormValues = z.infer<typeof contactoSchema>;

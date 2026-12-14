@@ -1,5 +1,8 @@
 import type { CatalogFilterOption } from '@/modules/shared/interfaces';
-import { construirEnlaceWhatsApp, formatearMoneda } from '@/modules/shared/mappers';
+import {
+    construirEnlaceWhatsApp,
+    formatearMoneda,
+} from '@/modules/shared/mappers';
 import type { EspacioCapacidadRow } from '../interfaces';
 import type { EspacioReservaFormData } from '../schemas/espacioReservaSchema';
 import type { EspacioItem, TipoEspacioOpcion } from '../types';
@@ -19,6 +22,7 @@ export function mapearCapacidadesEspacios(
     return espacios.map((e) => {
         const moneda = e.moneda || 'C$';
         let tarifaTexto = 'A cotizar';
+
         if (e.precio_por_hora) {
             tarifaTexto = `${formatearMoneda(e.precio_por_hora, moneda)} / hora`;
         } else if (e.precio_base) {

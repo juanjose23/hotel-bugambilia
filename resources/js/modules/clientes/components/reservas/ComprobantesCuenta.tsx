@@ -1,5 +1,6 @@
 import { Loader2, Paperclip } from 'lucide-react';
 import { Controller, useWatch } from 'react-hook-form';
+import { PortalPageHeading } from '@/modules/clientes/components/layouts/PortalPageHeading';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     Field,
@@ -60,16 +61,18 @@ export function ComprobantesCuenta({
     });
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
-            <div>
-                <h1 className="text-2xl font-bold">
-                    Reportar transferencia o depósito
-                </h1>
-                <p className="mt-2 text-sm text-muted-foreground">
-                    Cuenta {cuenta.numero} · Pendiente {cuenta.saldo.toFixed(2)}{' '}
-                    {cuenta.moneda}
-                </p>
-            </div>
+        <div className="portal-page">
+            <PortalPageHeading
+                title="Reportar un pago"
+                description={
+                    'Cuenta ' +
+                    cuenta.numero +
+                    ' · Pendiente ' +
+                    cuenta.saldo.toFixed(2) +
+                    ' ' +
+                    cuenta.moneda
+                }
+            />
             <div className="rounded-xl border bg-muted/40 p-4 text-sm">
                 Tu comprobante queda pendiente de revisión. Solo se aplica
                 dinero después de verificar el movimiento bancario. La reserva
@@ -81,10 +84,7 @@ export function ComprobantesCuenta({
                 </p>
             )}
             {cuenta.saldo > 0 && (
-                <form
-                    onSubmit={enviar}
-                    className="space-y-4 rounded-xl border p-5"
-                >
+                <form onSubmit={enviar} className="portal-panel space-y-4">
                     {aclaracion !== null && (
                         <p className="text-sm font-semibold">
                             Adjunta una nueva evidencia para la aclaración

@@ -19,6 +19,7 @@ final class ConsultarMesasDisponiblesController extends Controller
             'fecha' => ['sometimes', 'required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'hora' => ['sometimes', 'required', 'date_format:H:i'],
             'duracion_horas' => ['sometimes', 'integer', 'min:1', 'max:5'],
+            'mesa_id' => ['nullable', 'integer', 'min:1'],
             'comensales' => ['sometimes', 'integer', 'min:1', 'max:30'],
         ]);
         $fecha = (string) ($datos['fecha'] ?? today()->toDateString());
@@ -31,6 +32,7 @@ final class ConsultarMesasDisponiblesController extends Controller
             hora: $hora,
             duracionHoras: $duracion,
             comensales: $comensales,
+            mesaId: isset($datos['mesa_id']) ? (int) $datos['mesa_id'] : null,
         );
 
         return response()->json($resultado);

@@ -2,9 +2,9 @@ import { Head, Link } from '@inertiajs/react';
 import { ConciergeBell, RotateCcw } from 'lucide-react';
 import { ServicioCard } from '@/modules/servicios/components/ServicioCard';
 import { ServicioFiltros } from '@/modules/servicios/components/ServicioFiltros';
-import { PublicCatalogHero } from '@/modules/shared/components/PublicCatalogHero';
 import { useFiltrosServicios } from '@/modules/servicios/hooks/useFiltrosServicios';
 import type { ServiciosPageProps } from '@/modules/servicios/interfaces';
+import { PublicCatalogHero } from '@/modules/shared/components/PublicCatalogHero';
 import { ServicioGridSkeleton } from '@/modules/shared/components/skeletons';
 import { Button, buttonVariants } from '@/modules/shared/components/ui/button';
 
@@ -125,6 +125,44 @@ export const Servicios = ({
                     </nav>
                 )}
             </div>
+            <section
+                aria-labelledby="servicios-preguntas"
+                className="site-container border-t border-border py-8 sm:py-12"
+            >
+                <h2
+                    id="servicios-preguntas"
+                    className="mb-4 font-serif text-3xl"
+                >
+                    Preguntas sobre los servicios
+                </h2>
+                <div className="max-w-2xl divide-y divide-border">
+                    <details className="py-3">
+                        <summary className="min-h-11 cursor-pointer py-2 font-medium">
+                            ¿Cómo sé qué está incluido?
+                        </summary>
+                        <p className="pb-3 text-sm leading-relaxed text-muted-foreground">
+                            Abre el detalle de tu alojamiento para ver los
+                            servicios incluidos. Las fichas de servicios
+                            adicionales muestran sus condiciones.
+                        </p>
+                    </details>
+                    <details className="py-3">
+                        <summary className="min-h-11 cursor-pointer py-2 font-medium">
+                            ¿Cómo consulto horarios y disponibilidad?
+                        </summary>
+                        <p className="pb-3 text-sm leading-relaxed text-muted-foreground">
+                            Revisa la ficha del servicio o{' '}
+                            <Link
+                                href="/contacto"
+                                className="font-semibold text-primary underline underline-offset-4"
+                            >
+                                consulta con recepción
+                            </Link>
+                            .
+                        </p>
+                    </details>
+                </div>
+            </section>
         </div>
     );
 };

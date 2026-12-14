@@ -6,7 +6,7 @@ namespace App\Interactors\Reservas\Gestion;
 
 use App\Actions\Reservas\GenerarCodigoReserva;
 use App\BusinessLogic\Reservas\Builders\ReservaBuilder;
-use App\BusinessLogic\Reservas\Calculos\ResolverPorcentajeAnticipoBeneficios;
+use App\BusinessLogic\Reservas\Calculos\BeneficiosAnticipoReserva;
 use App\BusinessLogic\Reservas\Data\CrearReservaInputData;
 use App\BusinessLogic\Reservas\Data\EspacioAdicionalItemData;
 use App\BusinessLogic\Reservas\Data\HabitacionAdicionalItemData;
@@ -28,16 +28,19 @@ use App\Events\Reservas\ReservaCreada;
 use App\Interactors\Facturacion\Stripe\CrearIntentoPagoStripe;
 use App\Interactors\Reservas\Operaciones\RegistrarCobroInicialReserva;
 use App\Interactors\Servicios\ValidarCupoServicio;
+use App\Repository\Models\Promociones\PromocionBeneficio;
 use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Models\Reservas\Reserva;
 use App\Repository\Models\Reservas\ReservaDetalle;
+use App\Repository\Models\User;
+use App\Repository\Persistencia\Promociones\RegistrarUsoBeneficioCliente;
 use App\Repository\Persistencia\Reservas\ReservaRepositorioInterface;
 use App\Repository\Persistencia\Usuarios\ClientePersistencia;
 use App\Repository\Queries\Monedas\ObtenerMonedaPredeterminadaQuery;
-use App\Repository\Queries\Promociones\ObtenerBeneficiosClienteElegiblesQuery;
 use App\Repository\Queries\Reservas\DisponibilidadRecursoQuery;
 use DateTimeImmutable;
 use DomainException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -45,8 +48,6 @@ use Throwable;
 
 final readonly class CrearReserva
 {
-    private const PORCENTAJE_ANTICIPO_BASE = 50.0;
-
     public function __construct(
         private ValidarFechasReserva $validarFechas,
         private ReservaScenarioFactory $scenarioFactory,
@@ -62,8 +63,7 @@ final readonly class CrearReserva
         private NormalizarPagoPublicoReserva $normalizarPagoPublico,
         private ValidarCupoServicio $validarCupoServicio,
         private ClientePersistencia $clientes,
-        private ObtenerBeneficiosClienteElegiblesQuery $beneficiosElegibles,
-        private ResolverPorcentajeAnticipoBeneficios $resolverAnticipo,
+        private BeneficiosAnticipoReserva $beneficiosAnticipo,
     ) {}
 
     /**
@@ -71,6 +71,7 @@ final readonly class CrearReserva
      * @param  array<int, mixed>  $serviciosAdicionales
      * @param  array<int, mixed>  $espaciosAdicionales
      * @param  array<int, mixed>  $habitacionesAdicionales
+     * @param  array<string, array{inicio: DateTimeImmutable, fin: DateTimeImmutable}>  $agenda
      *
      * @throws Throwable
      */
@@ -81,11 +82,12 @@ final readonly class CrearReserva
         array $habitacionesAdicionales = [],
         ?int $clienteId = null,
         bool $crearIntentoInmediato = true,
+        array $agenda = [],
     ): ReservaPasarelaResultado {
-        return DB::transaction(function () use ($datos, $serviciosAdicionales, $espaciosAdicionales, $habitacionesAdicionales, $clienteId, $crearIntentoInmediato): ReservaPasarelaResultado {
+        return DB::transaction(function () use ($datos, $serviciosAdicionales, $espaciosAdicionales, $habitacionesAdicionales, $clienteId, $crearIntentoInmediato, $agenda): ReservaPasarelaResultado {
             $input = $this->construirEntrada($datos, $serviciosAdicionales, $espaciosAdicionales, $habitacionesAdicionales, $clienteId);
 
-            $reserva = $this->ejecutar($input);
+            $reserva = $this->ejecutar($input, agenda: $agenda);
 
             $requierePagoStripe = $input->canalPago === 'stripe'
                 && $reserva->tipo_pago !== TipoPagoReserva::SIN_PAGO;
@@ -143,7 +145,16 @@ final readonly class CrearReserva
         }
 
         $cotizacion = $this->cotizar($input);
-        $porcentajeAnticipo = $this->resolverPorcentajeAnticipo($input->clienteId);
+        $politica = $this->resolverAnticipo($input, $cotizacion['total']);
+        $porcentajeAnticipo = $politica['porcentaje'];
+
+        if ($tipoPago === TipoPagoReserva::ABONO_50 && $porcentajeAnticipo === 0.0) {
+            return new ReservaPasarelaResultado(
+                reserva: $this->ejecutar($input, porcentajeAnticipoConfirmado: $porcentajeAnticipo, beneficioAnticipoConfirmado: $politica['beneficio']),
+                requierePagoStripe: false,
+                stripePago: null,
+            );
+        }
         $monto = $tipoPago === TipoPagoReserva::ABONO_50
             ? round($cotizacion['total'] * $porcentajeAnticipo / 100, 2)
             : round($tipoPago->monto($cotizacion['total']), 2);
@@ -179,6 +190,8 @@ final readonly class CrearReserva
                 'espacios_adicionales' => $this->serializarEspacios($input->espaciosAdicionales),
                 'habitaciones_adicionales' => $this->serializarHabitaciones($input->habitacionesAdicionales),
                 'cotizacion' => $cotizacion,
+                'porcentaje_anticipo' => $porcentajeAnticipo,
+                'beneficio_anticipo' => $politica['beneficio'],
             ],
         );
 
@@ -226,25 +239,83 @@ final readonly class CrearReserva
     }
 
     /**
-     * Resuelve el porcentaje de anticipo aplicable a la reserva a partir de los
-     * beneficios vigentes del cliente. Sin beneficio de anticipo reducido se
-     * conserva el porcentaje base de la póliza.
+     * @return array{porcentaje: float, beneficio: array{
+     *     id: int,
+     *     nombre: string,
+     *     porcentaje: float,
+     *     descripcion: string|null,
+     *     vigente_hasta: string|null,
+     *     promocion: string|null,
+     *     condiciones: Collection<int, string>
+     * }|null}
      */
-    private function resolverPorcentajeAnticipo(?int $clienteId): float
+    private function resolverAnticipo(CrearReservaInputData $input, ?float $total = null): array
     {
-        if ($clienteId === null) {
-            return self::PORCENTAJE_ANTICIPO_BASE;
+        $base = ['porcentaje' => TipoPagoReserva::porcentajeAnticipoBase(), 'beneficio' => null];
+        $seleccion = $input->datosOriginales['beneficio_anticipo_id'] ?? null;
+
+        if ($input->origenPago === 'publico'
+            && $this->resolverTipoPago->resolver($input->datosOriginales) !== TipoPagoReserva::ABONO_50) {
+            return $base;
         }
 
-        $cliente = $this->clientes->buscarPorIdConTipo($clienteId);
+        $cliente = $input->clienteId === null ? null : $this->clientes->buscarPorIdConTipo($input->clienteId);
 
-        if ($cliente === null) {
-            return self::PORCENTAJE_ANTICIPO_BASE;
+        $usuario = auth()->user();
+        $personaUsuario = $usuario instanceof User ? $usuario->persona_id : null;
+        $personaCliente = $cliente !== null ? $cliente->persona_id : null;
+
+        if ($input->origenPago === 'publico' && (int) $personaUsuario !== (int) $personaCliente) {
+            $cliente = null;
         }
 
-        $beneficios = $this->beneficiosElegibles->paraCliente($cliente);
+        $promocionId = $input->datosOriginales['promocion_id'] ?? null;
+        $opciones = $this->beneficiosAnticipo->opciones(
+            $cliente,
+            $input->tipo === TipoReserva::HABITACION ? $input->entidadPrincipalId : null,
+            is_numeric($promocionId) ? (int) $promocionId : null,
+            [
+                'fecha' => $input->checkIn->format('Y-m-d'),
+                'noches' => $input->checkOut === null ? 0 : (int) $input->checkIn->diff($input->checkOut)->days,
+                'monto' => $total ?? ($cliente === null ? 0 : $this->cotizar($input)['total']),
+            ],
+        );
 
-        return $this->resolverAnticipo->ejecutar($beneficios, self::PORCENTAJE_ANTICIPO_BASE);
+        if ($seleccion === null) {
+            if ($input->origenPago === 'publico') {
+                if ($opciones->isNotEmpty()) {
+                    throw new DomainException('Selecciona un beneficio de anticipo para continuar.');
+                }
+
+                return $base;
+            }
+
+            $beneficio = null;
+            foreach ($opciones as $opcion) {
+                if ($beneficio === null || $opcion['porcentaje'] < $beneficio['porcentaje']) {
+                    $beneficio = $opcion;
+                }
+            }
+
+            return $beneficio === null
+                ? $base
+                : ['porcentaje' => $beneficio['porcentaje'], 'beneficio' => $beneficio];
+        }
+
+        $idSeleccion = is_numeric($seleccion) ? (int) $seleccion : null;
+        $beneficio = null;
+        foreach ($opciones as $opcion) {
+            if ($idSeleccion !== null && $opcion['id'] === $idSeleccion) {
+                $beneficio = $opcion;
+                break;
+            }
+        }
+
+        if ($beneficio === null) {
+            throw new DomainException('El beneficio seleccionado ya no está disponible para esta reserva. Actualiza la lista y elige nuevamente.');
+        }
+
+        return ['porcentaje' => $beneficio['porcentaje'], 'beneficio' => $beneficio];
     }
 
     /**
@@ -269,13 +340,30 @@ final readonly class CrearReserva
         $datosNormalizados['origen_pago_reserva'] = $input->origenPago !== '' ? $input->origenPago : 'publico';
         $datosNormalizados = $this->normalizarPagoPublico->normalizar($datosNormalizados);
 
-        return CrearReservaInputData::fromArray(
+        $entrada = CrearReservaInputData::fromArray(
             $datosNormalizados,
             $serviciosAdicionales !== [] ? $serviciosAdicionales : $this->extraerListaOriginal($input, 'servicios_adicionales'),
             $espaciosAdicionales !== [] ? $espaciosAdicionales : $this->extraerListaOriginal($input, 'espacios_adicionales'),
             $habitacionesAdicionales !== [] ? $habitacionesAdicionales : $this->extraerListaOriginal($input, 'habitaciones_adicionales'),
             $clienteId ?? $input->clienteId,
         );
+
+        $aplicaPoliticaAnticipo = $entrada->tipo !== TipoReserva::RESTAURANTE
+            && ($entrada->tipo === TipoReserva::HABITACION || ! empty($entrada->datosOriginales['promocion_id']));
+
+        if ($entrada->origenPago === 'publico' && $aplicaPoliticaAnticipo
+            && $this->resolverTipoPago->resolver($entrada->datosOriginales) === TipoPagoReserva::SIN_PAGO) {
+            $cliente = $entrada->clienteId === null ? null : $this->clientes->buscarPorIdConTipo($entrada->clienteId);
+            $tipoPagoCliente = $this->resolverTipoPago->resolverDesdeCliente($entrada->datosOriginales);
+
+            if (! ($cliente !== null && $cliente->puede_coordinar_pago_hotel)
+                && $tipoPagoCliente !== null
+                && $tipoPagoCliente !== TipoPagoReserva::SIN_PAGO) {
+                throw new DomainException('Esta reserva requiere un anticipo o el pago completo.');
+            }
+        }
+
+        return $entrada;
     }
 
     /**
@@ -359,6 +447,8 @@ final readonly class CrearReserva
      * @param  array<int, mixed>  $serviciosAdicionales
      * @param  array<int, mixed>  $espaciosAdicionales
      * @param  array<int, mixed>  $habitacionesAdicionales
+     * @param  array{id: int, nombre: string, porcentaje: float, descripcion: string|null, vigente_hasta: string|null, promocion: string|null, condiciones: Collection<int, string>}|null  $beneficioAnticipoConfirmado
+     * @param  array<string, array{inicio: DateTimeImmutable, fin: DateTimeImmutable}>  $agenda
      *
      * @throws Throwable
      */
@@ -367,11 +457,32 @@ final readonly class CrearReserva
         array $serviciosAdicionales = [],
         array $espaciosAdicionales = [],
         array $habitacionesAdicionales = [],
+        ?float $porcentajeAnticipoConfirmado = null,
+        ?array $beneficioAnticipoConfirmado = null,
+        array $agenda = [],
     ): Reserva {
-        return DB::transaction(callback: function () use ($datos, $serviciosAdicionales, $espaciosAdicionales, $habitacionesAdicionales): Reserva {
+        return DB::transaction(callback: function () use ($datos, $serviciosAdicionales, $espaciosAdicionales, $habitacionesAdicionales, $porcentajeAnticipoConfirmado, $beneficioAnticipoConfirmado, $agenda): Reserva {
             $input = $datos instanceof CrearReservaInputData
                 ? $datos
                 : CrearReservaInputData::fromArray($datos, $serviciosAdicionales, $espaciosAdicionales, $habitacionesAdicionales);
+
+            $politica = $porcentajeAnticipoConfirmado === null
+                ? $this->resolverAnticipo($input)
+                : ['porcentaje' => $porcentajeAnticipoConfirmado, 'beneficio' => $beneficioAnticipoConfirmado];
+
+            if ($politica['porcentaje'] === 0.0
+                && $this->resolverTipoPago->resolver($input->datosOriginales) === TipoPagoReserva::ABONO_50) {
+                $input = CrearReservaInputData::fromArray(
+                    array_replace($input->datosOriginales, [
+                        'tipo_pago_reserva' => TipoPagoReserva::SIN_PAGO->value,
+                        'canal_pago_reserva' => 'sin_pago',
+                    ]),
+                    $this->extraerListaOriginal($input, 'servicios_adicionales'),
+                    $this->extraerListaOriginal($input, 'espacios_adicionales'),
+                    $this->extraerListaOriginal($input, 'habitaciones_adicionales'),
+                    $input->clienteId,
+                );
+            }
 
             $this->validarFechas->validar($input->checkIn, $input->horaReserva);
 
@@ -396,14 +507,24 @@ final readonly class CrearReserva
                 habitacionesAdicionales: $input->habitacionesAdicionales,
             );
 
-            $builder->conPorcentajeAnticipo($this->resolverPorcentajeAnticipo($input->clienteId));
+            $builder->conPorcentajeAnticipo($politica['porcentaje']);
 
             // 3. Persistencia de la cabecera
             $atributosReserva = $builder->construirAtributos(
                 generarCodigo: $this->generarCodigo,
                 obtenerMoneda: $this->obtenerMonedaPredeterminada,
             );
+            $atributosReserva['beneficio_anticipo_aplicado'] = $politica['beneficio'];
             $reserva = $this->reservas->crear($atributosReserva);
+
+            if ($politica['beneficio'] !== null && $input->clienteId !== null) {
+                $beneficio = PromocionBeneficio::withTrashed()->find($politica['beneficio']['id']);
+                $cliente = $this->clientes->buscarPorIdConTipo($input->clienteId);
+                if ($beneficio !== null && $cliente !== null) {
+                    app(RegistrarUsoBeneficioCliente::class)
+                        ->registrar($beneficio, $cliente, ['reserva_id' => $reserva->id, 'metadata' => $politica['beneficio']]);
+                }
+            }
 
             // 4. Registrar bitácora inicial
             $this->registrarBitacora($reserva, $builder->obtenerDatosOriginales(), $builder->obtenerResumenRestaurante());
@@ -433,6 +554,7 @@ final readonly class CrearReserva
                 fin: $builder->obtenerFinPeriodo(),
                 unidades: $builder->obtenerUnidades(),
                 resumenRestaurante: $builder->obtenerResumenRestaurante(),
+                agenda: $agenda,
             );
 
             // 7. Procesar pago inicial
@@ -512,10 +634,11 @@ final readonly class CrearReserva
     }
 
     /**
-     * @param  array<int, array{habitacion_id: int, precio: float}>  $habitaciones
-     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float}>  $servicios
-     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float}>  $espacios
+     * @param  array<int, array{habitacion_id: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $habitaciones
+     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $servicios
+     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $espacios
      * @param  array<string, mixed>|null  $resumenRestaurante
+     * @param  array<string, array{inicio: DateTimeImmutable, fin: DateTimeImmutable}>  $agenda
      */
     private function validarYCrearDetallesAdicionales(
         Reserva $reserva,
@@ -527,7 +650,17 @@ final readonly class CrearReserva
         DateTimeImmutable $fin,
         int $unidades,
         ?array $resumenRestaurante,
+        array $agenda,
     ): void {
+        foreach ($servicios as &$servicio) {
+            $servicio['periodo'] = $agenda['servicio:'.$servicio['servicio_id']] ?? null;
+        }
+        unset($servicio);
+        foreach ($espacios as &$espacio) {
+            $espacio['periodo'] = $agenda['espacio:'.$espacio['espacio_id']] ?? null;
+        }
+        unset($espacio);
+
         $recursos = $this->validarLote->ejecutar($habitaciones, $servicios, $espacios, $inicio, $fin);
         $horasVal = is_numeric($resumenRestaurante['horas'] ?? null) ? (float) $resumenRestaurante['horas'] : null;
         $this->reservas->crearDetallesAdicionales($reserva, $detallePrincipal, $recursos, $habitaciones, $servicios, $espacios, $inicio, $fin, $unidades, $horasVal);
@@ -580,7 +713,7 @@ final readonly class CrearReserva
                 'pasarela' => $pagoStripe ? 'stripe' : 'transferencia',
                 'tipo_cliente' => is_string($datos['tipo_cliente_pago'] ?? null) ? trim($datos['tipo_cliente_pago']) : 'publico',
                 'tipo_pago_requerido' => $tipoPagoPolitica->value,
-                'porcentaje_requerido' => $reserva->porcentaje_anticipo !== null ? (float) $reserva->porcentaje_anticipo : self::PORCENTAJE_ANTICIPO_BASE,
+                'porcentaje_requerido' => $reserva->porcentaje_anticipo !== null ? (float) $reserva->porcentaje_anticipo : TipoPagoReserva::porcentajeAnticipoBase(),
                 'opciones_disponibles' => ['stripe', 'transferencia'],
                 'estado' => $pagoStripe ? 'pendiente_pasarela' : 'pendiente_revision',
             ]);

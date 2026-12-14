@@ -9,6 +9,7 @@ return [
     'direccion' => env('HOTEL_DIRECCION', 'Salida Sur Estelí, Restaurante Absoluto 1c. Oeste, 2c. Sur, 1c. Oeste'),
     'logo' => env('HOTEL_LOGO', 'images/logo-horizontal.png'),
     'icon' => env('HOTEL_ICON', 'images/hotel-icon.png'),
+    'whatsapp' => env('HOTEL_WHATSAPP', null),
     'eventos' => [
         'whatsapp' => env('HOTEL_EVENTOS_WHATSAPP', '50584842323'),
     ],

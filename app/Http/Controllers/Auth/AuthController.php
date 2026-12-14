@@ -32,7 +32,7 @@ final class AuthController extends Controller
         private readonly ConstruirDatosCliente $construirDatosCliente,
     ) {}
 
-    public function mostrarLogin(): SymfonyResponse|Response
+    public function mostrarLogin(Request $request): SymfonyResponse|Response
     {
         if (Auth::check()) {
             /** @var User|null $user */
@@ -43,6 +43,15 @@ final class AuthController extends Controller
             }
 
             return redirect()->route('home');
+        }
+
+        $reserva = $request->query('reserva');
+        $ruta = is_string($reserva) && strlen($reserva) <= 2048 ? parse_url($reserva, PHP_URL_PATH) : null;
+        if (is_string($reserva) && is_string($ruta)
+            && preg_match('~^/(?:(?:habitaciones|espacios|promociones|servicios)/[A-Za-z0-9_-]+/reservar|restaurante/reservar|servicios/[A-Za-z0-9_-]+)$~D', $ruta) === 1
+            && ($reserva === $ruta || str_starts_with($reserva, $ruta.'?'))
+            && ! preg_match('/[\x00-\x20\\\\]/', $reserva)) {
+            $request->session()->put('url.intended', $reserva);
         }
 
         return Inertia::render('auth/IniciarSesion');
@@ -104,7 +113,7 @@ final class AuthController extends Controller
             Auth::login($resultado['user']);
             $request->session()->regenerate();
 
-            return redirect()->route('home')->with('exito', '¡Registro completado exitosamente!');
+            return redirect()->intended(route('home'))->with('exito', '¡Registro completado exitosamente!');
         } catch (YaTieneCuentaException $e) {
             Log::warning('Ya existe una cuenta con ese email: '.$e->getMessage());
 

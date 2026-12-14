@@ -9,6 +9,7 @@ use App\Repository\Models\Catalogos\Catalogo;
 use App\Repository\Models\Catalogos\CatalogoTipo;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Models\Monedas\Moneda;
+use App\Repository\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -216,6 +217,8 @@ test('crea una reservacion de mesa por turno horario exitosamente', function () 
         'espacio_id' => $mesa->id,
         'notas' => 'Cena de aniversario',
     ];
+
+    $this->actingAs(User::factory()->create());
 
     $response = $this->postJson('/restaurante/reservar-mesa', $payload);
 

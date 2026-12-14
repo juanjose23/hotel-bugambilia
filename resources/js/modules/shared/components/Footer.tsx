@@ -1,9 +1,8 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { MapPin, Phone, Mail } from 'lucide-react';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
 
 export const Footer = () => {
-    const { hotel, restaurante_activo } = usePropiedadesPagina();
+    const { hotel, restaurante_activo } = usePage().props;
     const nombre = hotel?.nombre || hotel?.name || 'Hotel Bugambilias';
     const { telefono, email, direccion } = hotel ?? {};
 

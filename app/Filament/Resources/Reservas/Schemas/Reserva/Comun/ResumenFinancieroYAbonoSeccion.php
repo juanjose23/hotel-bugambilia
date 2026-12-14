@@ -31,7 +31,7 @@ final class ResumenFinancieroYAbonoSeccion
         return Section::make('Resumen financiero y forma de pago')
             ->columnSpanFull()
             ->icon(Heroicon::Banknotes)
-            ->description('El total definitivo incluirá descuentos, servicios adicionales y cargos de facturación. Puede registrar el 50 % o pagar la reserva completa.')
+            ->description('El total definitivo incluirá descuentos, servicios adicionales y cargos de facturación. Puede registrar un anticipo o pagar la reserva completa.')
             ->columns(1)
             ->schema([
                 TextEntry::make('resumen_financiero_automatico')
@@ -84,12 +84,12 @@ final class ResumenFinancieroYAbonoSeccion
                     ->default(TipoPagoReserva::SIN_PAGO->value)
                     ->required()
                     ->validationMessages([
-                        'required' => 'Seleccione si registrará la reserva sin pago, con abono del 50 % o con pago completo.',
+                        'required' => 'Seleccione si registrará la reserva sin pago, con anticipo o con pago completo.',
                     ])
                     ->live()
                     ->inline()
                     ->columnSpanFull()
-                    ->helperText('Para un abono se sugiere el 50 %, pero puede ingresar el monto realmente recibido. El pago completo debe coincidir con el total.')
+                    ->helperText('Se sugiere el anticipo configurado. Puede ingresar el monto realmente recibido. El pago completo debe coincidir con el total.')
                     ->visible(fn (Get $get, string $operation, $record): bool => Gate::allows('registrarPago', Cuenta::class) && self::politicaDelCliente($get) === null && self::mostrarCobroInicial($get, $operation, $record)),
 
                 TextInput::make('monto_pago_reserva')
@@ -119,7 +119,7 @@ final class ResumenFinancieroYAbonoSeccion
                     })
                     ->helperText(fn (Get $get): string => self::tipoPagoEfectivo($get) === TipoPagoReserva::PAGO_COMPLETO
                         ? 'Ingrese el total indicado para dejar la reserva completamente pagada.'
-                        : 'En edición se sugiere solo el faltante para que el pago acumulado cubra el 50 % del total.')
+                        : 'En edición se sugiere solo el faltante para que el pago acumulado cubra el anticipo de la reserva.')
                     ->visible(fn (Get $get, string $operation, $record): bool => self::mostrarCobroInicial($get, $operation, $record)
                         && Gate::allows('registrarPago', Cuenta::class)
                         && self::tipoPagoEfectivo($get) !== TipoPagoReserva::SIN_PAGO),
@@ -213,7 +213,7 @@ final class ResumenFinancieroYAbonoSeccion
             return false;
         }
 
-        if (self::montoFaltante50($get, $record) > 0) {
+        if (self::montoFaltanteAnticipo($get, $record) > 0) {
             return true;
         }
 
@@ -226,7 +226,7 @@ final class ResumenFinancieroYAbonoSeccion
         $tipoPago = self::tipoPagoEfectivo($get);
 
         if ($operation === 'edit' && $record !== null && $tipoPago === TipoPagoReserva::ABONO_50) {
-            return self::montoFaltante50($get, $record);
+            return self::montoFaltanteAnticipo($get, $record);
         }
 
         $total = is_numeric($resumen['total'] ?? null) ? (float) $resumen['total'] : 0.0;
@@ -234,7 +234,7 @@ final class ResumenFinancieroYAbonoSeccion
         return $tipoPago->monto($total);
     }
 
-    private static function montoFaltante50(Get $get, mixed $record): float
+    private static function montoFaltanteAnticipo(Get $get, mixed $record): float
     {
         if (! is_object($record)) {
             return 0.0;
@@ -245,10 +245,10 @@ final class ResumenFinancieroYAbonoSeccion
         $total = is_numeric($resumen['total'] ?? null) ? (float) $resumen['total'] : 0.0;
         $porcentaje = is_numeric($record->porcentaje_anticipo ?? null)
             ? (float) $record->porcentaje_anticipo
-            : 50.0;
+            : TipoPagoReserva::porcentajeAnticipoBase();
 
-        if ($porcentaje <= 0.0 || $porcentaje > 100.0) {
-            $porcentaje = 50.0;
+        if ($porcentaje < 0.0 || $porcentaje > 100.0) {
+            $porcentaje = TipoPagoReserva::porcentajeAnticipoBase();
         }
 
         return round(max(0.0, ($total * $porcentaje / 100) - $pagado), 2);

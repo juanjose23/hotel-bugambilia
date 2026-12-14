@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { usePage } from '@inertiajs/react';
 import { useState, useMemo, useCallback } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
+import { useBeneficioAnticipo } from '@/modules/reservas/hooks/useBeneficioAnticipo';
 import type { RoomItem } from '@/modules/shared/types';
 import { crearReservaSchema } from '../schemas/crearReservaSchema';
 import type {
@@ -34,9 +35,11 @@ interface UseCrearReservaFormProps {
     serviciosDisponibles?: ServicioAdicionalItem[];
     beneficiosCliente?: BeneficioClienteItem[];
     diasAgotados?: string[];
+    porcentajeAnticipo: number;
     initialCheckIn?: string;
     initialCheckOut?: string;
-    initialHuespedes?: string | number;
+    initialAdultos?: number;
+    initialNinos?: number;
     onSuccess?: (reserva: ReservaCreadaResponse) => void;
 }
 
@@ -44,13 +47,15 @@ export const useCrearReservaForm = ({
     room,
     serviciosDisponibles = [],
     beneficiosCliente = [],
+    porcentajeAnticipo,
     diasAgotados: diasAgotadosIniciales = [],
     initialCheckIn = '',
     initialCheckOut = '',
-    initialHuespedes = 2,
+    initialAdultos = 2,
+    initialNinos = 0,
     onSuccess,
 }: UseCrearReservaFormProps) => {
-    const { auth } = usePropiedadesPagina();
+    const { auth } = usePage().props;
     const authUser = auth?.user;
 
     // 1. Estados de Stepper y Pasarela de Pago
@@ -77,9 +82,8 @@ export const useCrearReservaForm = ({
             habitacion_id: room.id,
             fecha_check_in: initialCheckIn,
             fecha_check_out: initialCheckOut,
-            adultos:
-                Number(initialHuespedes) > 0 ? Number(initialHuespedes) : 2,
-            ninos: 0,
+            adultos: initialAdultos,
+            ninos: initialNinos,
             canal_pago_reserva: 'stripe',
             tipo_pago_reserva: 'pago_completo',
             notas: '',
@@ -142,8 +146,7 @@ export const useCrearReservaForm = ({
         beneficioAplicado,
         montoDescuento,
         totalNeto,
-        porcentajeAnticipoPolitica,
-        montoACobrarAhora,
+        montoACobrarAhora: montoSinSeleccion,
     } = useMemo(
         () =>
             calcularTotalesReserva({
@@ -156,6 +159,7 @@ export const useCrearReservaForm = ({
                 beneficioId,
                 canalPago,
                 tipoPago,
+                porcentajeAnticipoPolitica: porcentajeAnticipo,
             }),
         [
             checkIn,
@@ -167,8 +171,24 @@ export const useCrearReservaForm = ({
             beneficioId,
             canalPago,
             tipoPago,
+            porcentajeAnticipo,
         ],
     );
+
+    const anticipo = useBeneficioAnticipo(tipoPago === 'abono_50', {
+        habitacion_id: Number(room.id),
+        fecha: checkIn,
+        noches,
+        monto: totalNeto,
+    });
+    const porcentajeAnticipoPolitica =
+        anticipo.porcentaje ?? porcentajeAnticipo;
+    const montoACobrarAhora =
+        tipoPago === 'abono_50'
+            ? Number(
+                  ((totalNeto * porcentajeAnticipoPolitica) / 100).toFixed(2),
+              )
+            : montoSinSeleccion;
 
     // 5. Mutaciones de Servicios Adicionales
     const toggleServicio = useCallback(
@@ -214,9 +234,18 @@ export const useCrearReservaForm = ({
                     'fecha_check_in',
                     'fecha_check_out',
                     'adultos',
+                    'ninos',
                 ]);
 
                 if (!valido) {
+                    return;
+                }
+
+                if (room.capacidad && adultos + (ninos || 0) > room.capacidad) {
+                    setErrorServidor(
+                        'El grupo supera la capacidad de esta habitación.',
+                    );
+
                     return;
                 }
 
@@ -258,7 +287,19 @@ export const useCrearReservaForm = ({
         }
 
         try {
-            const result = await reservasService.crearReserva(data);
+            if (!anticipo.listo) {
+                throw new Error(
+                    'Selecciona un beneficio de anticipo para continuar.',
+                );
+            }
+
+            const result = await reservasService.crearReserva({
+                ...data,
+                beneficio_anticipo_id:
+                    tipoPago === 'abono_50'
+                        ? anticipo.beneficio?.id
+                        : undefined,
+            });
 
             if (result.requiere_pago_stripe && result.stripe_pago) {
                 setStripeData(result.stripe_pago);
@@ -303,14 +344,10 @@ export const useCrearReservaForm = ({
         setStripeData(null);
     };
 
-    // 8. Beneficios del Cliente (regla de negocio basada en beneficios vigentes)
-    const beneficioAnticipoReducido =
-        beneficiosCliente.find((b) => b.tipo === 'anticipo_reducido') ?? null;
-    const tieneBeneficioAnticipoReducido = beneficioAnticipoReducido !== null;
-
     return {
         form,
         register,
+        anticipo,
         handleSubmit: handleSubmit(onSubmit),
         setValue,
         watch,
@@ -342,8 +379,6 @@ export const useCrearReservaForm = ({
         errorServidor,
         handleStripeSuccess,
         authUser,
-        beneficioAnticipoReducido,
-        tieneBeneficioAnticipoReducido,
         tieneConflictoFechas,
         diasAgotados,
         cargandoDiasAgotados,

@@ -6,11 +6,10 @@ import {
     UtensilsCrossed,
     ConciergeBell,
 } from 'lucide-react';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
 
 export const MobileBottomNav = () => {
     const ruta = usePage().url.split('?')[0];
-    const { restaurante_activo } = usePropiedadesPagina();
+    const { restaurante_activo } = usePage().props;
 
     const items = [
         {
@@ -57,7 +56,7 @@ export const MobileBottomNav = () => {
     return (
         <nav
             aria-label="Navegación móvil"
-            className="fixed inset-x-0 bottom-0 z-40 flex min-h-16 items-stretch border-t border-border bg-background/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+            className="public-mobile-nav fixed inset-x-0 bottom-0 z-40 flex min-h-16 items-stretch border-t border-border bg-background/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         >
             {items.map(({ nombre, href, icono: Icono, activo }) => (
                 <Link

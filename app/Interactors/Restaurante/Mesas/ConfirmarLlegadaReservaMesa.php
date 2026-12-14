@@ -7,6 +7,7 @@ namespace App\Interactors\Restaurante\Mesas;
 use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Enums\Reservas\EstadoReserva;
 use App\Enums\Restaurante\MotivoTransicionMesa;
+use App\Interactors\Clientes\GestionarPreordenMesaPortal;
 use App\Interactors\Restaurante\Pedidos\AbrirPedidoMesa;
 use App\Interactors\Restaurante\Pedidos\EnviarPedidoACocina;
 use App\Repository\Models\Restaurante\Pedido;
@@ -60,7 +61,9 @@ final readonly class ConfirmarLlegadaReservaMesa
                 ? $meta['platos_preordenados']
                 : ($preordenDatos['items'] ?? []);
 
-            $itemsPreorden = $this->normalizarItemsPreorden($platosPreordenados);
+            $itemsIncluidos = $this->normalizarItemsPreorden($platosPreordenados);
+            $adicionales = $reserva->ultimaEntradaBitacora(GestionarPreordenMesaPortal::BITACORA)['items'] ?? [];
+            $itemsPreorden = array_merge($itemsIncluidos, $this->normalizarItemsPreorden($adicionales));
 
             // 1. Marcar reservación como completada
             $this->reservas->actualizar($reserva, ['estado' => EstadoReserva::CHECKED_IN]);
@@ -85,7 +88,7 @@ final readonly class ConfirmarLlegadaReservaMesa
             $reserva->crearEntradaBitacora('llegada_restaurante', [
                 'pedido_id' => $pedido->id,
                 'mesa_id' => $mesa->id,
-                'items_incluidos' => $pedido->items->pluck('id')->all(),
+                'items_incluidos' => $pedido->items->sortBy('id')->take(count($itemsIncluidos))->pluck('id')->all(),
             ]);
 
             // 3. Si se pre-ordenaron platillos, enviarlos inmediatamente a cocina (KDS)

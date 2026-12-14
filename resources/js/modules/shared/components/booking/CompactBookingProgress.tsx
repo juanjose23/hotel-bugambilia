@@ -31,8 +31,8 @@ export const CompactBookingProgress = ({
     const activeStepData = steps.find((s) => s.num === currentStep) || steps[0];
 
     return (
-        <Card className={cn('bg-card/80 backdrop-blur-md', className)}>
-            <CardContent className="p-4">
+        <Card className={cn('bg-card shadow-none', className)}>
+            <CardContent className="p-3 sm:p-4">
                 <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                         <Badge className="size-5 rounded-full p-0 text-[10px]">
@@ -48,7 +48,7 @@ export const CompactBookingProgress = ({
                         )}
                     </div>
                     <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                        Paso {currentStep} de {totalSteps} ({progressPercent}%)
+                        Paso {currentStep} de {totalSteps}
                     </span>
                 </div>
 
@@ -66,10 +66,7 @@ export const CompactBookingProgress = ({
                     />
                 </div>
 
-                <ol
-                    role="list"
-                    className="mt-2.5 hidden grid-flow-col justify-between gap-1 sm:grid"
-                >
+                <ol role="list" className="mt-2.5 flex flex-wrap gap-1">
                     {steps.map((step) => {
                         const isPassed = step.num < currentStep;
                         const isCurrent = step.num === currentStep;
@@ -93,7 +90,7 @@ export const CompactBookingProgress = ({
                                         isCurrent ? 'step' : undefined
                                     }
                                     className={cn(
-                                        'h-7 gap-1.5 px-2.5 text-[11px] font-semibold',
+                                        'min-h-11 gap-1.5 px-2 text-xs font-semibold',
                                         isCurrent && 'text-primary',
                                         !isCurrent &&
                                             isPassed &&

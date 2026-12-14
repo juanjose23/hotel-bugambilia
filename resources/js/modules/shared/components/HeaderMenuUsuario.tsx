@@ -18,7 +18,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/modules/shared/components/ui/dropdown-menu';
-import type { UsuarioAuth } from '@/modules/shared/hooks/usePropiedadesPagina';
+import type { UsuarioAuth } from '@/types/inertia';
 
 interface HeaderMenuUsuarioProps {
     usuario: UsuarioAuth | null | undefined;

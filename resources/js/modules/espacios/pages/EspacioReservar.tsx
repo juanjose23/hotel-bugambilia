@@ -1,22 +1,16 @@
 import { Head, Link } from '@inertiajs/react';
+import { Users, CheckCircle2, Calendar, Clock, Briefcase } from 'lucide-react';
 import { useCallback, useState } from 'react';
+import { useEspacioReservaForm } from '@/modules/espacios/hooks/useEspacioReservaForm';
+import type { EspacioReservarProps } from '@/modules/espacios/types';
 import { StripePaymentForm } from '@/modules/reservas/components/forms/StripePaymentForm';
 import { reservasService } from '@/modules/reservas/services/reservasService';
 import type {
     ReservaCreadaResponse,
     StripePaymentData,
 } from '@/modules/reservas/types';
-import {
-    ArrowLeft,
-    Users,
-    CheckCircle2,
-    Calendar,
-    Clock,
-    Briefcase,
-} from 'lucide-react';
-import { useEspacioReservaForm } from '@/modules/espacios/hooks/useEspacioReservaForm';
-import type { EspacioReservarProps } from '@/modules/espacios/types';
 import { BookingSummary } from '@/modules/shared/components/booking';
+import { BookingHeading } from '@/modules/shared/components/booking/BookingHeading';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     EspacioCamposContacto,
@@ -60,6 +54,7 @@ export const EspacioReservar = ({
                 hora_reserva: datos.hora_inicio,
                 hora_fin: datos.hora_fin,
                 adultos: Number(datos.asistentes),
+                ninos: Number(datos.ninos ?? 0),
                 notas: [
                     `Tipo de evento: ${datos.tipo_evento}`,
                     datos.requiere_catering
@@ -111,6 +106,7 @@ export const EspacioReservar = ({
     const horaInicio = watch('hora_inicio');
     const horaFin = watch('hora_fin');
     const asistentes = watch('asistentes');
+    const ninos = watch('ninos');
 
     const summaryRows = [
         {
@@ -133,7 +129,9 @@ export const EspacioReservar = ({
         },
         {
             label: 'Aforo proyectado',
-            value: asistentes ? `${asistentes} asistentes` : 'Sin definir',
+            value: asistentes
+                ? `${Number(asistentes) + Number(ninos ?? 0)} asistentes`
+                : 'Sin definir',
             subvalue: space.capacidad
                 ? `Capacidad máxima: ${space.capacidad} personas`
                 : undefined,
@@ -151,40 +149,17 @@ export const EspacioReservar = ({
                 />
             </Head>
 
-            {/* Cabecera retorno */}
-            <div className="border-b border-border/60 bg-card/40 py-3.5 backdrop-blur-md">
-                <div className="site-container flex items-center justify-between px-4 sm:px-6">
-                    <Link
-                        href={`/espacios/${space.slug || space.id}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                        <ArrowLeft className="size-3.5" />
-                        <span>Volver a detalles del espacio</span>
-                    </Link>
-
-                    <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-black text-primary uppercase">
-                            {space.tipo_label || space.tipo}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="site-container px-4 py-6 pb-28 sm:px-6 lg:max-w-6xl lg:pb-12">
-                <header className="mb-6">
-                    <h1 className="font-serif text-3xl font-semibold sm:text-4xl">
-                        Reservar {space.nombre}
-                    </h1>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        Elige la fecha y el horario de tu evento para consultar
-                        disponibilidad y completar la reserva en línea.
-                    </p>
-                </header>
-
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="booking-screen">
+                <BookingHeading
+                    title="Reserva tu espacio"
+                    resource={space.nombre}
+                    backHref={'/espacios/' + (space.slug || space.id)}
+                    backLabel="Volver al espacio"
+                />
+                <div className="booking-grid">
                     {/* Columna Izquierda: Formulario en Pasos (8 cols) */}
-                    <div className="lg:col-span-7 xl:col-span-8">
-                        <div className="rounded-3xl border border-border bg-card p-6 shadow-xs sm:p-8">
+                    <div>
+                        <div className="booking-panel">
                             {reserva ? (
                                 <div className="space-y-4">
                                     <h2 className="text-xl font-semibold">
@@ -249,6 +224,7 @@ export const EspacioReservar = ({
                                 </div>
                             ) : (
                                 <form
+                                    id="reserva-espacio"
                                     noValidate
                                     onSubmit={reservar}
                                     className="space-y-6"
@@ -301,7 +277,7 @@ export const EspacioReservar = ({
                                         <Button
                                             type="submit"
                                             disabled={isSubmitting}
-                                            className="min-h-11"
+                                            className="hidden min-h-11 lg:inline-flex"
                                         >
                                             {isSubmitting
                                                 ? 'Procesando…'
@@ -323,9 +299,9 @@ export const EspacioReservar = ({
                     </div>
 
                     {/* Columna Derecha: Sticky BookingSummary (4 cols) */}
-                    <div className="lg:col-span-5 xl:col-span-4">
+                    <div>
                         <BookingSummary
-                            title="Tu Evento"
+                            title="Tu evento"
                             subtitle="Revisa la fecha, el horario y los asistentes"
                             resourceName={space.nombre}
                             resourceCategory={
@@ -335,6 +311,20 @@ export const EspacioReservar = ({
                             }
                             resourceImage={imagen}
                             rows={summaryRows}
+                            mobileAction={
+                                !reserva &&
+                                !stripeData &&
+                                !enlaceWhatsApp && (
+                                    <Button
+                                        type="submit"
+                                        form="reserva-espacio"
+                                        className="min-h-11"
+                                        disabled={isSubmitting}
+                                    >
+                                        Continuar
+                                    </Button>
+                                )
+                            }
                             notaPrecio={
                                 space.precio_por_hora && space.moneda
                                     ? `Tarifa publicada: ${space.moneda}${space.precio_por_hora} por hora. Verás el importe antes de pagar.`

@@ -11,6 +11,7 @@ use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Promociones\Promocion;
 use App\Repository\Models\Promociones\PromocionBeneficio;
 use App\Repository\Models\Promociones\PromocionItem;
+use App\Repository\Queries\Catalogos\ObtenerMapaCatalogosQuery;
 use App\Repository\Queries\Monedas\ObtenerMonedaPredeterminadaQuery;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -20,6 +21,7 @@ final class PromocionPresenter
     public function __construct(
         private readonly ResolverUrlImagen $resolverUrlImagen,
         private readonly ObtenerMonedaPredeterminadaQuery $monedas,
+        private readonly ObtenerMapaCatalogosQuery $catalogos,
         private readonly AplicarPromocionReserva $calcularPrecio,
     ) {}
 
@@ -30,14 +32,19 @@ final class PromocionPresenter
     public function coleccion(Collection $promociones): array
     {
         $moneda = $this->monedas->ejecutar();
+        $mapaCatalogos = $this->catalogos->ejecutar();
 
-        return $promociones->map(fn (Promocion $p): array => $this->presentar($p, $moneda))->values()->all();
+        return $promociones
+            ->map(fn (Promocion $p): array => $this->presentar($p, $moneda, $mapaCatalogos))
+            ->values()
+            ->all();
     }
 
     /**
+     * @param  array<int, array{nombre: string, slug: string, tipo_codigo: string|null}>|null  $mapaCatalogos
      * @return array<string, mixed>
      */
-    public function presentar(Promocion $p, ?Moneda $predeterminada = null): array
+    public function presentar(Promocion $p, ?Moneda $predeterminada = null, ?array $mapaCatalogos = null): array
     {
         $predeterminada ??= $this->monedas->ejecutar();
         $primerPrecio = $p->precios->filter(fn ($precio): bool => $precio->moneda_id === $predeterminada?->id
@@ -89,7 +96,13 @@ final class PromocionPresenter
             ];
         })->values()->all();
 
-        $tipo = $p->tipo ? $p->tipo->nombre : 'Promoción Especial';
+        $tipo = $p->tipo_promocion_id !== null
+            ? $this->catalogos->nombre((int) $p->tipo_promocion_id, $mapaCatalogos)
+            : '';
+
+        if ($tipo === '') {
+            $tipo = 'Promoción Especial';
+        }
 
         return [
             'id' => $p->id,
@@ -99,7 +112,8 @@ final class PromocionPresenter
             'condiciones' => $p->getAttribute('condiciones'),
             'codigo' => $p->codigo ?? "PROMO-{$p->id}",
             'slug' => $p->slug ?? Str::slug($p->nombre ?? "promocion-{$p->id}"),
-            'url_reserva' => route('promociones.reservar', ['promocion' => $p->id]),
+            'url_reserva' => route('promociones.reservar', ['promocion' => $p->codigo]),
+            'url_detalle' => route('promociones.detalle', ['promocion' => $p->codigo]),
             'nombre' => $p->nombre ?? 'Paquete Exclusivo Bugambilias',
             'descripcion' => $p->descripcion ?? 'Aprovecha nuestras tarifas especiales con beneficios exclusivos para una estancia inolvidable.',
             'tipo' => $tipo,

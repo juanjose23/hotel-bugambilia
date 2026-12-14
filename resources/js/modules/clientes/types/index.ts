@@ -164,6 +164,15 @@ export interface CuentaEstanciaDetalle {
 }
 
 export interface PortalReservaDetalleCompleto {
+    url_preorden_mesa?: string | null;
+    agenda_promocion?: {
+        id: number;
+        nombre: string;
+        fecha: string;
+        inicio: string;
+        fin: string;
+    }[];
+    beneficio_anticipo_aplicado?: { nombre: string; porcentaje: number } | null;
     puede_reportar_transferencia?: boolean;
     id: number;
     codigo_reserva: string;

@@ -45,6 +45,9 @@ export const RestauranteReservaMesaModal = ({
         errorEnvio,
         reiniciar,
         horaSeleccionada,
+        duracionSeleccionada,
+        fechaSeleccionada,
+        totalComensales,
         adultosSeleccionados,
         espacioIdSeleccionado,
         cambiarFecha,
@@ -110,13 +113,19 @@ export const RestauranteReservaMesaModal = ({
                         />
                     </div>
                 ) : (
-                    <form onSubmit={onSubmit} className="mt-4 space-y-5">
+                    <form
+                        onSubmit={onSubmit({ tipo: 'sin_pago' })}
+                        className="mt-4 space-y-5"
+                    >
                         <RestaurantePasoMesaHorario
                             register={register}
                             errors={errors}
                             disponibilidad={disponibilidad}
                             cargandoDisponibilidad={cargandoDisponibilidad}
                             horaSeleccionada={horaSeleccionada}
+                            fechaSeleccionada={fechaSeleccionada}
+                            totalComensales={totalComensales}
+                            duracionSeleccionada={duracionSeleccionada}
                             adultosSeleccionados={adultosSeleccionados}
                             espacioIdSeleccionado={espacioIdSeleccionado}
                             mesas={mesas}

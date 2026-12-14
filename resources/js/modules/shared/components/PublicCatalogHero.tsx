@@ -14,14 +14,14 @@ export function PublicCatalogHero({
     children,
 }: PublicCatalogHeroProps) {
     return (
-        <section aria-label={titulo} className="site-container py-4 sm:py-7">
-            <div className="grid overflow-hidden rounded-3xl bg-[var(--hotel-accent)] text-white md:grid-cols-[0.95fr_1.05fr]">
-                <div className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-12 lg:py-12">
-                    <h1 className="font-serif text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+        <header className="border-b border-border">
+            <div className="site-container grid grid-cols-1 items-center gap-6 py-6 sm:py-8 md:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:py-11">
+                <div className="border-l-2 border-[#a18459] py-1 pl-4 sm:pl-6">
+                    <h1 className="font-serif text-4xl leading-tight font-medium tracking-tight text-balance sm:text-5xl lg:text-6xl">
                         {titulo}
                     </h1>
                     {descripcion && (
-                        <p className="mt-3 max-w-md text-sm leading-relaxed text-emerald-50 sm:text-base">
+                        <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">
                             {descripcion}
                         </p>
                     )}
@@ -31,9 +31,9 @@ export function PublicCatalogHero({
                     src={imagen}
                     alt=""
                     fetchPriority="high"
-                    className="aspect-[2.2] w-full object-cover md:aspect-auto md:h-full md:min-h-64"
+                    className="aspect-[16/9] w-full object-cover md:aspect-[2/1]"
                 />
             </div>
-        </section>
+        </header>
     );
 }

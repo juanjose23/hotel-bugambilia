@@ -13,7 +13,7 @@ export const ServicioCard = ({ servicio }: PropsServicioCard) => {
         : `/servicios/${servicio.id}`;
 
     return (
-        <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="group flex flex-col overflow-hidden border border-border bg-card">
             {/* Imagen con Aspect Ratio 16:9 */}
             <div className="relative aspect-16/9 w-full overflow-hidden bg-muted">
                 <img
@@ -23,7 +23,7 @@ export const ServicioCard = ({ servicio }: PropsServicioCard) => {
                     loading="lazy"
                 />
                 {servicio.categoria && (
-                    <span className="absolute top-3.5 left-3.5 rounded-full border border-white/20 bg-background/90 px-3 py-0.5 text-[11px] font-black text-foreground shadow-xs backdrop-blur-md">
+                    <span className="absolute top-3.5 left-3.5 rounded-sm border border-white/20 bg-background/90 px-3 py-0.5 text-[11px] font-black text-foreground shadow-xs backdrop-blur-md">
                         {servicio.categoria}
                     </span>
                 )}
@@ -31,7 +31,7 @@ export const ServicioCard = ({ servicio }: PropsServicioCard) => {
                 {servicio.precio !== undefined &&
                 servicio.precio !== null &&
                 Number(servicio.precio) > 0 ? (
-                    <span className="absolute right-3.5 bottom-3.5 flex items-center gap-1 rounded-full border border-white/20 bg-foreground/90 px-2.5 py-0.5 text-xs font-black text-background shadow-xs backdrop-blur-md">
+                    <span className="absolute right-3.5 bottom-3.5 flex items-center gap-1 rounded-sm border border-white/20 bg-foreground/90 px-2.5 py-0.5 text-xs font-black text-background shadow-xs backdrop-blur-md">
                         <Tag className="size-3" />
                         <span>
                             {servicio.moneda || '$'}
@@ -39,7 +39,7 @@ export const ServicioCard = ({ servicio }: PropsServicioCard) => {
                         </span>
                     </span>
                 ) : (
-                    <span className="absolute right-3.5 bottom-3.5 flex items-center gap-1.5 rounded-full border border-white/20 bg-primary/90 px-2.5 py-0.5 text-xs font-black text-primary-foreground shadow-xs backdrop-blur-md">
+                    <span className="absolute right-3.5 bottom-3.5 flex items-center gap-1.5 rounded-sm border border-white/20 bg-primary px-2.5 py-0.5 text-xs font-black text-primary-foreground shadow-xs backdrop-blur-md">
                         <DynamicIcon
                             name={servicio.icono}
                             fallback="ConciergeBell"
@@ -62,7 +62,7 @@ export const ServicioCard = ({ servicio }: PropsServicioCard) => {
                                 />
                             </div>
                         )}
-                        <h3 className="text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
+                        <h3 className="font-serif text-2xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
                             {servicio.nombre}
                         </h3>
                     </div>

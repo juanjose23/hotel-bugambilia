@@ -25,14 +25,19 @@ final class CrearReservaRequest extends FormRequest
         if ($this->routeIs('espacios.reservas.crear', 'servicios.reservas.crear')) {
             return [
                 'nombre_cliente' => ['required', 'string', 'max:150'],
-                'telefono_cliente' => ['required', 'string', 'max:50'],
+                'telefono_cliente' => ['required', 'string', 'min:8', 'max:20'],
                 'email_cliente' => ['required', 'email', 'max:150'],
                 'fecha_check_in' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
                 'hora_reserva' => ['required', 'date_format:H:i'],
                 'adultos' => ['required', 'integer', 'min:1', 'max:32767'],
+                'ninos' => ['nullable', 'integer', 'min:0', 'max:20'],
                 'notas' => ['nullable', 'string', 'max:2000'],
                 ...($this->routeIs('servicios.reservas.crear')
-                    ? ['servicio_id' => ['required', 'integer', 'exists:servicios,id']]
+                    ? [
+                        'servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+                        'tipo_pago_reserva' => ['nullable', Rule::in(['pago_completo', 'abono_50'])],
+                        'beneficio_anticipo_id' => ['nullable', 'integer', 'min:1'],
+                    ]
                     : [
                         'espacio_id' => ['required', 'integer', 'exists:espacios,id'],
                         'hora_fin' => ['required', 'date_format:H:i', 'after:hora_reserva'],
@@ -42,7 +47,7 @@ final class CrearReservaRequest extends FormRequest
 
         return [
             'nombre_cliente' => ['required', 'string', 'max:150'],
-            'telefono_cliente' => ['nullable', 'string', 'max:50'],
+            'telefono_cliente' => ['required', 'string', 'min:8', 'max:20'],
             'email_cliente' => ['nullable', 'email', 'max:150'],
             'tipo_reserva' => ['required', Rule::enum(TipoReserva::class)],
             'habitacion_id' => ['nullable', 'required_if:tipo_reserva,habitacion', 'integer', 'exists:habitaciones,id'],
@@ -57,6 +62,7 @@ final class CrearReservaRequest extends FormRequest
             'ninos' => ['nullable', 'integer', 'min:0', 'max:20'],
             'solicita_cuenta' => ['nullable', 'boolean'],
             'limite_cuenta_solicitado' => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
+            'beneficio_anticipo_id' => ['nullable', 'integer', 'min:1'],
             'tipo_pago_reserva' => ['nullable', Rule::enum(TipoPagoReserva::class)],
             'canal_pago_reserva' => ['nullable', 'string', Rule::in(['manual', 'stripe', 'transferencia', 'sin_pago'])],
             'origen_pago_reserva' => ['nullable', 'string', Rule::in(['publico', 'admin'])],

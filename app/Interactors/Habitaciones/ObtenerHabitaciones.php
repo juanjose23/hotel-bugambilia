@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Interactors\Habitaciones;
 
 use App\Presenters\Habitaciones\HabitacionCategoriaPresenter;
+use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Queries\Habitaciones\ObtenerHabitacionesWebQuery;
 use App\Repository\Queries\Reservas\ObtenerDiasAgotadosHabitacionQuery;
 use Carbon\CarbonImmutable;
@@ -28,13 +29,31 @@ final readonly class ObtenerHabitaciones
         ?int $huespedes = null,
         ?CarbonImmutable $checkIn = null,
         ?CarbonImmutable $checkOut = null,
+        ?float $precioMin = null,
+        ?float $precioMax = null,
+        ?int $servicioId = null,
+        string $orden = '',
+        int $ninos = 0,
     ): LengthAwarePaginator {
-        $habitaciones = $this->habitacionesQuery->obtenerConFiltros($categoria, $busqueda, $huespedes);
+        $habitaciones = $this->habitacionesQuery->obtenerConFiltros($categoria, $busqueda, $huespedes === null && $ninos === 0 ? null : max(1, $huespedes ?? 1) + $ninos, $servicioId);
+
+        if ($precioMin !== null || $precioMax !== null) {
+            $habitaciones = $habitaciones->filter(static function (Habitacion $habitacion) use ($precioMin, $precioMax): bool {
+                $precio = $habitacion->precios->first()?->precio;
+
+                return $precio !== null
+                    && ($precioMin === null || $precio >= $precioMin)
+                    && ($precioMax === null || $precio <= $precioMax);
+            });
+        }
 
         $grupos = $this->categoriaPresenter->agrupar($habitaciones);
         $totales = $this->categoriaPresenter->totalesPorCategoria(array_keys($grupos));
         $categoriaIds = array_map(static fn (int|string $id): int => (int) $id, array_keys($grupos));
-        $disponibilidad = $this->calcularDisponibilidad($categoriaIds, $huespedes, $checkIn, $checkOut);
+        $idsPorCategoria = ($precioMin !== null || $precioMax !== null || $servicioId !== null)
+            ? array_map(static fn (array $grupo): array => $grupo['ids'], $grupos)
+            : [];
+        $disponibilidad = $this->calcularDisponibilidad($categoriaIds, $huespedes, $checkIn, $checkOut, $idsPorCategoria, $ninos);
 
         $resultados = $this->categoriaPresenter->resultados($grupos, $totales, $disponibilidad);
 
@@ -43,6 +62,16 @@ final readonly class ObtenerHabitaciones
                 $resultados,
                 static fn (array $resultado): bool => ($resultado['disponible_fechas'] ?? true) === true,
             ));
+        }
+
+        if ($orden === 'precio-asc' || $orden === 'precio-desc') {
+            usort($resultados, static function (array $a, array $b) use ($orden): int {
+                if ($a['precio'] === null || $b['precio'] === null) {
+                    return ($a['precio'] === null) <=> ($b['precio'] === null);
+                }
+
+                return $orden === 'precio-asc' ? $a['precio'] <=> $b['precio'] : $b['precio'] <=> $a['precio'];
+            });
         }
 
         return $this->paginar($resultados, $perPage);
@@ -61,6 +90,7 @@ final readonly class ObtenerHabitaciones
      * La disponibilidad depende del calendario de reservas, no del estado operativo.
      *
      * @param  array<int, int>  $categoriaIds
+     * @param  array<int|string, array<int, int>>  $idsPorCategoria
      * @return array<int, array{disponibles: int, total: int, disponible: bool}>
      */
     private function calcularDisponibilidad(
@@ -68,6 +98,8 @@ final readonly class ObtenerHabitaciones
         ?int $huespedes,
         ?CarbonImmutable $checkIn,
         ?CarbonImmutable $checkOut,
+        array $idsPorCategoria,
+        int $ninos,
     ): array {
         if ($checkIn === null || $checkOut === null || $checkOut->lessThanOrEqualTo($checkIn)) {
             return [];
@@ -86,7 +118,8 @@ final readonly class ObtenerHabitaciones
                 inicio: $checkIn,
                 fin: $checkOut,
                 adultos: $adultos,
-                ninos: 0,
+                ninos: $ninos,
+                limitarHabitaciones: $idsPorCategoria[$categoriaId] ?? null,
             );
 
             $total = (int) $resultado['total_habitaciones'];

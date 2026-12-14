@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Publico;
 
 use App\Http\Controllers\Controller;
+use App\Interactors\Promociones\ObtenerPromocionDetalle;
 use App\Interactors\Promociones\ObtenerPromociones;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 final class PromocionPublicoController extends Controller
 {
@@ -28,5 +30,16 @@ final class PromocionPublicoController extends Controller
             'selectedCategory' => $categoria !== '' ? $categoria : null,
             'searchQuery' => $busqueda,
         ]);
+    }
+
+    public function show(string $promocion, ObtenerPromocionDetalle $obtenerDetalle): Response
+    {
+        try {
+            $data = $obtenerDetalle->ejecutar($promocion);
+        } catch (InvalidArgumentException) {
+            abort(404, 'La promoción ya no está disponible.');
+        }
+
+        return Inertia::render('promociones/DetallePromocion', $data);
     }
 }

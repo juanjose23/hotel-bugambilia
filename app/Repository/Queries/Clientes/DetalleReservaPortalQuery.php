@@ -10,22 +10,26 @@ final class DetalleReservaPortalQuery
 {
     public function ejecutar(int $reservaId): ?Reserva
     {
-        return Reserva::with([
-            'huespedes',
+        return Reserva::find($reservaId);
+    }
+
+    public function cargarDetalle(Reserva $reserva): void
+    {
+        $reserva->loadMissing([
             'habitacion.categoria',
             'habitacion.imagenes',
             'habitacion.servicioAsignaciones.servicio',
             'espacio',
             'moneda',
-            'cuentas.detalles.moneda',
+            'cuentas.detalles',
             'cuentas.moneda',
-            'cuentas.reserva',
             'cuentas.pagos.devoluciones',
-            'cuentas.cargos.moneda',
             'cuentas.pagos.moneda',
-            'detalles.huespedes',
             'detalles.reservable.habitacion',
-        ])->find($reservaId);
+        ]);
+        foreach ($reserva->cuentas as $cuenta) {
+            $cuenta->setRelation('reserva', $reserva);
+        }
     }
 
     /** @return array<string, mixed>|null */

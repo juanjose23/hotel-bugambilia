@@ -7,8 +7,9 @@ namespace App\Http\Controllers\Clientes;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Clientes\ActualizarPerfilClienteRequest;
 use App\Interactors\Clientes\ActualizarPerfilClientePortal;
-use App\Interactors\Clientes\ObtenerDashboardPortalCliente;
+use App\Presenters\Clientes\PortalPresenter;
 use App\Repository\Models\User;
+use App\Repository\Queries\Clientes\ObtenerReservasPortalClienteQuery;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,8 @@ use Inertia\Response;
 final class PortalPerfilController extends Controller
 {
     public function __construct(
-        private readonly ObtenerDashboardPortalCliente $obtenerDashboard,
+        private readonly ObtenerReservasPortalClienteQuery $reservas,
+        private readonly PortalPresenter $presenter,
         private readonly ActualizarPerfilClientePortal $actualizarPerfil,
     ) {}
 
@@ -27,11 +29,11 @@ final class PortalPerfilController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $dashboardData = $this->obtenerDashboard->ejecutar($user);
+        $cliente = $user->persona?->cliente;
 
         return Inertia::render('portal/Perfil', [
-            'cliente' => $dashboardData['cliente'],
-            'estadisticas' => $dashboardData['estadisticas'],
+            'cliente' => $this->presenter->cliente($user, $cliente),
+            'estadisticas' => $this->reservas->estadisticasPerfil($cliente?->id, $user->hasVerifiedEmail() ? $user->email : null),
         ]);
     }
 

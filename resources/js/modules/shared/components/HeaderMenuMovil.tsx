@@ -17,7 +17,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/modules/shared/components/ui/dropdown-menu';
-import type { UsuarioAuth } from '@/modules/shared/hooks/usePropiedadesPagina';
+import type { UsuarioAuth } from '@/types/inertia';
 import type { EnlaceNavegacion } from './HeaderNavegacion';
 
 interface HeaderMenuMovilProps {
@@ -32,7 +32,7 @@ export const HeaderMenuMovil = ({
     listaEnlaces,
 }: HeaderMenuMovilProps) => {
     return (
-        <div className="md:hidden">
+        <div className="xl:hidden">
             <DropdownMenu>
                 <DropdownMenuTrigger
                     className={buttonVariants({

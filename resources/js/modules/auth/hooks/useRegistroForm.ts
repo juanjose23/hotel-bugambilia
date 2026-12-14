@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { RegistroFormValues } from '../schemas/registroSchema';
 import { registroSchema } from '../schemas/registroSchema';
 
-export const useRegistroForm = () => {
+export function useRegistroForm() {
+    const { flash } = usePage().props;
     const form = useForm<RegistroFormValues>({
         resolver: zodResolver(registroSchema),
         defaultValues: {
@@ -14,42 +15,73 @@ export const useRegistroForm = () => {
             razon_social: '',
             email: '',
             phone: '',
-            tipo_identificacion: 'cedula',
-            numero_identificacion: '',
             password: '',
             password_confirmation: '',
         },
     });
-
     const {
         register,
         handleSubmit,
         setError,
         setValue,
+        clearErrors,
         control,
         formState: { errors, isSubmitting },
     } = form;
-
     const tipoPersona = useWatch({ control, name: 'tipo_persona' });
-    const tipoIdentificacion = useWatch({
-        control,
-        name: 'tipo_identificacion',
-    });
 
     const onSubmit = (data: RegistroFormValues) => {
-        router.post('/auth/registro', data, {
-            onError: (erroresServidor) => {
-                for (const [campo, mensaje] of Object.entries(
-                    erroresServidor,
-                )) {
-                    setError(campo as keyof RegistroFormValues, {
-                        type: 'server',
-                        message: Array.isArray(mensaje)
-                            ? mensaje[0]
-                            : String(mensaje),
-                    });
-                }
-            },
+        const { primer_nombre, primer_apellido, razon_social, ...cuenta } =
+            data;
+        const perfil =
+            data.tipo_persona === 'juridica'
+                ? { razon_social }
+                : { primer_nombre, primer_apellido };
+
+        clearErrors('root');
+
+        return new Promise<void>((resolve) => {
+            router.post(
+                '/auth/registro',
+                { ...cuenta, ...perfil },
+                {
+                    onError: (errores) => {
+                        for (const campo of [
+                            'primer_nombre',
+                            'primer_apellido',
+                            'razon_social',
+                            'email',
+                            'phone',
+                            'password',
+                            'password_confirmation',
+                        ] as const) {
+                            const mensaje = errores[campo];
+
+                            if (mensaje) {
+                                setError(campo, { message: mensaje });
+                            }
+                        }
+
+                        const errorGeneral =
+                            errores['tipo_persona'] ||
+                            errores['tipo_identificacion'] ||
+                            errores['numero_identificacion'];
+
+                        if (errorGeneral) {
+                            setError('root.envio', { message: errorGeneral });
+                        }
+                    },
+                    onNetworkError: () => {
+                        setError('root.envio', {
+                            message:
+                                'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.',
+                        });
+
+                        return false;
+                    },
+                    onFinish: () => resolve(),
+                },
+            );
         });
     };
 
@@ -57,11 +89,12 @@ export const useRegistroForm = () => {
         register,
         handleSubmit: handleSubmit(onSubmit),
         setValue,
+        clearErrors,
         tipoPersona,
-        tipoIdentificacion,
         errors,
+        errorServidor: flash?.error || flash?.warning,
         isSubmitting,
     };
-};
+}
 
 export default useRegistroForm;

@@ -27,7 +27,7 @@ export const crearReservaSchema = z
         telefono_cliente: z
             .string()
             .min(6, 'Ingrese un teléfono de contacto válido')
-            .max(50, 'El teléfono es demasiado largo'),
+            .max(20, 'El teléfono es demasiado largo'),
         tipo_reserva: z.string(),
         habitacion_id: z
             .number()

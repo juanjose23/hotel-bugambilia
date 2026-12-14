@@ -1,8 +1,7 @@
-import { ContactoCuenta } from '@/modules/shared/components/booking/ContactoCuenta';
-import { useContactoReserva } from '@/modules/shared/hooks/useContactoReserva';
 import type { HTMLInputTypeAttribute } from 'react';
 import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
+import { ContactoCuenta } from '@/modules/shared/components/booking/ContactoCuenta';
 import { Checkbox } from '@/modules/shared/components/ui/checkbox';
 import {
     Field,
@@ -18,6 +17,7 @@ import {
     SelectValue,
 } from '@/modules/shared/components/ui/select';
 import { Textarea } from '@/modules/shared/components/ui/textarea';
+import { useContactoReserva } from '@/modules/shared/hooks/useContactoReserva';
 import type { EspacioReservaFormData } from '../../schemas/espacioReservaSchema';
 
 const tiposEvento = [
@@ -173,10 +173,20 @@ export function EspacioCamposFecha({
                 registro={campos.registro}
                 errores={campos.errores}
                 nombre="asistentes"
-                etiqueta="Asistentes"
+                etiqueta="Adultos"
                 tipo="number"
                 min={1}
                 max={capacidad || undefined}
+            />
+            <Entrada
+                prefijo={campos.prefijo}
+                registro={campos.registro}
+                errores={campos.errores}
+                nombre="ninos"
+                etiqueta="Niños"
+                tipo="number"
+                min={0}
+                max={20}
             />
         </div>
     );
@@ -265,7 +275,7 @@ export function EspacioCamposContacto({
                     autoComplete="email"
                 />
             )}
-            {!contacto?.telefono && (
+            {
                 <Entrada
                     prefijo={prefijo}
                     registro={registro}
@@ -275,7 +285,7 @@ export function EspacioCamposContacto({
                     tipo="tel"
                     autoComplete="tel"
                 />
-            )}
+            }
         </div>
     );
 }

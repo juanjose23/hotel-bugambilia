@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Clientes\PortalAccesoCodigoController;
 use App\Http\Controllers\Clientes\PortalAcompanantesController;
+use App\Http\Controllers\Clientes\PortalBeneficiosController;
 use App\Http\Controllers\Clientes\PortalDashboardController;
 use App\Http\Controllers\Clientes\PortalDocumentosController;
 use App\Http\Controllers\Clientes\PortalDocumentosListadoController;
 use App\Http\Controllers\Clientes\PortalPedidosController;
 use App\Http\Controllers\Clientes\PortalPerfilController;
+use App\Http\Controllers\Clientes\PortalPreordenMesaController;
 use App\Http\Controllers\Clientes\PortalReservasController;
 use App\Http\Controllers\Clientes\PortalServiciosEstanciaController;
 use App\Http\Controllers\Clientes\PortalSolicitudesController;
@@ -34,6 +36,11 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
 
     // Rutas protegidas bajo autenticación de cliente/huésped
     Route::middleware('auth')->group(function (): void {
+        Route::get('/beneficios', PortalBeneficiosController::class)->name('beneficios');
+        Route::get('/reservas/{id}/preorden', [PortalPreordenMesaController::class, 'edit'])->name('reservas.preorden');
+        Route::put('/reservas/{id}/preorden', [PortalPreordenMesaController::class, 'update'])
+            ->middleware('throttle:20,1')->name('reservas.preorden.update');
+
         Route::get('/documentos', PortalDocumentosListadoController::class)->name('documentos');
         Route::get('/recibos/{pago}', [PortalDocumentosController::class, 'recibo'])->name('recibos');
         Route::get('/', PortalDashboardController::class)->name('dashboard');

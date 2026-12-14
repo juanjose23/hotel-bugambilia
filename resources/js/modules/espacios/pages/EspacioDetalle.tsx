@@ -1,11 +1,11 @@
 import { Head } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { EspacioCotizacionSheet } from '@/modules/espacios/components/forms/EspacioCotizacionSheet';
 import { EspacioDetalleHero } from '@/modules/espacios/components/EspacioDetalleHero';
 import { EspacioServiciosIncluidos } from '@/modules/espacios/components/EspacioServiciosIncluidos';
 import { EspacioSimilares } from '@/modules/espacios/components/EspacioSimilares';
+import { EspacioCotizacionSheet } from '@/modules/espacios/components/forms/EspacioCotizacionSheet';
 import type { EspacioDetalleProps } from '@/modules/espacios/types';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
 
 export const EspacioDetalle = ({
     space,
@@ -14,9 +14,9 @@ export const EspacioDetalle = ({
     whatsappEventos,
 }: EspacioDetalleProps) => {
     const [cotizacionAbierta, setCotizacionAbierta] = useState(false);
-    const { hotel } = usePropiedadesPagina();
+    const { hotel } = usePage().props;
 
-    const telefonoWhatsApp = (hotel?.whatsapp || '+50584842323').replace(
+    const telefonoWhatsApp = (whatsappEventos || hotel?.whatsapp || '').replace(
         /\D/g,
         '',
     );

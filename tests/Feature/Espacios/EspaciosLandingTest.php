@@ -7,6 +7,7 @@ use App\Enums\HabitacionesEspacios\TipoEspacio;
 use App\Repository\Models\Espacios\Espacio;
 use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Models\Reservas\Reserva;
+use App\Repository\Models\User;
 use Database\Seeders\Colaboradores\ColaboradorBaseSeeder;
 use Database\Seeders\Configuracion\CatalogoSeeder;
 use Database\Seeders\Configuracion\CatalogoTipoSeeder;
@@ -66,6 +67,8 @@ test('se puede guardar acompañantes en una reserva de habitacion', function () 
     ]);
 
     $habitacion = Habitacion::query()->firstOrFail();
+
+    $this->actingAs(User::factory()->create(['name' => 'Carlos Mendoza', 'email' => 'carlos@ejemplo.com']));
 
     $response = $this->post(route('reservas.crear'), [
         'nombre_cliente' => 'Carlos Mendoza',

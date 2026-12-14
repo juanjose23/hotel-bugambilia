@@ -1,24 +1,28 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
-import { ejecutarBusquedaHomeAction } from '../actions';
 import type { HomeBusquedaFormValues } from '../schemas/homeBusquedaSchema';
 import { homeBusquedaSchema } from '../schemas/homeBusquedaSchema';
+import { navegarABusquedaHabitaciones } from '../services/homeService';
 
-export const useHomeBusquedaForm = () => {
+export const useHomeBusquedaForm = (
+    valoresIniciales?: HomeBusquedaFormValues,
+) => {
     const form = useForm<HomeBusquedaFormValues>({
         resolver: zodResolver(homeBusquedaSchema),
         defaultValues: {
             categoria: 'todas',
             check_in: '',
             check_out: '',
-            personas: '2',
+            adultos: '2',
+            ninos: '0',
+            ...valoresIniciales,
         },
     });
 
     const llegada = useWatch({ control: form.control, name: 'check_in' });
 
     const handleSubmit = form.handleSubmit((data) =>
-        ejecutarBusquedaHomeAction(data),
+        navegarABusquedaHabitaciones(data),
     );
 
     return {

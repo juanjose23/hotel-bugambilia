@@ -1,14 +1,14 @@
 {
-    "agents": ["opencode"],
+    "agents": [
+        "opencode"
+    ],
     "cloud": false,
     "skills": [
         "infer-conventions",
         "laravel-best-practices",
         "testing-best-practices",
         "socialite-development",
-        "inertia-react-development",
         "tailwindcss-development",
-        "eloquent-best-practices",
-        "laravel-filament"
+        "inertia-react-development"
     ]
 }

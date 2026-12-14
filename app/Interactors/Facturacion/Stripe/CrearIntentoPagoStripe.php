@@ -9,6 +9,7 @@ use App\Actions\Facturacion\StripeMontoMenorUnidad;
 use App\BusinessLogic\Reservas\Validaciones\ValidarPoliticaPagoReserva;
 use App\Enums\Facturacion\EstadoTransaccionPago;
 use App\Enums\Facturacion\PasarelaCodigo;
+use App\Enums\Reservas\TipoPagoReserva;
 use App\Interactors\Facturacion\RegistrarTransaccionPasarela;
 use App\Repository\Models\Cuentas\Cuenta;
 use App\Repository\Models\Facturacion\PagoTransaccion;
@@ -123,7 +124,13 @@ final readonly class CrearIntentoPagoStripe
             throw new DomainException('La reserva no tiene moneda configurada.');
         }
 
-        if ($montoACobrar !== null && $montoACobrar > 0.0) {
+        $anticipoPendiente = $reserva->tipo_pago === TipoPagoReserva::ABONO_50
+            ? round($this->politicaPago->obtenerMontoMinimoRequerido($reserva) - (float) $reserva->total_pagado, 2)
+            : 0.0;
+
+        if ($anticipoPendiente > 0.0) {
+            $monto = min($anticipoPendiente, (float) $reserva->saldo);
+        } elseif ($montoACobrar !== null && $montoACobrar > 0.0) {
             $monto = round(min($montoACobrar, (float) $reserva->saldo), 2);
         } else {
             $monto = $this->politicaPago->obtenerMontoFaltantePolitica($reserva);

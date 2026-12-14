@@ -1,8 +1,4 @@
-import type {
-    BeneficioClienteItem,
-    ServicioAdicionalItem,
-    PoliticaReserva,
-} from '../types';
+import type { BeneficioClienteItem, ServicioAdicionalItem } from '../types';
 
 export interface ParametrosCalculoReserva {
     checkIn: string;
@@ -10,7 +6,6 @@ export interface ParametrosCalculoReserva {
     room: {
         precio?: number | string;
         precio_desde?: number | string;
-        politicas?: PoliticaReserva[];
     };
     serviciosSeleccionados?: { servicio_id: number; cantidad: number }[];
     serviciosDisponibles?: ServicioAdicionalItem[];
@@ -18,6 +13,7 @@ export interface ParametrosCalculoReserva {
     beneficioId?: number | string | null;
     canalPago?: string;
     tipoPago?: string;
+    porcentajeAnticipoPolitica: number;
 }
 
 export interface TotalesReservaCalculados {
@@ -46,42 +42,6 @@ export const calcularNoches = (checkIn: string, checkOut: string): number => {
     return diff > 0 ? diff : 0;
 };
 
-export const resolverPorcentajeAnticipo = (
-    politicas: PoliticaReserva[] = [],
-    beneficioAnticipo?: BeneficioClienteItem | null,
-): number => {
-    if (
-        beneficioAnticipo &&
-        beneficioAnticipo.tipo === 'anticipo_reducido' &&
-        beneficioAnticipo.es_porcentaje
-    ) {
-        const valor = Number(beneficioAnticipo.valor);
-
-        if (Number.isFinite(valor) && valor > 0 && valor <= 100) {
-            return valor;
-        }
-    }
-
-    for (const pol of politicas) {
-        if (
-            Array.isArray(pol.penalizaciones) &&
-            pol.penalizaciones.length > 0
-        ) {
-            const p = pol.penalizaciones[0]?.porcentaje;
-
-            if (typeof p === 'number' && p > 0) {
-                return p;
-            }
-        }
-
-        if (typeof pol.porcentaje === 'number' && pol.porcentaje > 0) {
-            return pol.porcentaje;
-        }
-    }
-
-    return 50;
-};
-
 /**
  * Calcula de forma determinista y pura los subtotales, descuentos y montos de reserva.
  */
@@ -95,6 +55,7 @@ export const calcularTotalesReserva = ({
     beneficioId = null,
     canalPago = 'stripe',
     tipoPago = 'pago_completo',
+    porcentajeAnticipoPolitica,
 }: ParametrosCalculoReserva): TotalesReservaCalculados => {
     const noches = calcularNoches(checkIn, checkOut);
     const precioNoche = Number(room.precio ?? room.precio_desde ?? 0);
@@ -123,13 +84,6 @@ export const calcularTotalesReserva = ({
     }
 
     const totalNeto = Math.max(0, subtotalBruto - montoDescuento);
-    const beneficioAnticipoReducido =
-        beneficiosCliente.find((b) => b.tipo === 'anticipo_reducido') ?? null;
-    const porcentajeAnticipoPolitica = resolverPorcentajeAnticipo(
-        room.politicas,
-        beneficioAnticipoReducido,
-    );
-
     let montoACobrarAhora = totalNeto;
 
     if (canalPago === 'sin_pago' || tipoPago === 'sin_pago') {

@@ -9,9 +9,8 @@ use App\Repository\Models\Promociones\PromocionBeneficio;
 
 /**
  * Resuelve el porcentaje de anticipo que debe pagar un cliente considerando
- * sus beneficios vigentes. Si el cliente tiene un beneficio de anticipo
- * reducido válido (porcentaje entre 0 y 100), ese valor sustituye al de la
- * póliza; en caso contrario se conserva el porcentaje base de la póliza.
+ * sus beneficios vigentes. Aplica el menor porcentaje entre la configuración
+ * base y los beneficios de anticipo reducido válidos.
  */
 final class ResolverPorcentajeAnticipoBeneficios
 {
@@ -20,6 +19,8 @@ final class ResolverPorcentajeAnticipoBeneficios
      */
     public function ejecutar(iterable $beneficios, float $porcentajeBase): float
     {
+        $porcentaje = $porcentajeBase;
+
         foreach ($beneficios as $beneficio) {
             if (! $beneficio instanceof PromocionBeneficio) {
                 continue;
@@ -29,19 +30,19 @@ final class ResolverPorcentajeAnticipoBeneficios
                 continue;
             }
 
-            if (! $beneficio->es_porcentaje) {
+            if (! $beneficio->es_porcentaje || ! is_numeric($beneficio->valor)) {
                 continue;
             }
 
             $valor = (float) $beneficio->valor;
 
-            if ($valor <= 0.0 || $valor > 100.0) {
+            if ($valor < 0.0 || $valor > 100.0) {
                 continue;
             }
 
-            return $valor;
+            $porcentaje = min($porcentaje, $valor);
         }
 
-        return $porcentajeBase;
+        return round($porcentaje, 2);
     }
 }

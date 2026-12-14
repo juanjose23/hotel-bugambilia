@@ -3,12 +3,17 @@
 return [
 
     'ssr' => [
-        'enabled' => (bool) env('INERTIA_SSR_ENABLED', true),
-        'url' => env('INERTIA_SSR_URL', 'http://127.0.0.1:13714'),
-        'throw_on_error' => (bool) env('INERTIA_SSR_THROW_ON_ERROR', false),
+        'enabled' => env('INERTIA_SSR_ENABLED', true),
 
+        'url' => env(
+            'INERTIA_SSR_URL',
+            'http://127.0.0.1:13714'
+        ),
+
+        'bundle' => base_path('bootstrap/ssr/app.js'),
+
+        'runtime' => env('INERTIA_SSR_RUNTIME', 'node'),
     ],
-
     'auth' => [
 
         'paths' => [
@@ -18,10 +23,8 @@ return [
         'extensions' => [
             'js',
             'jsx',
-            'svelte',
             'ts',
             'tsx',
-            'vue',
         ],
 
     ],

@@ -8,7 +8,7 @@ import {
     MessageSquare,
     Tag,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/modules/shared/components/ui/button';
 import {
     Carousel,
@@ -29,7 +29,7 @@ interface PropsEspacioDetalleHero {
 export const EspacioDetalleHero = ({
     space,
     alAbrirCotizacion,
-    telefonoWhatsApp = '50587136805',
+    telefonoWhatsApp = '',
 }: PropsEspacioDetalleHero) => {
     const [api, setApi] = useState<CarouselApi>();
     const [actual, setActual] = useState(0);
@@ -54,11 +54,18 @@ export const EspacioDetalleHero = ({
 
     const enlaceReservar = `/espacios/${space.slug || space.id}/reservar`;
 
-    if (api) {
-        api.on('select', () => {
-            setActual(api.selectedScrollSnap());
-        });
-    }
+    useEffect(() => {
+        if (!api) {
+            return;
+        }
+
+        const cambiarFoto = () => setActual(api.selectedScrollSnap());
+        api.on('select', cambiarFoto);
+
+        return () => {
+            api.off('select', cambiarFoto);
+        };
+    }, [api]);
 
     return (
         <div className="font-sans">
@@ -81,11 +88,11 @@ export const EspacioDetalleHero = ({
                 </div>
             </div>
 
-            <div className="site-container px-4 py-8 sm:px-6 lg:max-w-5xl">
+            <div className="site-container px-4 py-8 sm:px-6 lg:max-w-7xl">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                     {/* Galería Fotográfica con Carousel shadcn (7 cols) */}
                     <div className="flex flex-col gap-3 lg:col-span-7">
-                        <div className="relative aspect-4/3 w-full overflow-hidden rounded-3xl border border-border bg-muted shadow-lg">
+                        <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                             <Carousel setApi={setApi} className="h-full w-full">
                                 <CarouselContent className="-ml-0 h-full">
                                     {imagenes.map((imgUrl, idx) => (
@@ -152,7 +159,7 @@ export const EspacioDetalleHero = ({
                     </div>
 
                     {/* Información & Acciones (5 cols) */}
-                    <div className="flex flex-col justify-between lg:col-span-5">
+                    <div className="flex flex-col justify-between border-t-2 border-[#a18459] pt-5 lg:col-span-5">
                         <div>
                             <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
                                 <MapPin className="size-3.5 text-primary" />
@@ -162,7 +169,7 @@ export const EspacioDetalleHero = ({
                                 </span>
                             </div>
 
-                            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                            <h1 className="mt-2 font-serif text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
                                 {space.nombre}
                             </h1>
 
@@ -190,22 +197,24 @@ export const EspacioDetalleHero = ({
                             {space.reservable && (
                                 <Link
                                     href={enlaceReservar}
-                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-xs font-black text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-95"
+                                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-primary py-3 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
                                 >
                                     <Calendar className="size-3.5" />
                                     <span>Reservar Espacio Online</span>
                                 </Link>
                             )}
 
-                            <a
-                                href={`https://wa.me/${telefonoLimpio}?text=${mensajeWhatsApp}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3 text-xs font-black text-white shadow-md transition-all hover:bg-emerald-700 active:scale-95 dark:bg-emerald-700 dark:hover:bg-emerald-800"
-                            >
-                                <Phone className="size-3.5" />
-                                <span>Consultar por WhatsApp</span>
-                            </a>
+                            {telefonoLimpio && (
+                                <a
+                                    href={`https://wa.me/${telefonoLimpio}?text=${mensajeWhatsApp}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-border py-3 text-sm font-semibold text-primary hover:bg-muted"
+                                >
+                                    <Phone className="size-3.5" />
+                                    <span>Consultar por WhatsApp</span>
+                                </a>
+                            )}
 
                             <Button
                                 type="button"

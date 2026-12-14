@@ -1,7 +1,6 @@
 export {
     calcularNoches,
     calcularTotalesReserva,
-    resolverPorcentajeAnticipo,
     verificarConflictoFechas,
 } from './reservaCalculos';
 export type {

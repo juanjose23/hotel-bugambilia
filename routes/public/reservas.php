@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Publico\PagoController;
+use App\Http\Controllers\Reservas\BeneficiosAnticipoController;
+use App\Http\Controllers\Reservas\CalendarioRecursoController;
 use App\Http\Controllers\Reservas\ReservaController;
 use App\Http\Controllers\WebServices\Reservas\CancelarReservaWebServiceController;
 use App\Http\Controllers\WebServices\Stripe\StripeReservaPaymentController;
@@ -44,7 +46,14 @@ Route::get('/reservas/mis-reservas', function (Request $request) {
 | Gestión de Reservas Públicas y Cancelaciones
 |--------------------------------------------------------------------------
 */
-Route::post('/reservas', [ReservaController::class, 'crear'])->name('reservas.crear');
+Route::get('/reservas/calendario-recursos', CalendarioRecursoController::class)
+    ->middleware('throttle:90,1')
+    ->name('reservas.calendario-recursos');
+
+Route::get('/reservas/beneficios-anticipo', BeneficiosAnticipoController::class)
+    ->name('reservas.beneficios-anticipo');
+
+Route::post('/reservas', [ReservaController::class, 'crear'])->middleware('auth')->name('reservas.crear');
 Route::post('/reservas/{reserva}/cancelar', [ReservaController::class, 'cancelar'])
     ->middleware('auth')
     ->name('reservas.cancelar');
