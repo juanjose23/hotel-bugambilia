@@ -356,7 +356,8 @@ test('flujo E2E completo: apertura de comanda, envio a cocina, transiciones KDS 
             ->waitFor("@kds-pedido-{$pedido->id}");
 
         if ($browser->element("@kds-item-{$item->id}-retiro") !== null) {
-            $browser->click("@kds-item-{$item->id}-retiro")
+            $browser->scrollIntoView("@kds-item-{$item->id}-retiro")
+                ->click("@kds-item-{$item->id}-retiro")
                 ->waitForDialog()
                 ->acceptDialog()
                 ->waitUntilMissing("@kds-item-{$item->id}-retiro");
