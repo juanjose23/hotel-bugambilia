@@ -1,5 +1,3 @@
-export interface PreguntaFrecuenteItem {
-    id: string;
-    pregunta: string;
-    respuesta: string;
+export interface ContactoPageProps {
+    hotelInfo?: Record<string, unknown>;
 }

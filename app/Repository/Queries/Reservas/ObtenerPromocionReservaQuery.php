@@ -10,9 +10,17 @@ use InvalidArgumentException;
 
 final readonly class ObtenerPromocionReservaQuery
 {
-    public function vigente(int $id, bool $publica = false): Promocion
+    public function vigente(int|string $identificador, bool $publica = false): Promocion
     {
-        $promocion = Promocion::query()->vigentes()->when($publica, fn ($query) => $query->where('web', true))->with('items.item')->find($id);
+        $promocion = Promocion::query()->vigentes()
+            ->when($publica, fn ($query) => $query->where('web', true))
+            ->with(['tipo', 'imagenes', 'beneficios', 'precios.moneda', 'items.item'])
+            ->when(
+                is_string($identificador),
+                fn ($query) => $query->where('codigo', $identificador),
+                fn ($query) => $query->whereKey($identificador),
+            )
+            ->first();
 
         return $promocion ?? throw new InvalidArgumentException('La promoción seleccionada ya no está disponible.');
     }

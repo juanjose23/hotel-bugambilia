@@ -7,7 +7,7 @@ namespace App\Repository\Queries\Restaurante\Mesas;
 use App\Enums\HabitacionesEspacios\EstadoEspacio;
 use App\Enums\HabitacionesEspacios\TipoEspacio;
 use App\Repository\Models\Espacios\Espacio;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 
 final class ObtenerMesasActivasQuery
 {

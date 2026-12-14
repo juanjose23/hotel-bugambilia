@@ -62,22 +62,23 @@ export const ReservaDetalle = ({
                 />
             </Head>
 
-            <div className="mx-auto max-w-5xl space-y-8 p-5 sm:p-8 lg:p-10">
+            <div className="portal-page">
                 {/* Cabecera y Navegación de retorno */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-6">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
                         <Link
+                            aria-label="Volver a mis reservas"
                             href="/portal/reservas"
                             className={buttonVariants({
                                 variant: 'ghost',
                                 size: 'icon',
-                                className: 'rounded-xl',
+                                className: 'size-11 shrink-0 rounded-xl',
                             })}
                         >
                             <ArrowLeft className="size-5" />
                         </Link>
                         <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-mono text-xs font-bold text-primary">
                                     #{reserva.codigo_reserva}
                                 </span>
@@ -264,7 +265,7 @@ export const ReservaDetalle = ({
                                             key={idx}
                                             className="flex items-center justify-between rounded-xl bg-secondary/40 px-3.5 py-2.5 text-xs"
                                         >
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 <Users className="size-3.5 text-muted-foreground" />
                                                 <span className="font-bold text-foreground">
                                                     {ac.nombre}
@@ -331,6 +332,61 @@ export const ReservaDetalle = ({
                         )}
                     </div>
                 </div>
+                {reserva.url_preorden_mesa && (
+                    <section className="flex portal-panel flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="font-serif text-xl">
+                                Menú para tu mesa
+                            </h2>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                Elige los platos que quieres pedir al llegar.
+                            </p>
+                        </div>
+                        <Link
+                            className={buttonVariants({
+                                className: 'min-h-11',
+                            })}
+                            href={reserva.url_preorden_mesa}
+                        >
+                            Ver o editar preorden
+                        </Link>
+                    </section>
+                )}
+
+                {Boolean(reserva.agenda_promocion?.length) && (
+                    <section className="space-y-3 rounded-2xl border bg-card p-5">
+                        <h2 className="font-serif text-xl">
+                            Agenda de la promoción
+                        </h2>
+                        <ul className="space-y-2">
+                            {reserva.agenda_promocion?.map((cita) => (
+                                <li
+                                    key={cita.id}
+                                    className="flex flex-wrap justify-between gap-2 border-t pt-2 text-sm"
+                                >
+                                    <span className="font-medium">
+                                        {cita.nombre}
+                                    </span>
+                                    <span>
+                                        {cita.fecha} · {cita.inicio} –{' '}
+                                        {cita.fin}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                {reserva.beneficio_anticipo_aplicado && (
+                    <section className="rounded-2xl border bg-card p-5">
+                        <h2 className="font-semibold">Beneficio aplicado</h2>
+                        <p>
+                            {reserva.beneficio_anticipo_aplicado.nombre} ·{' '}
+                            {reserva.beneficio_anticipo_aplicado.porcentaje} %
+                            de anticipo
+                        </p>
+                    </section>
+                )}
             </div>
         </>
     );

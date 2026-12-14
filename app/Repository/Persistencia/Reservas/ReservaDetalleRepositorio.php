@@ -214,9 +214,9 @@ final readonly class ReservaDetalleRepositorio
      * Crea detalles de habitaciones, servicios y espacios adicionales a partir de recursos resueltos.
      *
      * @param  array<int, RecursoReservable>  $recursos  Recursos resueltos en orden global
-     * @param  array<int, array{habitacion_id: int, precio: float}>  $habitaciones
-     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float}>  $servicios
-     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float}>  $espacios
+     * @param  array<int, array{habitacion_id: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $habitaciones
+     * @param  array<int, array{servicio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $servicios
+     * @param  array<int, array{espacio_id: int, cantidad: int, precio: float, periodo?: array{inicio: DateTimeImmutable, fin: DateTimeImmutable}|null}>  $espacios
      */
     public function crearDetallesAdicionales(
         Reserva $reserva,
@@ -248,12 +248,13 @@ final readonly class ReservaDetalleRepositorio
 
         foreach ($servicios as $servicio) {
             $recurso = $recursos[$idx++] ?? $this->recursosRepo->resolverRecurso(TipoReserva::SERVICIO, $servicio['servicio_id']);
+            $periodo = $servicio['periodo'] ?? null;
 
             $this->crearDetalle($reserva, $recurso, [
                 'parent_id' => $principal->id,
                 'estado' => EstadoReservaDetalle::PENDIENTE,
-                'fecha_inicio' => $inicio,
-                'fecha_fin' => $fin,
+                'fecha_inicio' => $periodo['inicio'] ?? $inicio,
+                'fecha_fin' => $periodo['fin'] ?? $fin,
                 'cantidad' => $servicio['cantidad'],
                 'precio_unitario' => $servicio['precio'],
                 'subtotal' => round($servicio['precio'] * $servicio['cantidad'], 2),
@@ -262,14 +263,15 @@ final readonly class ReservaDetalleRepositorio
 
         foreach ($espacios as $espacio) {
             $recurso = $recursos[$idx++] ?? $this->recursosRepo->resolverRecurso(TipoReserva::RESTAURANTE, $espacio['espacio_id']);
+            $periodo = $espacio['periodo'] ?? null;
 
             $mult = $this->tarifas->espacioEsPorHora($espacio['espacio_id']) ? max(1, (int) $horasVal) : 1;
 
             $this->crearDetalle($reserva, $recurso, [
                 'parent_id' => $principal->id,
                 'estado' => EstadoReservaDetalle::CONFIRMADO,
-                'fecha_inicio' => $inicio,
-                'fecha_fin' => $fin,
+                'fecha_inicio' => $periodo['inicio'] ?? $inicio,
+                'fecha_fin' => $periodo['fin'] ?? $fin,
                 'cantidad' => $espacio['cantidad'],
                 'precio_unitario' => $espacio['precio'],
                 'subtotal' => round($espacio['precio'] * $espacio['cantidad'] * $mult, 2),

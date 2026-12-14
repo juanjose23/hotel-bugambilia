@@ -4,6 +4,7 @@ namespace App\Repository\Models\Monedas;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -25,4 +26,17 @@ class Moneda extends Model implements AuditableContract
     protected $casts = [
         'es_predeterminada' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        $olvidarCacheMonedas = static function (): void {
+            Cache::forget('monedas:simbolos');
+            Cache::forget('monedas:predeterminada');
+            Cache::forget('monedas:predeterminada:v2');
+        };
+
+        self::saved($olvidarCacheMonedas);
+        self::deleted($olvidarCacheMonedas);
+        self::restored($olvidarCacheMonedas);
+    }
 }

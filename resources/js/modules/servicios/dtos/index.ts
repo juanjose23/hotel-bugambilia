@@ -27,6 +27,7 @@ export interface DatosServicio {
     fecha_check_in: string;
     hora_reserva: string;
     adultos: number;
+    ninos: number;
     nombre_cliente: string;
     email_cliente: string;
     telefono_cliente: string;

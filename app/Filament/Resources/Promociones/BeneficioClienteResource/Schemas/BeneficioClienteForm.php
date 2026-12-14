@@ -15,6 +15,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,20 +73,29 @@ class BeneficioClienteForm
                         Select::make('tipo')
                             ->label('Tipo de beneficio')
                             ->options(self::tiposBeneficio())
+                            ->live()
                             ->required()
                             ->native(false)
                             ->prefixIcon(Heroicon::CheckBadge),
 
                         TextInput::make('valor')
-                            ->label('Valor')
+                            ->label(fn (Get $get): string => self::esAnticipo($get) ? 'Anticipo requerido (%)' : 'Valor')
                             ->numeric()
                             ->minValue(0)
+                            ->required(fn (Get $get): bool => self::esAnticipo($get))
+                            ->maxValue(fn (Get $get): ?int => self::esAnticipo($get) ? 100 : null)
+                            ->helperText(fn (Get $get): ?string => self::esAnticipo($get)
+                                ? 'Porcentaje del total que se paga al reservar. Con 0 %, el cliente puede coordinar el pago con el hotel.'
+                                : null)
                             ->step(0.01)
                             ->prefixIcon(Heroicon::CurrencyDollar),
 
                         Toggle::make('es_porcentaje')
                             ->label('Valor porcentual')
                             ->default(true)
+                            ->hidden(fn (Get $get): bool => self::esAnticipo($get))
+                            ->dehydratedWhenHidden()
+                            ->dehydrateStateUsing(fn (Get $get, mixed $state): bool => self::esAnticipo($get) || (bool) $state)
                             ->inline(false),
 
                         Toggle::make('combinable')
@@ -167,6 +177,11 @@ class BeneficioClienteForm
                             ->addActionLabel('Agregar regla'),
                     ]),
             ]);
+    }
+
+    private static function esAnticipo(Get $get): bool
+    {
+        return $get('tipo') === TipoBeneficioCliente::AnticipoReducido->value;
     }
 
     /** @return array<string, string> */

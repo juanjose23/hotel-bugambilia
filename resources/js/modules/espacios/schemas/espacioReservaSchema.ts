@@ -30,6 +30,10 @@ const datosEventoSchema = z.object({
             /^[1-9]\d*$/,
             'Indica un número entero de asistentes mayor que cero.',
         ),
+    ninos: z
+        .string()
+        .regex(/^([0-9]|1[0-9]|20)$/)
+        .optional(),
     requiere_catering: z.boolean(),
     notas: z
         .string()
@@ -62,7 +66,10 @@ export function crearEspacioReservaSchema(
             });
         }
 
-        if (capacidad && Number(data.asistentes) > capacidad) {
+        if (
+            capacidad &&
+            Number(data.asistentes) + Number(data.ninos ?? 0) > capacidad
+        ) {
             ctx.addIssue({
                 code: 'custom',
                 path: ['asistentes'],

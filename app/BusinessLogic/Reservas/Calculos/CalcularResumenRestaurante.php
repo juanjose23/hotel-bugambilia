@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\BusinessLogic\Reservas\Calculos;
 
 use App\BusinessLogic\Shared\Calculos\CalcularSubtotalItems;
+use App\Enums\Reservas\TipoPagoReserva;
 
 final class CalcularResumenRestaurante
 {
@@ -45,7 +46,7 @@ final class CalcularResumenRestaurante
             'costo_mesas' => round($costoMesas, 2),
             'costo_preorden' => round($costoPreorden, 2),
             'subtotal' => $subtotal,
-            'abono_50' => round($subtotal * 0.50, 2),
+            'abono_50' => TipoPagoReserva::ABONO_50->monto($subtotal),
         ];
     }
 }

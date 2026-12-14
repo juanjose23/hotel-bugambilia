@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+/**
+ * @property-read int|null $usos_cliente_count
+ */
 class PromocionBeneficio extends Model implements AuditableContract
 {
     use Auditable, SoftDeletes;

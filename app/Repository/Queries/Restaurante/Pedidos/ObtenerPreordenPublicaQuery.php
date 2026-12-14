@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Queries\Restaurante\Pedidos;
 
+use App\Repository\Models\Monedas\Moneda;
 use App\Repository\Models\Restaurante\Plato;
 use App\Repository\Queries\Monedas\ObtenerMonedaPredeterminadaQuery;
 use DomainException;
@@ -17,12 +18,12 @@ final readonly class ObtenerPreordenPublicaQuery
      * @param  array<int, array{plato_id: int, cantidad: int, observaciones?: ?string}>  $items
      * @return list<array{plato_id: int, cantidad: int, precio_unitario: float, observaciones: ?string}>
      */
-    public function ejecutar(array $items): array
+    public function ejecutar(array $items, ?int $monedaId = null): array
     {
         if ($items === []) {
             return [];
         }
-        $moneda = $this->monedas->ejecutar() ?? throw new DomainException('Configura la moneda del restaurante antes de recibir pedidos.');
+        $moneda = $this->moneda($monedaId) ?? throw new DomainException('Configura la moneda del restaurante antes de recibir pedidos.');
         $platos = $this->platos($moneda->id, array_column($items, 'plato_id'));
         $resultado = [];
         foreach ($items as $item) {
@@ -30,7 +31,7 @@ final readonly class ObtenerPreordenPublicaQuery
             if (! $plato instanceof Plato || $item['cantidad'] < 1 || $item['cantidad'] > 50) {
                 throw new DomainException('Uno de los platillos ya no está disponible. Revisa tu selección.');
             }
-            $precio = $this->precio($plato);
+            $precio = $this->precio($plato, (bool) $moneda->es_predeterminada);
             if ($precio === null) {
                 throw new DomainException("El platillo {$plato->nombre} no tiene una tarifa de venta disponible.");
             }
@@ -42,15 +43,15 @@ final readonly class ObtenerPreordenPublicaQuery
     }
 
     /** @return list<array{id: int, nombre: string, precio: float, moneda: string}> */
-    public function menu(): array
+    public function menu(?int $monedaId = null): array
     {
-        $moneda = $this->monedas->ejecutar();
+        $moneda = $this->moneda($monedaId);
         if ($moneda === null) {
             return [];
         }
 
         return array_values($this->platos($moneda->id)->map(function (Plato $plato) use ($moneda): ?array {
-            $precio = $this->precio($plato);
+            $precio = $this->precio($plato, (bool) $moneda->es_predeterminada);
 
             return $precio === null ? null : [
                 'id' => $plato->id,
@@ -76,9 +77,14 @@ final readonly class ObtenerPreordenPublicaQuery
             ->get()->keyBy('id');
     }
 
-    private function precio(Plato $plato): ?float
+    private function moneda(?int $id): ?Moneda
     {
-        $precio = $plato->precios->first()->precio ?? $plato->getAttribute('precio_base');
+        return $id === null ? $this->monedas->ejecutar() : Moneda::query()->find($id);
+    }
+
+    private function precio(Plato $plato, bool $permitePrecioBase): ?float
+    {
+        $precio = $plato->precios->first()->precio ?? ($permitePrecioBase ? $plato->getAttribute('precio_base') : null);
 
         return is_numeric($precio) && (float) $precio > 0 ? round((float) $precio, 2) : null;
     }

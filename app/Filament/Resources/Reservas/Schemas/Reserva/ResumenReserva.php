@@ -246,6 +246,12 @@ class ResumenReserva
                             ->badge()
                             ->color('success'),
 
+                        TextEntry::make('beneficio_anticipo_aplicado.nombre')
+                            ->label('Beneficio de anticipo')
+                            ->placeholder('Anticipo general'),
+                        TextEntry::make('porcentaje_anticipo')
+                            ->label('Anticipo aplicado')
+                            ->suffix(' %'),
                         TextEntry::make('saldo')
                             ->label('Saldo Pendiente')
                             ->money(fn ($record): string => MonedaHelper::codigo($record?->moneda))

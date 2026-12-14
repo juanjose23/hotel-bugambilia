@@ -1,64 +1,89 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import type { ContactoFormValues } from '../schemas/contactoSchema';
 import { contactoSchema } from '../schemas/contactoSchema';
+import type { ContactoFormValues } from '../schemas/contactoSchema';
 
-export const useContactoForm = () => {
+export function useContactoForm(asuntoInicial = '', mensajeInicial = '') {
+    const { flash } = usePage().props;
+    const [mensajeVisto, setMensajeVisto] = useState<string | null>(null);
+    const mensajeExito =
+        typeof flash?.exito === 'string' && flash.exito !== mensajeVisto
+            ? flash.exito
+            : null;
+
     const form = useForm<ContactoFormValues>({
         resolver: zodResolver(contactoSchema),
         defaultValues: {
-            nombre_completo: '',
+            nombre: '',
             email: '',
             telefono: '',
-            asunto: 'Consulta General',
-            mensaje: '',
+            asunto: asuntoInicial,
+            mensaje: mensajeInicial,
         },
-        mode: 'onTouched',
     });
+    const { setError, clearErrors, reset } = form;
 
-    const handleSubmit = form.handleSubmit(({ nombre_completo, ...data }) => {
+    const mostrarError = () => {
+        setError('root.envio', {
+            message:
+                'No se pudo enviar el mensaje. Revisa tu conexión e inténtalo de nuevo.',
+        });
+
+        return false;
+    };
+
+    const submit = form.handleSubmit((datos) => {
+        clearErrors('root');
+
         return new Promise<void>((resolve) => {
-            router.post(
-                '/contacto',
-                { ...data, nombre: nombre_completo },
-                {
-                    preserveScroll: true,
-                    onError: (errors) => {
-                        const campos = {
-                            nombre: 'nombre_completo',
-                            email: 'email',
-                            telefono: 'telefono',
-                            asunto: 'asunto',
-                            mensaje: 'mensaje',
-                        } as const;
-
-                        for (const [clave, mensaje] of Object.entries(errors)) {
-                            const campo = campos[clave as keyof typeof campos];
-                            form.setError(campo ?? 'root', {
-                                message: mensaje,
-                            });
-                        }
-                    },
-                    onCancel: () =>
-                        form.setError('root', {
-                            message: 'Se canceló el envío.',
-                        }),
-                    onFinish: () => resolve(),
+            router.post('/contacto', datos, {
+                preserveScroll: true,
+                replace: true,
+                onSuccess: () => {
+                    reset();
+                    setMensajeVisto(null);
                 },
-            );
+                onError: (errores) => {
+                    let errorDeCampo = false;
+
+                    for (const nombre of [
+                        'nombre',
+                        'email',
+                        'telefono',
+                        'asunto',
+                        'mensaje',
+                    ] as const) {
+                        const mensaje = errores[nombre];
+
+                        if (typeof mensaje === 'string') {
+                            setError(nombre, { message: mensaje });
+                            errorDeCampo = true;
+                        }
+                    }
+
+                    if (!errorDeCampo) {
+                        setError('root.envio', {
+                            message:
+                                Object.values(errores)[0] ||
+                                'No se pudo enviar el mensaje.',
+                        });
+                    }
+                },
+                onHttpException: mostrarError,
+                onNetworkError: mostrarError,
+                onFinish: () => resolve(),
+            });
         });
     });
 
     return {
-        register: form.register,
-        handleSubmit,
-        setValue: form.setValue,
-        watch: form.watch,
-        errors: form.formState.errors,
+        form,
         isSubmitting: form.formState.isSubmitting,
-        isSubmitSuccessful: form.formState.isSubmitSuccessful,
+        submit,
+        exito: Boolean(mensajeExito),
+        mensajeExito,
+        resetExito: () => setMensajeVisto(mensajeExito),
     };
-};
-
-export default useContactoForm;
+}

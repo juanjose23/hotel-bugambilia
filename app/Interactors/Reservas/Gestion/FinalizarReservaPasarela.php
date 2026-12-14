@@ -11,6 +11,7 @@ use App\Repository\Persistencia\Facturacion\PagoTransaccionPersistencia;
 use App\Repository\Queries\Facturacion\PagoTransaccionQuery;
 use App\WebServices\Stripe\StripePaymentIntentClient;
 use DomainException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -78,6 +79,8 @@ final readonly class FinalizarReservaPasarela
             $this->extraerLista($payload, 'servicios_adicionales'),
             $this->extraerLista($payload, 'espacios_adicionales'),
             $this->extraerLista($payload, 'habitaciones_adicionales'),
+            beneficioAnticipoConfirmado: $this->beneficioDesdePayload($payload['beneficio_anticipo'] ?? null),
+            porcentajeAnticipoConfirmado: is_numeric($payload['porcentaje_anticipo'] ?? null) ? (float) $payload['porcentaje_anticipo'] : null,
         );
     }
 
@@ -90,5 +93,50 @@ final readonly class FinalizarReservaPasarela
         $valor = $payload[$clave] ?? null;
 
         return is_array($valor) ? array_values($valor) : [];
+    }
+
+    /**
+     * @return array{
+     *     id: int,
+     *     nombre: string,
+     *     porcentaje: float,
+     *     descripcion: string|null,
+     *     vigente_hasta: string|null,
+     *     promocion: string|null,
+     *     condiciones: Collection<int, string>
+     * }|null
+     */
+    private function beneficioDesdePayload(mixed $valor): ?array
+    {
+        if (! is_array($valor)) {
+            return null;
+        }
+
+        $id = $valor['id'] ?? null;
+        $nombre = $valor['nombre'] ?? null;
+        $porcentaje = $valor['porcentaje'] ?? null;
+
+        if (! is_numeric($id) || ! is_string($nombre) || ! is_numeric($porcentaje)) {
+            return null;
+        }
+
+        $descripcion = $valor['descripcion'] ?? null;
+        $vigenteHasta = $valor['vigente_hasta'] ?? null;
+        $promocion = $valor['promocion'] ?? null;
+        $condiciones = $valor['condiciones'] ?? [];
+
+        $coleccionCondiciones = collect(is_array($condiciones) ? $condiciones : [])
+            ->filter(fn (mixed $condicion): bool => is_string($condicion))
+            ->values();
+
+        return [
+            'id' => (int) $id,
+            'nombre' => $nombre,
+            'porcentaje' => (float) $porcentaje,
+            'descripcion' => is_string($descripcion) ? $descripcion : null,
+            'vigente_hasta' => is_string($vigenteHasta) ? $vigenteHasta : null,
+            'promocion' => is_string($promocion) ? $promocion : null,
+            'condiciones' => $coleccionCondiciones,
+        ];
     }
 }

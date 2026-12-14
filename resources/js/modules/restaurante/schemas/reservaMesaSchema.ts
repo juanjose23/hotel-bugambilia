@@ -7,7 +7,8 @@ export const reservaMesaSchema = z.object({
         .max(100, 'El nombre no puede exceder 100 caracteres'),
     telefono_cliente: z
         .string()
-        .min(8, 'Ingresa un número de teléfono o WhatsApp válido'),
+        .min(8, 'Ingresa un número de teléfono o WhatsApp válido')
+        .max(20),
     email_cliente: z
         .string()
         .email('Ingresa un correo electrónico válido')
@@ -16,6 +17,7 @@ export const reservaMesaSchema = z.object({
     fecha: z.string().min(1, 'Selecciona la fecha de la reservación'),
     hora: z.string().min(1, 'Selecciona el horario de tu preferencia'),
     duracion_horas: z.number().min(1).max(5),
+    ninos: z.number().int().min(0).max(20).optional(),
     adultos: z
         .number()
         .min(1, 'Mínimo 1 comensal')

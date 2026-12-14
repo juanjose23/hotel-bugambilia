@@ -65,7 +65,14 @@ export function PageLoadingBoundary({
     if (layout === 'portal') {
         return (
             <div className="min-w-0" aria-busy={href !== null}>
-                {children}
+                <div hidden={href !== null} inert={href !== null}>
+                    {children}
+                </div>
+                {href !== null && (
+                    <div className="p-4 sm:p-6">
+                        <PageSkeleton href={href} layout={layout} />
+                    </div>
+                )}
             </div>
         );
     }

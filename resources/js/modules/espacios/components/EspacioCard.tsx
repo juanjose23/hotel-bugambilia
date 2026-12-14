@@ -27,22 +27,16 @@ interface PropsEspacioCard {
 const renderIconoEspacio = (tipo?: string) => {
     switch (tipo?.toLowerCase()) {
         case 'restaurante':
-            return (
-                <UtensilsCrossed className="size-3 text-primary" />
-            );
+            return <UtensilsCrossed className="size-3 text-primary" />;
         case 'gym':
-            return (
-                <Activity className="size-3 text-primary" />
-            );
+            return <Activity className="size-3 text-primary" />;
         case 'salon':
         case 'eventos':
             return <Users className="size-3 text-primary" />;
         case 'piscina':
             return <Waves className="size-3 text-primary" />;
         default:
-            return (
-                <Building2 className="size-3 text-primary" />
-            );
+            return <Building2 className="size-3 text-primary" />;
     }
 };
 
@@ -68,7 +62,7 @@ export const EspacioCard = ({ espacio }: PropsEspacioCard) => {
     }
 
     return (
-        <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="group flex flex-col overflow-hidden rounded-sm border border-border bg-card">
             {/* Contenedor de Imagen con Carousel oficial shadcn */}
             <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                 <Carousel setApi={setApi} className="h-full w-full">
@@ -138,7 +132,7 @@ export const EspacioCard = ({ espacio }: PropsEspacioCard) => {
                         </span>
                     </div>
 
-                    <h3 className="mt-1.5 text-lg font-black tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
+                    <h3 className="mt-1.5 font-serif text-2xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
                         {espacio.nombre}
                     </h3>
 
@@ -147,22 +141,22 @@ export const EspacioCard = ({ espacio }: PropsEspacioCard) => {
                     </p>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
                     <Link
                         href={enlaceDetalle}
                         className="inline-flex items-center gap-1 text-xs font-black text-primary hover:underline"
                     >
-                        <span>Conocer espacio</span>
+                        <span>Explorar espacio</span>
                         <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
                     </Link>
 
                     {espacio.reservable && (
                         <Link
                             href={enlaceReservar}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground shadow-xs transition-transform hover:bg-primary/90 active:scale-95"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground shadow-xs transition-transform hover:bg-primary/90 active:scale-95"
                         >
                             <Calendar className="size-3" />
-                            <span>Reservar</span>
+                            <span>Consultar disponibilidad</span>
                         </Link>
                     )}
                 </div>

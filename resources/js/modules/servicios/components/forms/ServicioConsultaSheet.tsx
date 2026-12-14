@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import {
     Send,
     CheckCircle2,
@@ -22,9 +23,8 @@ import {
     SheetTitle,
 } from '@/modules/shared/components/ui/sheet';
 import { Textarea } from '@/modules/shared/components/ui/textarea';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
-import { useServicioConsultaForm } from '../../hooks/useServicioConsultaForm';
 import type { ServicioItem } from '../../dtos';
+import { useServicioConsultaForm } from '../../hooks/useServicioConsultaForm';
 
 interface PropsServicioConsultaSheet {
     abierto: boolean;
@@ -46,7 +46,7 @@ export const ServicioConsultaSheet = ({
         isSubmitSuccessful,
     } = useServicioConsultaForm({ servicio });
 
-    const { flash } = usePropiedadesPagina();
+    const { flash } = usePage().props;
     const hoy = new Date().toISOString().split('T')[0];
     const precio = Number(servicio.precio || 0);
     const esTransporte =

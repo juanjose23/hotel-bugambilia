@@ -5,37 +5,55 @@ declare(strict_types=1);
 namespace App\Repository\Queries\Habitaciones;
 
 use App\Repository\Models\Habitaciones\Habitacion;
+use App\Repository\Queries\Catalogos\ObtenerMapaCatalogosQuery;
+use App\Repository\Queries\Monedas\ObtenerMonedasQuery;
 
 final class ObtenerHabitacionesHomeQuery
 {
+    public function __construct(
+        private readonly ObtenerMapaCatalogosQuery $catalogos,
+        private readonly ObtenerMonedasQuery $monedas,
+    ) {}
+
     /**
      * @return array<int, array<string, mixed>>
      */
     public function ejecutar(int $limite = 12): array
     {
-        $habitaciones = Habitacion::with([
-            'categoria',
-            'detalle',
-            'imagenes',
-            'precios.moneda',
-            'servicioAsignaciones.servicio',
-        ])
+        $habitaciones = Habitacion::query()
+            ->with([
+                'detalle:id,habitacion_id,capacidad_adultos,capacidad_ninos',
+                'imagenes:id,imagenable_id,imagenable_type,url',
+                'precios:id,priceable_id,priceable_type,precio,moneda_id',
+                'servicioAsignaciones:id,serviceable_id,serviceable_type,servicio_id',
+                'servicioAsignaciones.servicio:id,nombre',
+            ])
             ->visiblesWeb()
             ->orderBy('id', 'asc')
             ->take($limite)
-            ->get();
+            ->get(['id', 'codigo', 'numero', 'slug', 'nombre', 'descripcion', 'categoria_id']);
 
-        return $habitaciones->map(fn (Habitacion $h): array => $this->mapear($h))->values()->all();
+        $mapaCatalogos = $this->catalogos->ejecutar();
+        $mapaMonedas = $this->monedas->mapaSimbolos();
+
+        return $habitaciones
+            ->map(fn (Habitacion $h): array => $this->mapear($h, $mapaCatalogos, $mapaMonedas))
+            ->values()
+            ->all();
     }
 
     /**
+     * @param  array<int, array{nombre: string, slug: string, tipo_codigo: string|null}>  $mapaCatalogos
+     * @param  array<int, string>  $mapaMonedas
      * @return array<string, mixed>
      */
-    private function mapear(Habitacion $h): array
+    private function mapear(Habitacion $h, array $mapaCatalogos, array $mapaMonedas): array
     {
         $precioObj = $h->precios->first();
         $precio = $precioObj !== null ? (float) $precioObj->precio : 0.00;
-        $moneda = $precioObj && $precioObj->moneda ? $precioObj->moneda->simbolo : '$';
+        $moneda = $precioObj !== null
+            ? $this->monedas->simbolo((int) $precioObj->moneda_id, $mapaMonedas)
+            : '$';
 
         $detalle = $h->detalle;
         $capacidad = $detalle ? (int) ($detalle->capacidad_adultos + $detalle->capacidad_ninos) : 2;
@@ -71,7 +89,7 @@ final class ObtenerHabitacionesHomeQuery
             'slug' => $h->slug,
             'nombre' => $h->nombre,
             'descripcion' => $h->descripcion ?? '',
-            'categoria' => $h->categoria->nombre ?? '',
+            'categoria' => $this->catalogos->nombre((int) $h->categoria_id, $mapaCatalogos),
             'precio' => $precio,
             'precio_desde' => $precio,
             'moneda' => $moneda,

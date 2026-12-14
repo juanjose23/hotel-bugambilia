@@ -69,3 +69,5 @@ export function HomeTarifasTable({ rows }: HomeTarifasTableProps) {
         />
     );
 }
+
+export default HomeTarifasTable;

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -87,5 +88,15 @@ class Catalogo extends Model implements AuditableContract
     public function productoMarca(): HasMany
     {
         return $this->hasMany(Producto::class, 'marca_id');
+    }
+
+    protected static function booted(): void
+    {
+        $olvidarCacheCatalogos = static function (): void {
+            Cache::forget('catalogos:mapa');
+        };
+
+        self::saved($olvidarCacheCatalogos);
+        self::deleted($olvidarCacheCatalogos);
     }
 }

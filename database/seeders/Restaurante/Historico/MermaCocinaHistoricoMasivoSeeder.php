@@ -832,10 +832,8 @@ final class MermaCocinaHistoricoMasivoSeeder extends Seeder
             }
             unset($loteRef);
 
-            $this->stockCocina[$sel['variante']]['cantidad'] = round(
-                $this->stockCocina[$sel['variante']]['cantidad'] - $cantidad,
-                4
-            );
+            $stockActual = $this->stockCocina[$sel['variante']]['cantidad'] ?? 0.0;
+            $this->stockCocina[$sel['variante']]['cantidad'] = round($stockActual - $cantidad, 4);
             $this->quitarLotesVacios($sel['variante']);
         }
     }

@@ -1,274 +1,203 @@
 import { Link } from '@inertiajs/react';
-import {
-    User,
-    Mail,
-    Phone,
-    Lock,
-    Eye,
-    EyeOff,
-    Building2,
-    Loader2,
-} from 'lucide-react';
+import { Building2, Eye, EyeOff, Loader2, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/modules/shared/components/ui/button';
-import { Input } from '@/modules/shared/components/ui/input';
+import {
+    FieldError,
+    FieldLegend,
+    FieldSeparator,
+    FieldSet,
+} from '@/modules/shared/components/ui/field';
 import { useRegistroForm } from '../../hooks/useRegistroForm';
-import type { TipoPersona } from '../../types';
+import { CampoCuenta } from '../CampoCuenta';
 import { GoogleButton } from '../GoogleButton';
 
-export const RegistroForm = () => {
+export function RegistroForm() {
     const [mostrarContrasena, setMostrarContrasena] = useState(false);
     const {
         register,
         handleSubmit,
         setValue,
+        clearErrors,
         tipoPersona,
+
         errors,
+        errorServidor,
         isSubmitting,
     } = useRegistroForm();
-
-    const cambiarTipoPersona = (tipo: TipoPersona) => {
-        setValue('tipo_persona', tipo);
-
-        if (tipo === 'juridica') {
-            setValue('tipo_identificacion', 'ruc');
-        } else {
-            setValue('tipo_identificacion', 'cedula');
-        }
-    };
+    const esEmpresa = tipoPersona === 'juridica';
+    const tipoContrasena = mostrarContrasena ? 'text' : 'password';
 
     return (
-        <form onSubmit={handleSubmit} noValidate className="space-y-2">
-            {/* Selector de Tipo de Cuenta */}
-            <div className="flex rounded-full border border-border/60 bg-muted/40 p-0.5">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => cambiarTipoPersona('natural')}
-                    className={`flex h-7 flex-1 items-center justify-center gap-1 rounded-full py-1 text-[11px] font-bold transition-all ${
-                        tipoPersona === 'natural'
-                            ? 'bg-card text-foreground shadow-xs'
-                            : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                    <User className="size-3" />
-                    <span>Persona</span>
-                </Button>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => cambiarTipoPersona('juridica')}
-                    className={`flex h-7 flex-1 items-center justify-center gap-1 rounded-full py-1 text-[11px] font-bold transition-all ${
-                        tipoPersona === 'juridica'
-                            ? 'bg-card text-foreground shadow-xs'
-                            : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                    <Building2 className="size-3" />
-                    <span>Empresa</span>
-                </Button>
-            </div>
-
-            {/* Campos de Nombre según Tipo */}
-            {tipoPersona === 'juridica' ? (
-                <div className="space-y-0.5">
-                    <div className="relative">
-                        <Building2 className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            id="razon_social"
-                            placeholder="Razón Social o Empresa *"
-                            {...register('razon_social')}
-                            className="h-9 rounded-full border-0 bg-slate-100 pr-3 pl-9 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                        />
-                    </div>
-                    {errors.razon_social && (
-                        <p className="px-2.5 text-[10px] font-bold text-destructive">
-                            {errors.razon_social.message}
-                        </p>
-                    )}
-                </div>
-            ) : (
-                <div className="grid grid-cols-2 gap-1.5">
-                    <div className="space-y-0.5">
-                        <div className="relative">
-                            <User className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                id="primer_nombre"
-                                placeholder="Nombre *"
-                                {...register('primer_nombre')}
-                                className="h-9 rounded-full border-0 bg-slate-100 pr-2 pl-9 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                            />
-                        </div>
-                        {errors.primer_nombre && (
-                            <p className="px-2 text-[10px] font-bold text-destructive">
-                                {errors.primer_nombre.message}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="space-y-0.5">
-                        <div className="relative">
-                            <User className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                id="primer_apellido"
-                                placeholder="Apellido *"
-                                {...register('primer_apellido')}
-                                className="h-9 rounded-full border-0 bg-slate-100 pr-2 pl-9 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                            />
-                        </div>
-                        {errors.primer_apellido && (
-                            <p className="px-2 text-[10px] font-bold text-destructive">
-                                {errors.primer_apellido.message}
-                            </p>
-                        )}
-                    </div>
-                </div>
-            )}
-
-            {/* Correo y Teléfono en 2 columnas */}
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                <div className="space-y-0.5">
-                    <div className="relative">
-                        <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            id="email"
-                            type="email"
-                            autoComplete="email"
-                            placeholder="Correo *"
-                            {...register('email')}
-                            className="h-9 rounded-full border-0 bg-slate-100 pr-2 pl-9 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                        />
-                    </div>
-                    {errors.email && (
-                        <p className="px-2.5 text-[10px] font-bold text-destructive">
-                            {errors.email.message}
-                        </p>
-                    )}
-                </div>
-
-                <div className="space-y-0.5">
-                    <div className="relative">
-                        <Phone className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            id="phone"
-                            type="tel"
-                            placeholder="Teléfono"
-                            {...register('phone')}
-                            className="h-9 rounded-full border-0 bg-slate-100 pr-2 pl-9 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                        />
-                    </div>
-                    {errors.phone && (
-                        <p className="px-2.5 text-[10px] font-bold text-destructive">
-                            {errors.phone.message}
-                        </p>
-                    )}
-                </div>
-            </div>
-
-            {/* Contraseñas en 2 columnas */}
-            <div className="grid grid-cols-2 gap-1.5">
-                <div className="space-y-0.5">
-                    <div className="relative">
-                        <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            id="password"
-                            type={mostrarContrasena ? 'text' : 'password'}
-                            autoComplete="new-password"
-                            placeholder="Contraseña *"
-                            {...register('password')}
-                            className="h-9 rounded-full border-0 bg-slate-100 pr-7 pl-9 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
-                        />
+        <div className="space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <FieldSet className="gap-2">
+                    <FieldLegend variant="label">Tipo de cuenta</FieldLegend>
+                    <div className="grid grid-cols-2 gap-2">
                         <Button
                             type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() =>
-                                setMostrarContrasena(!mostrarContrasena)
-                            }
-                            className="absolute top-1/2 right-2 size-6 -translate-y-1/2 rounded-full p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                            aria-label={
-                                mostrarContrasena
-                                    ? 'Ocultar contraseña'
-                                    : 'Mostrar contraseña'
-                            }
+                            variant="outline"
+                            aria-pressed={!esEmpresa}
+                            onClick={() => {
+                                setValue('tipo_persona', 'natural');
+                                clearErrors(['razon_social', 'phone']);
+                            }}
+                            className="min-h-11 aria-pressed:border-primary! aria-pressed:bg-accent! aria-pressed:text-accent-foreground"
                         >
-                            {mostrarContrasena ? (
-                                <EyeOff className="size-3" />
-                            ) : (
-                                <Eye className="size-3" />
-                            )}
+                            <UserRound aria-hidden="true" /> Personal
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            aria-pressed={esEmpresa}
+                            onClick={() => {
+                                setValue('tipo_persona', 'juridica');
+                                clearErrors([
+                                    'primer_nombre',
+                                    'primer_apellido',
+                                ]);
+                            }}
+                            className="min-h-11 aria-pressed:border-primary! aria-pressed:bg-accent! aria-pressed:text-accent-foreground"
+                        >
+                            <Building2 aria-hidden="true" /> Empresa
                         </Button>
                     </div>
-                    {errors.password && (
-                        <p className="px-2 text-[10px] font-bold text-destructive">
-                            {errors.password.message}
-                        </p>
-                    )}
-                </div>
+                </FieldSet>
 
-                <div className="space-y-0.5">
-                    <div className="relative">
-                        <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            id="password_confirmation"
-                            type={mostrarContrasena ? 'text' : 'password'}
-                            autoComplete="new-password"
-                            placeholder="Confirmar *"
-                            {...register('password_confirmation')}
-                            className="h-9 rounded-full border-0 bg-slate-100 pr-2 pl-9 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-zinc-800/70"
+                {esEmpresa ? (
+                    <CampoCuenta
+                        id="razon_social"
+                        etiqueta="Razón social"
+                        autoComplete="organization"
+                        maxLength={100}
+                        className="h-11"
+                        error={errors.razon_social?.message}
+                        {...register('razon_social')}
+                    />
+                ) : (
+                    <div className="grid gap-4 min-[360px]:grid-cols-2">
+                        <CampoCuenta
+                            id="primer_nombre"
+                            etiqueta="Nombre"
+                            autoComplete="given-name"
+                            maxLength={100}
+                            className="h-11"
+                            error={errors.primer_nombre?.message}
+                            {...register('primer_nombre')}
+                        />
+                        <CampoCuenta
+                            id="primer_apellido"
+                            etiqueta="Apellido"
+                            autoComplete="family-name"
+                            maxLength={100}
+                            className="h-11"
+                            error={errors.primer_apellido?.message}
+                            {...register('primer_apellido')}
                         />
                     </div>
-                    {errors.password_confirmation && (
-                        <p className="px-2 text-[10px] font-bold text-destructive">
-                            {errors.password_confirmation.message}
-                        </p>
-                    )}
-                </div>
-            </div>
-
-            {/* Botón de Enviar */}
-            <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-1.5 h-10 w-full cursor-pointer rounded-full bg-primary text-xs font-black text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
-            >
-                {isSubmitting ? (
-                    <>
-                        <Loader2 className="mr-2 size-3.5 animate-spin" />
-                        <span>Creando cuenta...</span>
-                    </>
-                ) : (
-                    <span>Registrarme</span>
                 )}
-            </Button>
 
-            {/* Divisor */}
-            <div className="relative my-2 flex items-center justify-center">
-                <div className="w-full border-t border-border/70" />
-                <span className="absolute bg-card px-2.5 text-[10px] font-medium text-muted-foreground">
-                    O continúa con tu cuenta
-                </span>
-            </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <CampoCuenta
+                        id="email"
+                        etiqueta="Correo electrónico"
+                        type="email"
+                        autoComplete="email"
+                        maxLength={255}
+                        className="h-11"
+                        error={errors.email?.message}
+                        {...register('email')}
+                    />
+                    <CampoCuenta
+                        id="phone"
+                        etiqueta={
+                            esEmpresa
+                                ? 'Teléfono de la empresa'
+                                : 'Teléfono (opcional)'
+                        }
+                        type="tel"
+                        autoComplete="tel"
+                        maxLength={20}
+                        className="h-11"
+                        error={errors.phone?.message}
+                        {...register('phone')}
+                    />
+                </div>
 
-            {/* Botón Circular de Google */}
-            <div className="flex items-center justify-center pt-0.5">
-                <GoogleButton variante="circular" />
-            </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <CampoCuenta
+                        id="password"
+                        etiqueta="Contraseña"
+                        type={tipoContrasena}
+                        autoComplete="new-password"
+                        className="h-11 pr-12"
+                        ayuda="Al menos 8 caracteres."
+                        error={errors.password?.message}
+                        {...register('password')}
+                        accion={
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute inset-y-0 right-0 h-full w-11"
+                                aria-label={
+                                    mostrarContrasena
+                                        ? 'Ocultar contraseñas'
+                                        : 'Mostrar contraseñas'
+                                }
+                                onClick={() =>
+                                    setMostrarContrasena((visible) => !visible)
+                                }
+                            >
+                                {mostrarContrasena ? (
+                                    <EyeOff aria-hidden="true" />
+                                ) : (
+                                    <Eye aria-hidden="true" />
+                                )}
+                            </Button>
+                        }
+                    />
+                    <CampoCuenta
+                        id="password_confirmation"
+                        etiqueta="Confirmar contraseña"
+                        type={tipoContrasena}
+                        autoComplete="new-password"
+                        className="h-11"
+                        error={errors.password_confirmation?.message}
+                        {...register('password_confirmation')}
+                    />
+                </div>
 
-            {/* Enlace a Login */}
-            <div className="border-t border-border/40 pt-2 text-center text-xs text-muted-foreground">
-                ¿Ya tienes una cuenta registrada?{' '}
+                <FieldError>
+                    {errors.root?.['envio']?.message || errorServidor}
+                </FieldError>
+                <Button
+                    type="submit"
+                    size="lg"
+                    disabled={isSubmitting}
+                    className="min-h-11 w-full rounded-sm"
+                >
+                    {isSubmitting && (
+                        <Loader2 className="animate-spin" aria-hidden="true" />
+                    )}
+                    {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
+                </Button>
+            </form>
+            <FieldSeparator className="[&>[data-slot=separator]]:h-px">
+                o
+            </FieldSeparator>
+            <GoogleButton variante="completo" />
+            <p className="text-sm text-muted-foreground">
+                ¿Ya tienes cuenta?{' '}
                 <Link
                     href="/auth/login"
-                    className="font-black text-primary hover:underline"
+                    className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
                 >
-                    Inicia sesión aquí
+                    Inicia sesión
                 </Link>
-            </div>
-        </form>
+            </p>
+        </div>
     );
-};
+}
 
 export default RegistroForm;

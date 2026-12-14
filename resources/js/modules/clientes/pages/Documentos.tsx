@@ -4,6 +4,7 @@ import type {
     ClienteProfile,
     CuentaEstanciaDetalle,
 } from '@/modules/clientes/types';
+import { PortalPageHeading } from '../components/layouts/PortalPageHeading';
 export const Documentos = ({
     cuentas,
 }: {
@@ -15,19 +16,17 @@ export const Documentos = ({
     return (
         <>
             <Head title="Mis documentos y pagos" />
-            <div className="mx-auto max-w-5xl space-y-6 p-5 sm:p-8">
-                <h1 className="text-2xl font-bold">Mis documentos y pagos</h1>
-                <p className="text-sm text-muted-foreground">
-                    Consulta tus cuentas de alojamiento y restaurante, sus
-                    pagos, devoluciones y documentos disponibles. Cada cuenta
-                    conserva su moneda.
-                </p>
+            <div className="portal-page">
+                <PortalPageHeading
+                    title="Documentos y pagos"
+                    description="Consulta tus cuentas, pagos, devoluciones y comprobantes."
+                />
                 {cuentas.length ? (
                     cuentas.map((cuenta) => (
                         <CuentaPortalCard key={cuenta.id} cuenta={cuenta} />
                     ))
                 ) : (
-                    <p className="rounded-2xl border bg-card p-6">
+                    <p className="portal-panel">
                         Todavía no tienes cuentas o documentos vinculados.
                     </p>
                 )}

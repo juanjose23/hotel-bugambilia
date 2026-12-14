@@ -241,6 +241,14 @@
                         <td style="text-align: right;">{{ $simbolo }} {{ number_format($otrosCargos, 2) }}</td>
                     </tr>
                 @endif
+                @if ($reserva->beneficio_anticipo_aplicado)
+                    <tr>
+                        <td colspan="4">
+                            Beneficio de anticipo {{ $reserva->beneficio_anticipo_aplicado['nombre'] }}
+                            · {{ $reserva->porcentaje_anticipo }} %
+                        </td>
+                    </tr>
+                @endif
                 <tr class="grand-total">
                     <td colspan="3" style="text-align: right;">Total del expediente de reserva</td>
                     <td style="text-align: right;">{{ $simbolo }} {{ number_format((float) $reserva->total, 2) }}</td>

@@ -68,6 +68,7 @@ final readonly class HabitacionScenarioHandler implements ReservaScenarioHandler
             checkOut: $checkOut,
             adultos: $adultos,
             ninos: $ninos,
+            habitacionFija: ! empty($input->datosOriginales['promocion_id']),
         );
 
         // 2. Resolver adicionales

@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 
 final readonly class ObtenerOpcionesReservaPromocionQuery
 {
-    /** @return list<array{key: string, tipo: string, recurso_id: int, nombre: string, necesita_salida: bool}> */
+    /** @return list<array{key: string, tipo: string, recurso_id: int, nombre: string, necesita_salida: bool, es_mesa: bool, mesa_id: ?int}> */
     public function ejecutar(Promocion $promocion): array
     {
         $promocion->loadMissing('items.item');
@@ -28,7 +28,7 @@ final readonly class ObtenerOpcionesReservaPromocionQuery
                 return [$this->opcion($principal->item)];
             }
             if ($incluidos->every(fn ($i): bool => $i->item instanceof Plato)) {
-                return [['key' => 'restaurante:0', 'tipo' => 'restaurante', 'recurso_id' => 0,
+                return [['key' => 'restaurante:0', 'tipo' => 'restaurante', 'recurso_id' => 0, 'es_mesa' => true, 'mesa_id' => null,
                     'nombre' => 'Mesa y menú de la promoción', 'necesita_salida' => false]];
             }
 
@@ -42,14 +42,14 @@ final readonly class ObtenerOpcionesReservaPromocionQuery
             $opciones[] = $this->opcion($servicio);
         }
         if (Espacio::query()->where('tipo', TipoEspacio::RESTAURANTE)->where('web', true)->exists()) {
-            $opciones[] = ['key' => 'restaurante:0', 'tipo' => 'restaurante', 'recurso_id' => 0,
+            $opciones[] = ['key' => 'restaurante:0', 'tipo' => 'restaurante', 'recurso_id' => 0, 'es_mesa' => true, 'mesa_id' => null,
                 'nombre' => 'Reservar mesa en el restaurante', 'necesita_salida' => false];
         }
 
         return $opciones;
     }
 
-    /** @return array{key: string, tipo: string, recurso_id: int, nombre: string, necesita_salida: bool} */
+    /** @return array{key: string, tipo: string, recurso_id: int, nombre: string, necesita_salida: bool, es_mesa: bool, mesa_id: ?int} */
     private function opcion(Model $modelo): array
     {
         $tipo = $modelo instanceof Habitacion ? 'habitacion' : ($modelo instanceof Servicio ? 'servicio' : 'restaurante');
@@ -61,6 +61,8 @@ final readonly class ObtenerOpcionesReservaPromocionQuery
         }
 
         return ['key' => $tipo.':'.$id, 'tipo' => $tipo, 'recurso_id' => (int) $id,
-            'nombre' => (string) $nombre, 'necesita_salida' => $modelo instanceof Habitacion];
+            'nombre' => (string) $nombre, 'necesita_salida' => $modelo instanceof Habitacion,
+            'mesa_id' => $modelo instanceof Espacio && $modelo->tipo === TipoEspacio::MESA ? (int) $id : null,
+            'es_mesa' => $modelo instanceof Espacio && in_array($modelo->tipo, [TipoEspacio::MESA, TipoEspacio::RESTAURANTE], true)];
     }
 }

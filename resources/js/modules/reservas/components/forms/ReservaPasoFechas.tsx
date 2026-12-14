@@ -84,7 +84,7 @@ export const ReservaPasoFechas = ({
                         <Input
                             type="number"
                             min={0}
-                            max={4}
+                            max={Math.min(20, capacidadMaxima - 1)}
                             {...register('ninos', { valueAsNumber: true })}
                             className="h-11 rounded-2xl bg-background text-xs font-bold"
                         />

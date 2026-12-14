@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interactors\Promociones;
 
+use App\BusinessLogic\Promociones\AgendaPromocionMixta;
 use App\BusinessLogic\Promociones\ValidarPeriodoPromocion;
 use App\BusinessLogic\Promociones\ValidarPromocionReserva;
 use App\Enums\HabitacionesEspacios\TipoEspacio;
@@ -31,16 +32,34 @@ final readonly class ReservarPromocionPublica
         private RegistrarClienteRapido $crearCliente,
         private ValidarPeriodoPromocion $validarPeriodo,
         private ResolverClienteDeCuenta $clienteDeCuenta,
+        private AgendaPromocionMixta $agendaMixta,
     ) {}
 
     /**
-     * @param  array{opcion: string, nombre_cliente: string, telefono_cliente: string, email_cliente: string, fecha_check_in: string, fecha_check_out?: ?string, hora_reserva: string, adultos: int, duracion_horas: int, tipo_pago_reserva: string, notas?: ?string}  $datos
+     * @param  array{
+     *     opcion: string,
+     *     nombre_cliente: string,
+     *     telefono_cliente: string,
+     *     email_cliente: string,
+     *     fecha_check_in: string,
+     *     fecha_check_out?: string|null,
+     *     hora_reserva: string,
+     *     adultos: int,
+     *     ninos?: int|null,
+     *     duracion_horas: int,
+     *     tipo_pago_reserva: string,
+     *     notas?: string|null,
+     *     beneficio_anticipo_id?: int|string|null,
+     *     agenda?: list<array{recurso: string, fecha: string, hora: string}>
+     * }  $datos
      * @return array<string, mixed>
      */
-    public function ejecutar(int $promocionId, array $datos): array
+    public function ejecutar(string $codigoPromocion, array $datos): array
     {
-        return DB::transaction(function () use ($promocionId, $datos): array {
-            $promocion = $this->promociones->vigente($promocionId, new DateTimeImmutable((string) $datos['fecha_check_in']), publica: true);
+        return DB::transaction(function () use ($codigoPromocion, $datos): array {
+            $fechaCheckOut = is_string($datos['fecha_check_out'] ?? null) ? $datos['fecha_check_out'] : null;
+            $promocion = $this->promociones->vigente($codigoPromocion, new DateTimeImmutable((string) $datos['fecha_check_in']), publica: true);
+            $promocionId = (int) $promocion->id;
             $opcion = collect($this->opciones->ejecutar($promocion))->firstWhere('key', $datos['opcion']);
             if ($opcion === null) {
                 throw new DomainException('La selección ya no está disponible para esta promoción.');
@@ -50,8 +69,8 @@ final readonly class ReservarPromocionPublica
             }
             $this->validarPeriodo->ejecutar(
                 new DateTimeImmutable((string) $datos['fecha_check_in'].' '.(string) $datos['hora_reserva']),
-                ! empty($datos['fecha_check_out']) ? new DateTimeImmutable((string) $datos['fecha_check_out']) : null,
-                (int) $datos['adultos'],
+                $fechaCheckOut !== null ? new DateTimeImmutable($fechaCheckOut) : null,
+                (int) $datos['adultos'] + (int) ($datos['ninos'] ?? 0),
                 is_numeric($promocion->getAttribute('noches_incluidas')) ? (int) $promocion->getAttribute('noches_incluidas') : null,
                 is_numeric($promocion->getAttribute('personas_incluidas')) ? (int) $promocion->getAttribute('personas_incluidas') : null,
                 $promocion->anticipacion_horas, new DateTimeImmutable(now()->toDateTimeString()),
@@ -69,15 +88,25 @@ final readonly class ReservarPromocionPublica
                     'nombre_cliente' => (string) $datos['nombre_cliente'], 'telefono_cliente' => (string) $datos['telefono_cliente'],
                     'email_cliente' => (string) $datos['email_cliente'], 'fecha' => (string) $datos['fecha_check_in'],
                     'hora' => (string) $datos['hora_reserva'], 'duracion_horas' => (int) $datos['duracion_horas'],
-                    'adultos' => (int) $datos['adultos'], 'promocion_id' => $promocionId,
+                    'adultos' => (int) $datos['adultos'], 'ninos' => (int) ($datos['ninos'] ?? 0), 'promocion_id' => $promocionId,
                     'espacio_id' => $principal?->item instanceof Espacio && $principal->item->tipo === TipoEspacio::MESA ? $principal->item_id : null,
                     'items_preorden' => $incluidos->filter(fn ($i): bool => $i->item instanceof Plato)
                         ->map(fn ($i): array => ['plato_id' => (int) $i->item_id, 'cantidad' => 1])->values()->all(),
+                    'beneficio_anticipo_id' => $datos['beneficio_anticipo_id'] ?? null,
                     'tipo_pago_reserva' => (string) $datos['tipo_pago_reserva'],
                     'canal_pago_reserva' => $datos['tipo_pago_reserva'] === 'sin_pago' ? null : 'stripe',
                     'notas' => is_string($datos['notas'] ?? null) ? $datos['notas'] : null,
                 ]);
             }
+            $agenda = $opcion['tipo'] === 'habitacion' && $fechaCheckOut !== null
+                ? $this->agendaMixta->validar(
+                    $promocion,
+                    $datos['agenda'] ?? [],
+                    $datos['fecha_check_in'],
+                    $fechaCheckOut,
+                    (int) $datos['adultos'] + (int) ($datos['ninos'] ?? 0),
+                )
+                : [];
             $entrada = array_merge($datos, [
                 'tipo_reserva' => $opcion['tipo'], 'promocion_id' => $promocionId,
                 $opcion['tipo'] === 'habitacion' ? 'habitacion_id' : ($opcion['tipo'] === 'servicio' ? 'servicio_id' : 'espacio_id') => $opcion['recurso_id'],
@@ -110,7 +139,7 @@ final readonly class ReservarPromocionPublica
                 $cliente = $this->crearCliente->ejecutar(['primer_nombre' => $partes[0], 'primer_apellido' => $partes[1] ?? '',
                     'telefono' => (string) $datos['telefono_cliente']]);
             }
-            $resultado = $this->crearReserva->ejecutarConPasarela($entrada, $servicios, $espacios, $habitaciones, $cliente->id, crearIntentoInmediato: false);
+            $resultado = $this->crearReserva->ejecutarConPasarela($entrada, $servicios, $espacios, $habitaciones, $cliente->id, crearIntentoInmediato: false, agenda: $agenda);
             $reserva = $resultado->reserva;
 
             return ['success' => true, 'reserva_id' => $reserva->id, 'codigo_reserva' => $reserva->codigo_reserva,

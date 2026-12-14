@@ -273,6 +273,8 @@ test('calcula el total de la habitación con la tarifa del servidor', function (
 test('ignora el total manipulado enviado al endpoint público', function (): void {
     $habitacion = Habitacion::query()->with('precios.moneda')->firstOrFail();
 
+    $this->actingAs(User::factory()->create(['name' => 'María López', 'email' => 'maria@ejemplo.com']));
+
     $response = $this->post(route('reservas.crear'), [
         'nombre_cliente' => 'María López',
         'telefono_cliente' => '+505 7777 7777',
@@ -466,3 +468,21 @@ function datosReserva(array $cambios = []): array
         'total' => 100,
     ], $cambios);
 }
+
+test('precarga adultos y niños al abrir la reserva de una habitación con sesión', function (): void {
+    $habitacion = Habitacion::query()->firstOrFail();
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('habitaciones.reservar', [
+        'slug' => (string) $habitacion->id,
+        'adultos' => 2,
+        'ninos' => 1,
+        'check_in' => '2027-04-10',
+        'check_out' => '2027-04-12',
+    ]))->assertOk()->assertInertia(fn ($page) => $page
+        ->component('reservas/ReservarHabitacion')
+        ->where('initialAdultos', 2)
+        ->where('initialNinos', 1)
+        ->where('initialCheckIn', '2027-04-10')
+        ->where('initialCheckOut', '2027-04-12'));
+});

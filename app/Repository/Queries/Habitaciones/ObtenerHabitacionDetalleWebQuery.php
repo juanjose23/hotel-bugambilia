@@ -10,6 +10,13 @@ use Illuminate\Database\Eloquent\Collection;
 
 final readonly class ObtenerHabitacionDetalleWebQuery
 {
+    public function categoriaPorId(int $id): ?int
+    {
+        $categoria = Habitacion::query()->whereKey($id)->value('categoria_id');
+
+        return is_numeric($categoria) ? (int) $categoria : null;
+    }
+
     public function resolverHabitacion(string $slug): ?Habitacion
     {
         $query = Habitacion::query()->with([

@@ -1,13 +1,11 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
     CreditCard,
     CheckCircle2,
-    Lock,
     Loader2,
     AlertCircle,
-    Hotel,
     Calendar,
     Users,
     Clock,
@@ -16,6 +14,7 @@ import { ReservaPasoCliente } from '@/modules/reservas/components/forms/ReservaP
 import { ReservaPasoFechas } from '@/modules/reservas/components/forms/ReservaPasoFechas';
 import { ReservaPasoPago } from '@/modules/reservas/components/forms/ReservaPasoPago';
 import { ReservaPasoServicios } from '@/modules/reservas/components/forms/ReservaPasoServicios';
+import { SelectorBeneficioAnticipo } from '@/modules/reservas/components/forms/SelectorBeneficioAnticipo';
 import { StripePaymentForm } from '@/modules/reservas/components/forms/StripePaymentForm';
 import { ReservaConfirmada } from '@/modules/reservas/components/ReservaConfirmada';
 import { useCrearReservaForm } from '@/modules/reservas/hooks/useCrearReservaForm';
@@ -28,6 +27,7 @@ import {
     BookingSummary,
     CompactBookingProgress,
 } from '@/modules/shared/components/booking';
+import { BookingHeading } from '@/modules/shared/components/booking/BookingHeading';
 import { Button } from '@/modules/shared/components/ui/button';
 import { Checkbox } from '@/modules/shared/components/ui/checkbox';
 import {
@@ -36,6 +36,7 @@ import {
     FieldError,
 } from '@/modules/shared/components/ui/field';
 import { Input } from '@/modules/shared/components/ui/input';
+import { useBookingStepFocus } from '@/modules/shared/hooks/useBookingStepFocus';
 import type { RoomItem } from '@/modules/shared/types';
 
 const manejarErrorStripe = () => {};
@@ -56,9 +57,12 @@ interface ReservarHabitacionProps {
     serviciosDisponibles?: ServicioAdicionalItem[];
     beneficiosCliente?: BeneficioClienteItem[];
     diasAgotados?: string[];
+    porcentaje_anticipo: number;
+    puede_coordinar_pago_hotel: boolean;
     initialCheckIn?: string;
     initialCheckOut?: string;
-    initialHuespedes?: string | number;
+    initialAdultos?: number;
+    initialNinos?: number;
 }
 
 const PASOS_HABITACION = [
@@ -72,10 +76,14 @@ export const ReservarHabitacion = ({
     serviciosDisponibles = [],
     beneficiosCliente = [],
     diasAgotados = [],
+    porcentaje_anticipo,
+    puede_coordinar_pago_hotel,
     initialCheckIn = '',
     initialCheckOut = '',
-    initialHuespedes = 2,
+    initialAdultos = 2,
+    initialNinos = 0,
 }: ReservarHabitacionProps) => {
+    const query = usePage().url.split('?')[1];
     const {
         register,
         handleSubmit,
@@ -103,27 +111,30 @@ export const ReservarHabitacion = ({
         cambiarCantidadServicio,
         stripeData,
         reservaConfirmada,
+        anticipo,
         porcentajeAnticipoPolitica,
         cancelarStripe,
         errorServidor,
         handleStripeSuccess,
-        beneficioAnticipoReducido,
-        tieneBeneficioAnticipoReducido,
         tieneConflictoFechas,
         diasAgotados: diasAgotadosActualizados,
     } = useCrearReservaForm({
+        porcentajeAnticipo: porcentaje_anticipo,
         room,
         serviciosDisponibles,
         beneficiosCliente,
         diasAgotados,
         initialCheckIn,
         initialCheckOut,
-        initialHuespedes,
+        initialAdultos,
+        initialNinos,
     });
 
     const moneda = room.moneda || '$';
     const imagenPrincipal =
         room.imagenes?.[0] || room.imagen || '/images/main-room.webp';
+
+    useBookingStepFocus(pasoActual, 'habitacion-paso');
 
     const summaryRows = [
         {
@@ -172,30 +183,17 @@ export const ReservarHabitacion = ({
             </Head>
 
             {/* Contenido Principal */}
-            <div className="site-container px-4 py-6 pb-28 sm:px-6 lg:max-w-6xl lg:pb-12">
-                {/* Subheader con retorno y suite badge */}
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
-                    <Link
-                        href={`/habitaciones/${room.slug || room.id}`}
-                        className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                        <ArrowLeft className="size-4" />
-                        <span>Volver al detalle de la suite</span>
-                    </Link>
-
-                    <div className="flex items-center gap-3">
-                        <div className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:flex">
-                            <Lock className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                            <span>Reserva Segura SSL 256-bit</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-black text-primary">
-                            <Hotel className="size-3.5" />
-                            <span>{room.nombre}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Stepper Superior Compacto */}
+            <div className="booking-screen">
+                <BookingHeading
+                    title="Reserva tu habitación"
+                    resource={room.nombre}
+                    backHref={
+                        '/habitaciones/' +
+                        (room.slug || room.id) +
+                        (query ? '?' + query : '')
+                    }
+                    backLabel="Volver a la habitación"
+                />
                 <div className="mb-8">
                     <CompactBookingProgress
                         steps={PASOS_HABITACION}
@@ -205,9 +203,13 @@ export const ReservarHabitacion = ({
                 </div>
 
                 {/* Layout Principal: 2 Columnas */}
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <div className="booking-grid">
                     {/* Columna Izquierda: Formulario y Pasos o Pasarela Stripe Integrada */}
-                    <div className="space-y-6 lg:col-span-7 xl:col-span-8">
+                    <div
+                        id="habitacion-paso"
+                        tabIndex={-1}
+                        className="min-w-0 scroll-mt-24 space-y-5 outline-none"
+                    >
                         {errorServidor && (
                             <div className="flex items-center gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-xs font-bold text-destructive">
                                 <AlertCircle className="size-5 shrink-0" />
@@ -216,10 +218,10 @@ export const ReservarHabitacion = ({
                         )}
 
                         {stripeData ? (
-                            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+                            <div className="booking-panel">
                                 <div className="mb-4">
                                     <h2 className="text-lg font-black tracking-tight text-foreground sm:text-xl">
-                                        Paso 4: Completar Pago Seguro
+                                        Completa el pago
                                     </h2>
                                     <p className="mt-0.5 text-xs text-muted-foreground">
                                         Ingresa los datos de tu tarjeta para
@@ -236,7 +238,11 @@ export const ReservarHabitacion = ({
                                 />
                             </div>
                         ) : (
-                            <form onSubmit={handleSubmit} className="space-y-6">
+                            <form
+                                id="reserva-habitacion"
+                                onSubmit={handleSubmit}
+                                className="space-y-6"
+                            >
                                 {pasoActual === 1 && (
                                     <ReservaPasoFechas
                                         checkIn={checkIn}
@@ -385,19 +391,23 @@ export const ReservarHabitacion = ({
                                                 porcentajeAnticipoPolitica
                                             }
                                             moneda={moneda}
-                                            beneficioAnticipoReducido={
-                                                beneficioAnticipoReducido
-                                            }
-                                            tieneBeneficioAnticipoReducido={
-                                                tieneBeneficioAnticipoReducido
+                                            puedeCoordinarPagoHotel={
+                                                puede_coordinar_pago_hotel
                                             }
                                             setValue={setValue}
                                         />
+                                        {tipoPago === 'abono_50' && (
+                                            <SelectorBeneficioAnticipo
+                                                anticipo={anticipo}
+                                                total={totalNeto}
+                                                moneda={moneda}
+                                            />
+                                        )}
                                     </>
                                 )}
 
                                 {/* Botones de Navegación del Stepper */}
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+                                <div className="booking-actions justify-between">
                                     {pasoActual > 1 ? (
                                         <Button
                                             type="button"
@@ -432,7 +442,7 @@ export const ReservarHabitacion = ({
                                                         1 | 2 | 3,
                                                 )
                                             }
-                                            className="h-11 rounded-2xl bg-primary px-8 text-xs font-black text-primary-foreground shadow-lg hover:bg-primary/90 disabled:opacity-50"
+                                            className="hidden min-h-11 lg:inline-flex"
                                         >
                                             <span>
                                                 {pasoActual === 1
@@ -445,7 +455,7 @@ export const ReservarHabitacion = ({
                                         <Button
                                             type="submit"
                                             disabled={isSubmitting}
-                                            className="h-12 rounded-2xl bg-primary px-8 text-xs font-black text-primary-foreground shadow-xl hover:bg-primary/90"
+                                            className="hidden min-h-11 lg:inline-flex"
                                         >
                                             {isSubmitting ? (
                                                 <>
@@ -483,9 +493,9 @@ export const ReservarHabitacion = ({
                     </div>
 
                     {/* Columna Derecha: Sticky BookingSummary & Mobile Bottom Drawer */}
-                    <div className="lg:col-span-5 xl:col-span-4">
+                    <div>
                         <BookingSummary
-                            title="Tu Estancia"
+                            title="Tu estancia"
                             resourceName={room.nombre}
                             resourceCategory={
                                 room.categoria || 'Suite Boutique'
@@ -493,6 +503,38 @@ export const ReservarHabitacion = ({
                             resourceImage={imagenPrincipal}
                             rows={summaryRows}
                             pricing={pricingData}
+                            mobileAction={
+                                !stripeData &&
+                                !reservaConfirmada &&
+                                (pasoActual < 3 ? (
+                                    <Button
+                                        type="button"
+                                        className="min-h-11"
+                                        disabled={
+                                            pasoActual === 1 &&
+                                            (tieneConflictoFechas ||
+                                                !checkIn ||
+                                                !checkOut)
+                                        }
+                                        onClick={() =>
+                                            irAlPaso((pasoActual + 1) as 2 | 3)
+                                        }
+                                    >
+                                        Continuar
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        type="submit"
+                                        form="reserva-habitacion"
+                                        className="min-h-11"
+                                        disabled={isSubmitting}
+                                    >
+                                        {isSubmitting
+                                            ? 'Confirmando…'
+                                            : 'Confirmar'}
+                                    </Button>
+                                ))
+                            }
                         />
                     </div>
                 </div>
@@ -522,7 +564,7 @@ export const ReservarHabitacion = ({
                             checkOutDate={
                                 reservaConfirmada.fecha_check_out || checkOut
                             }
-                            guestCount={adultos}
+                            guestCount={adultos + (ninos || 0)}
                             detalles={[
                                 ...(reservaConfirmada.habitacion_nombre
                                     ? [

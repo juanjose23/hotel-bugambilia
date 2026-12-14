@@ -24,7 +24,7 @@
         "bezhansalleh/filament-shield": "^4.2",
         "codeat3/blade-google-material-design-icons": "^1.21",
         "filament/filament": "^5.6",
-        "inertiajs/inertia-laravel": "^3.1",
+        "inertiajs/inertia-laravel": "^3.8",
         "laravel/framework": "^13.17",
         "laravel/socialite": "^5.30",
         "laravel/tinker": "^3.0",
@@ -35,6 +35,7 @@
         "stripe/stripe-php": "^21.2"
     },
     "require-dev": {
+        "barryvdh/laravel-debugbar": "^4.4",
         "fakerphp/faker": "^1.24",
         "laramint/laravel-brain": "^2.3",
         "larastan/larastan": "^3.9",

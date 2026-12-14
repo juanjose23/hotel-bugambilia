@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useContactoReserva } from '@/modules/shared/hooks/useContactoReserva';
+import { leerSeleccionReserva } from '@/modules/shared/utils/seleccionReserva';
 import { enviarCotizacionEspacioWhatsAppAction } from '../actions';
 import { mapearMensajeCotizacionEspacio } from '../mappers';
 import { crearEspacioReservaSchema } from '../schemas/espacioReservaSchema';
@@ -20,6 +22,8 @@ export const useEspacioReservaForm = ({
     whatsappEventos,
 }: UseEspacioReservaFormProps) => {
     const contacto = useContactoReserva();
+    const url = usePage().url;
+    const grupo = leerSeleccionReserva(url);
     const [enlaceWhatsApp, setEnlaceWhatsApp] = useState<string | null>(null);
     const {
         control,
@@ -39,10 +43,15 @@ export const useEspacioReservaForm = ({
             email: contacto?.correo ?? '',
             telefono: contacto?.telefono ?? '',
             tipo_evento: 'Otro',
-            fecha: '',
-            hora_inicio: '09:00',
+            fecha: grupo.checkIn ?? '',
+            hora_inicio: grupo.hora ?? '09:00',
             hora_fin: '18:00',
-            asistentes: '',
+            asistentes: new URL(url, 'https://local.invalid').searchParams.has(
+                'adultos',
+            )
+                ? String(grupo.adultos)
+                : '',
+            ninos: String(grupo.ninos),
             requiere_catering: false,
             notas: '',
         },

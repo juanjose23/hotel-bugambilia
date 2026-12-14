@@ -14,4 +14,20 @@ declare(strict_types=1);
 */
 
 require __DIR__.'/public.php';
+
+/*
+|--------------------------------------------------------------------------
+| Boost: browser-logs endpoint
+|--------------------------------------------------------------------------
+|
+| The Laravel Boost package registers a POST-only route for /_boost/browser-logs
+| to receive browser console logs. This GET route handles browser navigations
+| to this endpoint gracefully instead of returning a 405 Method Not Allowed error.
+|
+*/
+
+Route::get('/_boost/browser-logs', function () {
+    return 'Boost browser-logs endpoint. Use POST method for browser logging.';
+})->name('boost.browser-logs.get');
+
 require __DIR__.'/admin.php';

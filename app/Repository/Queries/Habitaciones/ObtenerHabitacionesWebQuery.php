@@ -14,13 +14,17 @@ final readonly class ObtenerHabitacionesWebQuery
     /**
      * @return Collection<int, Habitacion>
      */
-    public function obtenerConFiltros(?string $categoria = null, ?string $busqueda = null, ?int $huespedes = null): Collection
+    public function obtenerConFiltros(?string $categoria = null, ?string $busqueda = null, ?int $huespedes = null, ?int $servicioId = null): Collection
     {
         $query = Habitacion::query()
-            ->with(['categoria', 'detalle', 'imagenes', 'precios.moneda'])
+            ->with(['categoria', 'detalle', 'imagenes', 'precios.moneda', 'servicioAsignaciones.servicio'])
             ->visiblesWeb();
 
         $this->aplicarFiltros($query, $categoria, $busqueda, $huespedes);
+
+        if ($servicioId !== null) {
+            $query->whereHas('servicioAsignaciones', fn (Builder $servicio): Builder => $servicio->where('servicio_id', $servicioId)->where('incluido', true));
+        }
 
         /** @var Collection<int, Habitacion> $habitaciones */
         $habitaciones = $query->orderBy('categoria_id')

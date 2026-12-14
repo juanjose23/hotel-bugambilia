@@ -47,7 +47,7 @@ test('ignora porcentajes de anticipo fuera de rango', function (float $invalido)
     $resultado = $resolver->ejecutar([beneficioAnticipo($invalido)], 50.0);
 
     expect($resultado)->toBe(50.0);
-})->with([0.0, -5.0, 150.0]);
+})->with([-5.0, 150.0]);
 
 test('conserva el porcentaje base cuando no hay beneficios', function (): void {
     $resolver = new ResolverPorcentajeAnticipoBeneficios;

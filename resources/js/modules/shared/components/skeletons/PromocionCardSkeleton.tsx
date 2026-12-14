@@ -1,54 +1,43 @@
 import { Skeleton } from '@/modules/shared/components/ui/skeleton';
 
-export const PromocionCardSkeleton = () => {
+export function PromocionCardSkeleton() {
     return (
-        <div className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
-            {/* Imagen Skeleton */}
-            <Skeleton className="aspect-16/10 w-full rounded-none" />
-
-            {/* Contenido Skeleton */}
-            <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
-                <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                        <Skeleton className="h-4 w-24 rounded-full" />
-                        <Skeleton className="h-4 w-16 rounded-md" />
-                    </div>
-                    <Skeleton className="h-5 w-3/4 rounded-md" />
-                    <Skeleton className="h-3.5 w-full rounded-md" />
-                    <Skeleton className="h-3.5 w-4/5 rounded-md" />
+        <div className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-xs">
+            <Skeleton className="aspect-[16/10] w-full rounded-none" />
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <Skeleton className="h-7 w-4/5" />
+                <Skeleton className="mt-3 h-4 w-full" />
+                <Skeleton className="mt-2 h-4 w-3/4" />
+                <div className="mt-4 flex gap-4">
+                    <Skeleton className="h-3.5 w-20" />
+                    <Skeleton className="h-3.5 w-28" />
                 </div>
-
-                {/* Beneficios Skeleton */}
-                <div className="space-y-2 border-t border-border/60 pt-3">
-                    <Skeleton className="h-3.5 w-2/3 rounded-md" />
-                    <Skeleton className="h-3.5 w-1/2 rounded-md" />
+                <div className="mt-5 space-y-3 border-t border-border/70 pt-4">
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-2/3" />
                 </div>
-
-                {/* Precio y Botón */}
-                <div className="flex items-center justify-between pt-2">
-                    <div className="space-y-1">
-                        <Skeleton className="h-3 w-12 rounded-md" />
-                        <Skeleton className="h-6 w-20 rounded-md" />
+                <div className="mt-auto pt-6">
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="mt-2 h-8 w-36" />
+                    <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+                        <Skeleton className="h-11 w-24 rounded-xl" />
+                        <Skeleton className="h-11 rounded-xl" />
                     </div>
-                    <Skeleton className="h-9 w-28 rounded-full" />
                 </div>
             </div>
         </div>
     );
-};
+}
 
-export const PromocionGridSkeleton = ({
-    cantidad = 3,
-}: {
-    cantidad?: number;
-}) => {
+export function PromocionGridSkeleton({ cantidad = 3 }: { cantidad?: number }) {
     return (
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: cantidad }).map((_, i) => (
-                <PromocionCardSkeleton key={i} />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: cantidad }, (_, index) => (
+                <PromocionCardSkeleton key={index} />
             ))}
         </div>
     );
-};
+}
 
 export default PromocionCardSkeleton;

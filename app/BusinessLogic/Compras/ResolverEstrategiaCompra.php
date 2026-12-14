@@ -77,21 +77,19 @@ final class ResolverEstrategiaCompra
         $maxDias = 0;
 
         foreach ($solicitud->items as $sItem) {
-            $mejorItem = null;
-            $mejorCot = null;
+            $mejor = null;
 
             foreach ($cotizaciones as $cot) {
                 $cItem = $cot->items->where('producto_id', $sItem->producto_id)->first();
-                if ($cItem && ($mejorItem === null || (float) $cItem->precio_unitario < (float) $mejorItem->precio_unitario)) {
-                    $mejorItem = $cItem;
-                    $mejorCot = $cot;
+                if ($cItem && ($mejor === null || (float) $cItem->precio_unitario < (float) $mejor['item']->precio_unitario)) {
+                    $mejor = ['item' => $cItem, 'cotizacion' => $cot];
                 }
             }
 
-            if ($mejorItem && $mejorCot) {
-                $costoFinanciero += ((float) $sItem->cantidad_solicitada * (float) $mejorItem->precio_unitario);
-                $proveedoresIds[$mejorCot->id] = true;
-                $maxDias = max($maxDias, (int) $mejorCot->dias_entrega);
+            if ($mejor !== null) {
+                $costoFinanciero += ((float) $sItem->cantidad_solicitada * (float) $mejor['item']->precio_unitario);
+                $proveedoresIds[$mejor['cotizacion']->id] = true;
+                $maxDias = max($maxDias, (int) $mejor['cotizacion']->dias_entrega);
             }
         }
 

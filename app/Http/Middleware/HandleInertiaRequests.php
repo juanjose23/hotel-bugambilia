@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\BusinessLogic\Restaurante\Mesas\VerificarRestauranteActivo;
 use Closure;
+use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -22,6 +23,10 @@ class HandleInertiaRequests extends Middleware
 
     public function handle(Request $request, Closure $next): SymfonyResponse
     {
+        if (app()->isLocal() && app(Vite::class)->isRunningHot()) {
+            Inertia::disableSsr();
+        }
+
         $response = parent::handle($request, $next);
 
         if ($request->header('X-Inertia') !== null && $response instanceof RedirectResponse) {

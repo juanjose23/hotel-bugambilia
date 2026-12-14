@@ -5,17 +5,16 @@ import {
     RadioGroupItem,
 } from '@/modules/shared/components/ui/radio-group';
 import type { CrearReservaFormValues } from '../../schemas/crearReservaSchema';
-import type { BeneficioClienteItem, PoliticaReserva } from '../../types';
+import type { PoliticaReserva } from '../../types';
 
 interface ReservaPasoPagoProps {
     politicas?: PoliticaReserva[];
     canalPago: string;
     tipoPago: string;
     totalNeto: number;
-    porcentajeAnticipoPolitica?: number;
+    porcentajeAnticipoPolitica: number;
     moneda: string;
-    beneficioAnticipoReducido: BeneficioClienteItem | null;
-    tieneBeneficioAnticipoReducido: boolean;
+    puedeCoordinarPagoHotel: boolean;
     setValue: UseFormSetValue<CrearReservaFormValues>;
 }
 
@@ -24,10 +23,9 @@ export const ReservaPasoPago = ({
     canalPago,
     tipoPago,
     totalNeto,
-    porcentajeAnticipoPolitica = 50,
+    porcentajeAnticipoPolitica,
     moneda,
-    beneficioAnticipoReducido,
-    tieneBeneficioAnticipoReducido,
+    puedeCoordinarPagoHotel,
     setValue,
 }: ReservaPasoPagoProps) => {
     const montoAnticipo = Number(
@@ -149,53 +147,54 @@ export const ReservaPasoPago = ({
                         </div>
                     </label>
 
-                    {/* Opción 2: Anticipo fijado por la Política */}
-                    <label
-                        htmlFor="radio-abono-50"
-                        className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 transition-all ${
-                            valorSeleccionado === 'abono_50'
-                                ? 'border-primary bg-primary/5 shadow-sm'
-                                : 'border-border bg-background hover:border-primary/40'
-                        }`}
-                    >
-                        <div className="flex items-center gap-3">
-                            <RadioGroupItem
-                                id="radio-abono-50"
-                                value="abono_50"
-                            />
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <div className="text-xs font-black text-foreground">
-                                        Pagar Anticipo de Política (
-                                        {porcentajeAnticipoPolitica}% de
-                                        Garantía)
+                    {(porcentajeAnticipoPolitica > 0 ||
+                        tipoPago === 'abono_50') && (
+                        <label
+                            htmlFor="radio-abono-50"
+                            className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 transition-all ${
+                                valorSeleccionado === 'abono_50'
+                                    ? 'border-primary bg-primary/5 shadow-sm'
+                                    : 'border-border bg-background hover:border-primary/40'
+                            }`}
+                        >
+                            <div className="flex items-center gap-3">
+                                <RadioGroupItem
+                                    id="radio-abono-50"
+                                    value="abono_50"
+                                />
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <div className="text-xs font-black text-foreground">
+                                            Pagar Anticipo de Política (
+                                            {porcentajeAnticipoPolitica}% de
+                                            Garantía)
+                                        </div>
+                                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-black text-primary">
+                                            Garantía de Reserva
+                                        </span>
                                     </div>
-                                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-black text-primary">
-                                        Garantía de Reserva
-                                    </span>
+                                    <div className="text-[11px] text-muted-foreground">
+                                        Asegura tu suite pagando {moneda}
+                                        {montoAnticipo.toFixed(2)} hoy y el
+                                        resto ({moneda}
+                                        {montoRestante.toFixed(2)}) al hacer
+                                        check-in.
+                                    </div>
                                 </div>
-                                <div className="text-[11px] text-muted-foreground">
-                                    Asegura tu suite pagando {moneda}
-                                    {montoAnticipo.toFixed(2)} hoy y el resto (
+                            </div>
+                            <div className="text-right">
+                                <div className="text-xs font-black text-foreground">
                                     {moneda}
-                                    {montoRestante.toFixed(2)}) al hacer
-                                    check-in.
+                                    {montoAnticipo.toFixed(2)}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground">
+                                    hoy
                                 </div>
                             </div>
-                        </div>
-                        <div className="text-right">
-                            <div className="text-xs font-black text-foreground">
-                                {moneda}
-                                {montoAnticipo.toFixed(2)}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">
-                                hoy
-                            </div>
-                        </div>
-                    </label>
+                        </label>
+                    )}
 
-                    {/* Opción 3: Beneficio de anticipo reducido según reglas del cliente */}
-                    {tieneBeneficioAnticipoReducido && (
+                    {puedeCoordinarPagoHotel && (
                         <label
                             htmlFor="radio-sin-pago"
                             className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 transition-all ${
@@ -210,18 +209,12 @@ export const ReservaPasoPago = ({
                                     value="sin_pago"
                                 />
                                 <div>
-                                    <div className="flex items-center gap-2">
-                                        <div className="text-xs font-black text-foreground">
-                                            {beneficioAnticipoReducido?.nombre ||
-                                                'Anticipo reducido'}
-                                        </div>
-                                        <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[9px] font-black text-amber-700 dark:text-amber-300">
-                                            Beneficio Exclusivo
-                                        </span>
+                                    <div className="text-xs font-black text-foreground">
+                                        Coordinar el pago con el hotel
                                     </div>
                                     <div className="text-[11px] text-muted-foreground">
-                                        {beneficioAnticipoReducido?.descripcion ||
-                                            'Beneficio de anticipo reducido disponible para tu cuenta.'}
+                                        El hotel te contactará para coordinar el
+                                        pago.
                                     </div>
                                 </div>
                             </div>

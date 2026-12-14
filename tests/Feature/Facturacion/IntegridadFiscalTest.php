@@ -7,6 +7,7 @@ use App\Enums\Reservas\TipoPagoReserva;
 use App\Enums\Reservas\TipoReserva;
 use App\Repository\Models\Habitaciones\Habitacion;
 use App\Repository\Models\Reservas\Reserva;
+use App\Repository\Models\User;
 use Database\Seeders\Configuracion\CatalogoSeeder;
 use Database\Seeders\Configuracion\CatalogoTipoSeeder;
 use Database\Seeders\Configuracion\MonedaSeeder;
@@ -28,6 +29,8 @@ test('FI-13 transferencia publica sin aprobacion no debe aplicar dinero ni confi
         HabitacionSeeder::class,
     ]);
     $habitacion = Habitacion::firstOrFail();
+    $this->actingAs(User::factory()->create(['name' => 'Cliente Transferencia DEMO', 'email' => 'transferencia-auditoria@demo.local']));
+
     $this->postJson(route('reservas.crear'), [
         'nombre_cliente' => 'Cliente Transferencia DEMO', 'telefono_cliente' => '+505 8888 0000', 'email_cliente' => 'transferencia-auditoria@demo.local',
         'tipo_reserva' => TipoReserva::HABITACION->value, 'habitacion_id' => $habitacion->id,

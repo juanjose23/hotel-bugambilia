@@ -6,8 +6,8 @@ import { LoginForm } from '@/modules/auth/components/forms/LoginForm';
 export const IniciarSesion = () => {
     return (
         <AuthLayout
-            titulo="Iniciar Sesión"
-            subtitulo="Ingresa tus credenciales para acceder a tus reservas y beneficios exclusivos en Hotel Bugambilias."
+            titulo="Iniciar sesión"
+            subtitulo="Accede a tu cuenta o consulta tu estancia con el código de reserva."
             imagenFondo="/images/hero-secondary.webp"
         >
             <Head>

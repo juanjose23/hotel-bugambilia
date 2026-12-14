@@ -85,4 +85,9 @@ class Cliente extends Model implements AuditableContract
     {
         return $this->stripe_customer_id;
     }
+
+    public function getPuedeCoordinarPagoHotelAttribute(mixed $valor): bool
+    {
+        return (bool) $valor;
+    }
 }

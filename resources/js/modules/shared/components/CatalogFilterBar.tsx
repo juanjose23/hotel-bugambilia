@@ -102,7 +102,9 @@ export function CatalogFilterBar({
                                 className="h-9 rounded-full px-3 text-xs font-semibold text-muted-foreground"
                             >
                                 <RotateCcw className="size-3.5" />
-                                <span className="hidden sm:inline">Limpiar</span>
+                                <span className="hidden sm:inline">
+                                    Limpiar
+                                </span>
                             </Button>
                         )}
 

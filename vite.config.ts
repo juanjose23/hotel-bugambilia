@@ -2,83 +2,151 @@ import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { defineConfig } from 'vite';
+import inertia from '@inertiajs/vite';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig(({ command, isSsrBuild }) => {
-    const laravelPlugins = laravel({
-        input: [
-            'resources/css/app.css',
-            'resources/css/filament/admin/theme.css',
-            'resources/js/app.tsx',
-            'resources/js/filament/guias/index.ts',
-        ],
-        ssr: 'resources/js/ssr.tsx',
-        refresh: true,
-    });
+export default defineConfig(({ command, isSsrBuild, mode }) => {
+    const env = loadEnv(mode, process.cwd(), 'VITE_');
 
-    // En 'build', el hook transform del plugin de Laravel es un no-op (solo opera en serve).
-    // Omitirlo evita miles de llamadas IPC innecesarias entre Rolldown (Rust) y Node.js en Windows.
-    const pluginsConfig = (
-        Array.isArray(laravelPlugins) ? laravelPlugins : [laravelPlugins]
-    ).map((plugin) => {
-        if (
-            command === 'build' &&
-            plugin &&
-            typeof plugin === 'object' &&
-            plugin.name === 'laravel'
-        ) {
-            const { transform, ...resto } = plugin;
-            return resto;
-        }
-        return plugin;
-    });
+    const host = env['VITE_HOST'] || '127.0.0.1';
+    const port = Number(env['VITE_PORT'] || 5173);
+    const strictPort = env['VITE_STRICT_PORT'] !== 'false';
 
     return {
-        ssr: { noExternal: true },
+        base: command === 'build' ? '/build/' : '/',
+
+        // ====================================================
+        // PLUGINS
+        // ====================================================
+
+        plugins: [
+            laravel({
+                input: [
+                    'resources/css/app.css',
+                    'resources/js/app.tsx',
+                    'resources/css/filament/admin/theme.css',
+                    'resources/js/filament/guias/index.ts',
+                ],
+
+                ssr: 'resources/js/entry-server.tsx',
+                ssrOutputDirectory: 'bootstrap/ssr',
+
+                refresh: true,
+                detectTls: false,
+            }),
+
+            react({
+                exclude: [
+                    /\/node_modules\//,
+                    /\/\.local\//,
+                ],
+            }),
+
+            tailwindcss({
+                optimize: false,
+            }),
+
+            inertia(),
+        ],
+
+        // ====================================================
+        // ALIAS
+        // ====================================================
+
         resolve: {
             alias: {
-                '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
+                '@': fileURLToPath(
+                    new URL('./resources/js', import.meta.url),
+                ),
             },
         },
+
+        // ====================================================
+        // SERVIDOR DE DESARROLLO
+        // ====================================================
+
         server: {
+            host,
+            port,
+            strictPort,
+
+            origin: `http://${host}:${port}`,
+
+            cors: {
+                origin: [
+                    'https://hotel-bugambilia.test:8443',
+                    'http://hotel-bugambilia.test',
+                    'http://127.0.0.1:8000',
+                    'http://localhost:8000',
+                ],
+            },
+
+            ws: {
+                host,
+                protocol: 'ws',
+                clientPort: port,
+            },
+
             watch: {
-                ignored: ['**/.local/**'],
+                ignored: [
+                    '**/.local/**',
+                    '**/storage/**',
+                    '**/bootstrap/cache/**',
+                    '**/public/build/**',
+                    '**/vendor/**',
+                    '**/.git/**',
+                    '**/.idea/**',
+                ],
             },
         },
-        plugins: [
-            ...pluginsConfig,
-            react({
-                exclude: [/\/node_modules\//, /\/\.local\//],
-            }),
-            tailwindcss(),
-        ],
+
+        // ====================================================
+        // COMPILACION DE PRODUCCION
+        // ====================================================
+
         build: {
-            rollupOptions: isSsrBuild
-                ? undefined
-                : {
-                      output: {
-                          manualChunks(id) {
-                              if (id.includes('node_modules')) {
-                                  if (id.includes('node_modules/driver.js/')) {
-                                      return 'driver';
-                                  }
-                                  if (
-                                      id.includes('react') ||
-                                      id.includes('react-dom')
-                                  ) {
-                                      return 'vendor-react';
-                                  }
-                                  if (id.includes('lucide-react')) {
-                                      return 'vendor-icons';
-                                  }
-                                  if (id.includes('@inertiajs')) {
-                                      return 'vendor-inertia';
-                                  }
-                                  return 'vendor';
-                              }
-                          },
-                      },
-                  },
+            sourcemap: false,
+            reportCompressedSize: false,
+
+            minify: true,
+            cssMinify: true,
+            cssCodeSplit: true,
+
+            rollupOptions: {
+                output: isSsrBuild
+                    ? {}
+                    : {
+                        manualChunks(id) {
+                            const moduleId = id.replace(/\\/g, '/');
+
+                            if (!moduleId.includes('/node_modules/')) {
+                                return;
+                            }
+
+                            if (moduleId.includes('/driver.js/')) {
+                                return 'driver';
+                            }
+
+                            if (moduleId.includes('/lucide-react/')) {
+                                return 'vendor-icons';
+                            }
+
+                            if (moduleId.includes('/@inertiajs/')) {
+                                return 'vendor-inertia';
+                            }
+
+                            if (
+                                moduleId.includes('/react/') ||
+                                moduleId.includes('/react-dom/') ||
+                                moduleId.includes('/scheduler/')
+                            ) {
+                                return 'vendor-react';
+                            }
+
+                            return 'vendor';
+                        },
+                    },
+            },
         },
     };
 });

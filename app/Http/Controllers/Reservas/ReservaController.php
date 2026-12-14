@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Reservas;
 
+use App\Actions\Reservas\GuardarTelefonoDeCuenta;
 use App\Actions\Voucher\GenerarVoucherPDF;
 use App\BusinessLogic\Reservas\Data\CancelarReservaHabitacionData;
 use App\BusinessLogic\Reservas\Data\ReservaPasarelaResultado;
@@ -29,16 +30,19 @@ final class ReservaController extends Controller
         private readonly CancelarReserva $cancelarReserva,
     ) {}
 
-    public function crear(CrearReservaRequest $request, ResolverClienteDeCuenta $resolverCliente): JsonResponse|RedirectResponse
+    public function crear(CrearReservaRequest $request, ResolverClienteDeCuenta $resolverCliente, GuardarTelefonoDeCuenta $guardarTelefono): JsonResponse|RedirectResponse
     {
         $datos = $request->validated();
+        $guardarTelefono->ejecutar($request->user(), $datos['telefono_cliente'] ?? null);
         $datos['origen_pago_reserva'] = 'publico';
 
         if ($request->routeIs('espacios.reservas.crear', 'servicios.reservas.crear')) {
             $esServicio = $request->routeIs('servicios.reservas.crear');
             $datos['tipo_reserva'] = $esServicio ? 'servicio' : 'restaurante';
             $datos[$esServicio ? 'reserva_servicio_publica' : 'reserva_evento_publica'] = true;
-            $datos['tipo_pago_reserva'] = 'pago_completo';
+            $datos['tipo_pago_reserva'] = $esServicio && ($datos['tipo_pago_reserva'] ?? null) === 'abono_50'
+                ? 'abono_50'
+                : 'pago_completo';
             $datos['canal_pago_reserva'] = 'stripe';
         }
         $servicios = is_array($datos['servicios_adicionales'] ?? null) ? $datos['servicios_adicionales'] : [];

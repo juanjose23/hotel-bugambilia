@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { format } from 'date-fns';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
+import { leerSeleccionReserva } from '@/modules/shared/utils/seleccionReserva';
 import { reservaMesaSchema } from '../schemas/reservaMesaSchema';
 import type { FormReservaMesa } from '../schemas/reservaMesaSchema';
 import restaurantService from '../services/restauranteService';
@@ -22,7 +23,11 @@ export const useReservaMesaForm = ({
     alCerrar,
     promocionId,
 }: PropsUseReservaMesaForm = {}) => {
-    const { auth } = usePropiedadesPagina();
+    const {
+        props: { auth },
+        url,
+    } = usePage();
+    const grupo = leerSeleccionReserva(url);
     const usuario = auth?.user;
     const hoy = format(new Date(), 'yyyy-MM-dd');
 
@@ -39,10 +44,11 @@ export const useReservaMesaForm = ({
                 usuario?.persona?.nombre_completo || usuario?.name || '',
             telefono_cliente: usuario?.persona?.telefono || '',
             email_cliente: usuario?.email || '',
-            fecha: hoy,
-            hora: '13:00',
+            fecha: grupo.checkIn ?? hoy,
+            hora: grupo.hora ?? '13:00',
             duracion_horas: 1,
-            adultos: 2,
+            adultos: grupo.adultos,
+            ninos: grupo.ninos,
             espacio_id: null,
             notas: '',
             promocion_id: promocionId ?? null,
@@ -66,6 +72,9 @@ export const useReservaMesaForm = ({
         name: 'adultos',
     });
     const adultosSeleccionados = Number(adultosEnFormulario || 2);
+    const ninosSeleccionados =
+        useWatch({ control: form.control, name: 'ninos' }) || 0;
+    const totalComensales = adultosSeleccionados + ninosSeleccionados;
     const espacioIdSeleccionado = useWatch({
         control: form.control,
         name: 'espacio_id',
@@ -88,7 +97,8 @@ export const useReservaMesaForm = ({
                     fecha: values.fecha,
                     hora: values.hora,
                     duracion_horas: Number(values.duracion_horas || 1),
-                    comensales: Number(values.adultos || 2),
+                    comensales:
+                        Number(values.adultos || 2) + (values.ninos || 0),
                 });
 
                 if (consulta === ultimaConsulta.current && !signal?.aborted) {
@@ -143,6 +153,7 @@ export const useReservaMesaForm = ({
         fechaSeleccionada,
         horaSeleccionada,
         adultosSeleccionados,
+        ninosSeleccionados,
         duracionSeleccionada,
         consultarDisponibilidad,
         setValue,
@@ -187,11 +198,25 @@ export const useReservaMesaForm = ({
         }
     };
 
-    const onSubmit = async (data: FormReservaMesa) => {
+    const onSubmit = async (
+        data: FormReservaMesa,
+        pago: { tipo: 'sin_pago' | 'abono_50'; beneficio?: number },
+    ) => {
         clearErrors('root');
 
+        if (data.adultos + (data.ninos ?? 0) > 30) {
+            setError('ninos', {
+                message: 'El total de comensales no puede superar 30.',
+            });
+
+            return;
+        }
+
         try {
-            const reservaDatos = await restaurantService.crearReservaMesa(data);
+            const reservaDatos = await restaurantService.crearReservaMesa(
+                data,
+                pago,
+            );
 
             if (reservaDatos.requiere_pago_stripe) {
                 const urlPago = reservaDatos.url_pago;
@@ -233,18 +258,23 @@ export const useReservaMesaForm = ({
     return {
         form,
         register: form.register,
-        onSubmit: form.handleSubmit(onSubmit),
+        onSubmit: (pago: {
+            tipo: 'sin_pago' | 'abono_50';
+            beneficio?: number;
+        }) => form.handleSubmit((datos) => onSubmit(datos, pago)),
         errors: form.formState.errors,
         isSubmitting: form.formState.isSubmitting,
         disponibilidad,
         cargandoDisponibilidad,
         reservaCreada,
         errorEnvio:
-            form.formState.errors.root?.envio?.message ??
-            form.formState.errors.root?.disponibilidad?.message,
+            form.formState.errors.root?.['envio']?.message ??
+            form.formState.errors.root?.['disponibilidad']?.message,
         fechaSeleccionada,
         horaSeleccionada,
+        duracionSeleccionada,
         adultosSeleccionados,
+        totalComensales,
         espacioIdSeleccionado,
         cambiarFecha,
         seleccionarHora,

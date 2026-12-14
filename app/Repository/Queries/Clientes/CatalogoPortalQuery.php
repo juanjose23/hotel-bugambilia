@@ -30,6 +30,6 @@ final class CatalogoPortalQuery
     /** @return array<int, array{id: int, nombre: string}> */
     public function habitaciones(): array
     {
-        return Habitacion::query()->orderBy('nombre')->get()->map(fn (Habitacion $h): array => ['id' => $h->id, 'nombre' => $h->nombre])->all();
+        return Habitacion::query()->orderBy('nombre')->get(['id', 'nombre'])->map(fn (Habitacion $h): array => ['id' => $h->id, 'nombre' => $h->nombre])->all();
     }
 }

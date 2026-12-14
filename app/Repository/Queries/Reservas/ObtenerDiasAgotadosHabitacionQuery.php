@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 final class ObtenerDiasAgotadosHabitacionQuery
 {
     /**
+     * @param  array<int, int>|null  $limitarHabitaciones
      * @return array{
      *     total_habitaciones: int,
      *     dias_agotados: array<int, string>,
@@ -33,6 +34,7 @@ final class ObtenerDiasAgotadosHabitacionQuery
         ?int $ubicacionId = null,
         int $adultos = 1,
         int $ninos = 0,
+        ?array $limitarHabitaciones = null,
     ): array {
         $inicioRango = CarbonImmutable::instance($inicio)->startOfDay();
         $finRango = CarbonImmutable::instance($fin)->startOfDay();
@@ -49,6 +51,7 @@ final class ObtenerDiasAgotadosHabitacionQuery
         /** @var Collection<int, int> $habitacionIds */
         $habitacionIds = Habitacion::query()
             ->where('categoria_id', $categoriaId)
+            ->when($limitarHabitaciones !== null, fn (Builder $query): Builder => $query->whereIn('id', $limitarHabitaciones ?? []))
             ->when($ubicacionId !== null, fn (Builder $query): Builder => $query->where('ubicacion_id', $ubicacionId))
             ->whereNull('deleted_at')
             ->where('estado', '!=', EstadoEspacio::Inactivo->value)

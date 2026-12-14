@@ -48,11 +48,12 @@ export interface BookingSummaryProps {
     notaPrecio?: string;
     guarantees?: string[];
     actionButton?: React.ReactNode;
+    mobileAction?: React.ReactNode;
     className?: string;
 }
 
 export const BookingSummary = ({
-    title = 'Tu Reserva',
+    title = 'Tu reserva',
     subtitle,
     resourceName,
     resourceCategory,
@@ -62,6 +63,7 @@ export const BookingSummary = ({
     notaPrecio,
     guarantees = [],
     actionButton,
+    mobileAction,
     className = '',
 }: BookingSummaryProps) => {
     const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
@@ -232,20 +234,20 @@ export const BookingSummary = ({
             </Card>
 
             {/* Mobile Fixed Bottom Bar (< 1024px) */}
-            <div className="fixed right-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 z-30 border-t border-border bg-card/95 px-4 py-3 shadow-2xl backdrop-blur-xl md:bottom-0 lg:hidden">
-                <div className="container mx-auto flex items-center justify-between gap-3">
+            <div className="booking-summary-mobile fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card px-4 pt-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] shadow-lg lg:hidden">
+                <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
                     <Button
                         type="button"
                         variant="ghost"
                         onClick={() => setMobileSheetOpen(true)}
-                        className="h-auto flex-col items-start gap-0.5 px-1 py-0.5 text-left"
+                        className="min-h-11 min-w-0 flex-col items-start gap-0.5 px-1 py-1 text-left"
                     >
-                        <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                        <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
                             <span>Resumen de reserva</span>
                             <ChevronUp className="size-3" />
                         </span>
                         {pricing && (
-                            <div className="flex items-baseline gap-1 tabular-nums">
+                            <div className="flex flex-wrap items-baseline gap-x-1 tabular-nums">
                                 <span className="text-base font-bold text-foreground">
                                     {currency}
                                     {pricing.total.toFixed(2)}
@@ -262,8 +264,10 @@ export const BookingSummary = ({
                     </Button>
 
                     {/* Botón de acción en barra móvil */}
-                    {actionButton && (
-                        <div className="shrink-0">{actionButton}</div>
+                    {(mobileAction || actionButton) && (
+                        <div className="shrink-0">
+                            {mobileAction || actionButton}
+                        </div>
                     )}
                 </div>
             </div>
@@ -272,7 +276,7 @@ export const BookingSummary = ({
             <Sheet open={mobileSheetOpen} onOpenChange={setMobileSheetOpen}>
                 <SheetContent
                     side="bottom"
-                    className="max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-border bg-card p-6 font-sans"
+                    className="max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-border bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] font-sans sm:p-6"
                 >
                     <SheetHeader className="mb-3 text-left">
                         <div className="flex items-center justify-between">

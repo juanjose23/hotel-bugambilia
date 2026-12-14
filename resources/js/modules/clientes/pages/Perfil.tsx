@@ -5,6 +5,7 @@ import type {
     ClienteProfile,
     EstadisticasHuesped,
 } from '@/modules/clientes/types';
+import { PortalPageHeading } from '../components/layouts/PortalPageHeading';
 
 interface PerfilPageProps {
     cliente: ClienteProfile;
@@ -21,24 +22,14 @@ export const Perfil = ({ cliente, estadisticas }: PerfilPageProps) => {
                 />
             </Head>
 
-            <div className="mx-auto max-w-4xl space-y-8 p-5 sm:p-8 lg:p-10">
-                {/* Header */}
-                <div>
-                    <span className="text-xs font-black tracking-wider text-primary uppercase">
-                        Portal de Huéspedes
-                    </span>
-                    <h1 className="mt-1 text-2xl font-black text-foreground sm:text-3xl">
-                        Mi Perfil & Preferencias
-                    </h1>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                        Mantén tus datos actualizados para agilizar tus futuras
-                        reservaciones y facturación.
-                    </p>
-                </div>
-
+            <div className="portal-page">
+                <PortalPageHeading
+                    title="Mi perfil"
+                    description="Actualiza tus datos de contacto y facturación."
+                />
                 {/* Banner de Estado del Huésped */}
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-primary/20 bg-gradient-to-r from-primary/10 via-card to-card p-6 shadow-xs">
-                    <div className="flex items-center gap-4">
+                <div className="flex portal-panel flex-wrap items-center justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-3">
                         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white shadow-md shadow-primary/20">
                             {cliente.nombre
                                 ? cliente.nombre
@@ -56,10 +47,12 @@ export const Perfil = ({ cliente, estadisticas }: PerfilPageProps) => {
                                 </h3>
                                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
                                     <UserRoundCheck className="size-3" />
-                                    <span>{cliente.tipo_cliente || 'Huésped'}</span>
+                                    <span>
+                                        {cliente.tipo_cliente || 'Huésped'}
+                                    </span>
                                 </span>
                             </div>
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-sm break-all text-muted-foreground">
                                 {cliente.email}
                             </span>
                         </div>

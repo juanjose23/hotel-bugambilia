@@ -6,6 +6,7 @@ import {
     MessageSquare,
     Tag,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Button, buttonVariants } from '@/modules/shared/components/ui/button';
 import type { ServicioItem } from '../dtos';
 
@@ -20,6 +21,7 @@ export const ServicioDetalleHero = ({
     alAbrirConsulta,
     telefonoWhatsApp,
 }: PropsServicioDetalleHero) => {
+    const [fotoActiva, setFotoActiva] = useState(0);
     const imagenes =
         service.imagenes && service.imagenes.length > 0
             ? service.imagenes
@@ -50,13 +52,13 @@ export const ServicioDetalleHero = ({
                 </div>
             </div>
 
-            <div className="site-container px-4 py-8 sm:px-6 lg:max-w-5xl">
+            <div className="site-container px-4 py-8 sm:px-6 lg:max-w-7xl">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
                     {/* Galería / Imagen Principal (7 cols) */}
                     <div className="flex flex-col gap-3 lg:col-span-7">
-                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted sm:aspect-16/9">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted sm:aspect-16/9">
                             <img
-                                src={imagenes[0]}
+                                src={imagenes[fotoActiva] ?? imagenes[0]}
                                 alt={service.nombre}
                                 className="h-full w-full object-cover"
                             />
@@ -77,25 +79,30 @@ export const ServicioDetalleHero = ({
                         {imagenes.length > 1 && (
                             <div className="flex items-center gap-2 overflow-x-auto pb-1">
                                 {imagenes.map((img, idx) => (
-                                    <div
-                                        key={idx}
-                                        className="relative aspect-16/9 h-16 shrink-0 overflow-hidden rounded-xl border border-border bg-muted"
+                                    <Button
+                                        key={img}
+                                        type="button"
+                                        variant="outline"
+                                        aria-label={'Ver foto ' + (idx + 1)}
+                                        aria-pressed={fotoActiva === idx}
+                                        onClick={() => setFotoActiva(idx)}
+                                        className="relative aspect-16/9 h-16 shrink-0 overflow-hidden rounded-sm border border-border bg-muted p-0 aria-pressed:border-primary"
                                     >
                                         <img
                                             src={img}
                                             alt={`${service.nombre} ${idx + 1}`}
                                             className="h-full w-full object-cover"
                                         />
-                                    </div>
+                                    </Button>
                                 ))}
                             </div>
                         )}
                     </div>
 
                     {/* Información y Acciones (5 cols) */}
-                    <div className="flex flex-col justify-between lg:col-span-5">
+                    <div className="flex flex-col justify-between border-t-2 border-[#a18459] pt-5 lg:col-span-5">
                         <div>
-                            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                            <h1 className="mt-2 font-serif text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
                                 {service.nombre}
                             </h1>
 

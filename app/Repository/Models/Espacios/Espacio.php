@@ -19,6 +19,7 @@ use App\Repository\Models\Shared\Imagen;
 use App\Repository\Models\Shared\Precio;
 use App\Repository\Models\Shared\ServicioAsignacion;
 use App\Repository\Models\Shared\Stock;
+use App\Repository\Queries\Restaurante\Mesas\ObtenerRestauranteActivoQuery;
 use Database\Factories\Espacios\EspacioFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
@@ -79,6 +81,15 @@ final class Espacio extends Model implements AuditableContract
                 $espacio->slug = $slug;
             }
         });
+
+        $olvidarCacheRestaurante = static function (): void {
+            Cache::forget(ObtenerRestauranteActivoQuery::CACHE_KEY_PUBLICO);
+            Cache::forget(ObtenerRestauranteActivoQuery::CACHE_KEY_ACTIVO);
+        };
+
+        self::saved($olvidarCacheRestaurante);
+        self::deleted($olvidarCacheRestaurante);
+        self::restored($olvidarCacheRestaurante);
     }
 
     /**

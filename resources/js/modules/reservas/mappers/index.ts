@@ -1,5 +1,5 @@
-import type { ServicioAdicionalItem } from '../types';
 import type { ReservaDesgloseRow } from '../interfaces';
+import type { ServicioAdicionalItem } from '../types';
 
 export function mapearDesgloseReserva(params: {
     habitacionNombre: string;
@@ -23,9 +23,11 @@ export function mapearDesgloseReserva(params: {
         const srv = params.serviciosDisponibles.find(
             (s) => s.id === sel.servicio_id,
         );
+
         if (!srv) {
             continue;
         }
+
         rows.push({
             id: `srv-${srv.id}`,
             concepto: srv.nombre,

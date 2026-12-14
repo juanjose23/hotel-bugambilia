@@ -5,27 +5,46 @@ declare(strict_types=1);
 namespace App\Repository\Queries\Servicios;
 
 use App\Repository\Models\Servicios\Servicio;
+use App\Repository\Queries\Catalogos\ObtenerMapaCatalogosQuery;
+use App\Repository\Queries\Monedas\ObtenerMonedasQuery;
 
 final class ObtenerServiciosHomeQuery
 {
+    public function __construct(
+        private readonly ObtenerMapaCatalogosQuery $catalogos,
+        private readonly ObtenerMonedasQuery $monedas,
+    ) {}
+
     /**
      * @return array<int, array<string, mixed>>
      */
     public function ejecutar(int $limite = 4): array
     {
-        $servicios = Servicio::with(['categoria', 'imagenes', 'precios.moneda'])
+        $servicios = Servicio::query()
+            ->with([
+                'imagenes:id,imagenable_id,imagenable_type,url',
+                'precios:id,priceable_id,priceable_type,precio,moneda_id',
+            ])
             ->activos()
             ->where('web', true)
             ->take($limite)
-            ->get();
+            ->get(['id', 'codigo', 'nombre', 'descripcion', 'categoria_id']);
 
-        return $servicios->map(fn (Servicio $s): array => $this->mapear($s))->values()->all();
+        $mapaCatalogos = $this->catalogos->ejecutar();
+        $mapaMonedas = $this->monedas->mapaSimbolos();
+
+        return $servicios
+            ->map(fn (Servicio $s): array => $this->mapear($s, $mapaCatalogos, $mapaMonedas))
+            ->values()
+            ->all();
     }
 
     /**
+     * @param  array<int, array{nombre: string, slug: string, tipo_codigo: string|null}>  $mapaCatalogos
+     * @param  array<int, string>  $mapaMonedas
      * @return array<string, mixed>
      */
-    private function mapear(Servicio $s): array
+    private function mapear(Servicio $s, array $mapaCatalogos, array $mapaMonedas): array
     {
         $precioObj = $s->precios->first();
         $imagen = $s->imagenes->first();
@@ -44,9 +63,11 @@ final class ObtenerServiciosHomeQuery
             'slug' => $s->slug ?? (string) $s->id,
             'nombre' => $s->nombre,
             'descripcion' => $s->descripcion ?? '',
-            'categoria' => $s->categoria->nombre ?? '',
+            'categoria' => $this->catalogos->nombre((int) $s->categoria_id, $mapaCatalogos),
             'precio' => $precioObj ? (float) $precioObj->precio : null,
-            'moneda' => $precioObj && $precioObj->moneda ? $precioObj->moneda->simbolo : '$',
+            'moneda' => $precioObj !== null
+                ? $this->monedas->simbolo((int) $precioObj->moneda_id, $mapaMonedas)
+                : '$',
             'imagen' => $urlImagen ?? '',
         ];
     }

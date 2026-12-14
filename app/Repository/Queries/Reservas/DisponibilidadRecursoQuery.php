@@ -8,10 +8,54 @@ use App\Enums\Reservas\EstadoReservaDetalle;
 use App\Repository\Models\Clientes\SolicitudPortal;
 use App\Repository\Models\Reservas\RecursoReservable;
 use App\Repository\Models\Reservas\ReservaDetalle;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 final class DisponibilidadRecursoQuery
 {
+    /**
+     * @param  array<int, int>  $recursoIds
+     * @return array<int, list<array{0: CarbonImmutable|null, 1: CarbonImmutable|null}>>
+     */
+    public function intervalosOcupados(array $recursoIds, DateTimeInterface $inicio, DateTimeInterface $fin): array
+    {
+        if ($recursoIds === []) {
+            return [];
+        }
+
+        $reservas = ReservaDetalle::query()
+            ->whereIn('reservable_id', $recursoIds)
+            ->whereNotIn('estado', [EstadoReservaDetalle::CANCELADO, EstadoReservaDetalle::COMPLETADO])
+            ->where('fecha_inicio', '<', $fin)
+            ->where(fn ($query) => $query->whereNull('fecha_fin')->orWhere('fecha_fin', '>', $inicio))
+            ->get(['reservable_id', 'fecha_inicio', 'fecha_fin']);
+
+        $solicitudes = SolicitudPortal::query()->whereIn('reservable_id', $recursoIds)
+            ->whereIn('estado', ['programada', 'en_atencion'])
+            ->where('programada_para', '<', $fin)->where('programada_hasta', '>', $inicio)
+            ->get(['reservable_id', 'programada_para', 'programada_hasta']);
+
+        $intervalos = [];
+        foreach ($reservas as $reserva) {
+            $intervalos[$reserva->reservable_id][] = [
+                CarbonImmutable::parse($reserva->fecha_inicio),
+                $reserva->fecha_fin === null ? null : CarbonImmutable::parse($reserva->fecha_fin),
+            ];
+        }
+        foreach ($solicitudes as $solicitud) {
+            $recursoId = $solicitud->reservable_id;
+            if ($recursoId === null) {
+                continue;
+            }
+            $intervalos[$recursoId][] = [
+                CarbonImmutable::parse($solicitud->programada_para),
+                CarbonImmutable::parse($solicitud->programada_hasta),
+            ];
+        }
+
+        return $intervalos;
+    }
+
     public function bloquear(int $recursoId): RecursoReservable
     {
         return RecursoReservable::query()->lockForUpdate()->findOrFail($recursoId);

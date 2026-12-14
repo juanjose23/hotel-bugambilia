@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { RestauranteReservaMesaModal } from '@/modules/restaurante/components/forms/RestauranteReservaMesaModal';
 import { RestauranteAmbientes } from '@/modules/restaurante/components/RestauranteAmbientes';
@@ -15,6 +15,7 @@ export const Restaurante = ({
     mesas = [],
     menu = [],
 }: RestaurantePageProps) => {
+    const autenticado = Boolean(usePage().props.auth?.user);
     const [modalReservaAbierto, setModalReservaAbierto] = useState(false);
 
     return (
@@ -37,7 +38,11 @@ export const Restaurante = ({
             <RestauranteAmbientes
                 ambientes={ambientes}
                 mesas={mesas}
-                alAbrirReserva={() => setModalReservaAbierto(true)}
+                alAbrirReserva={() =>
+                    autenticado
+                        ? setModalReservaAbierto(true)
+                        : router.visit('/restaurante/reservar')
+                }
             />
 
             <div className="site-container flex justify-end pt-6">

@@ -24,6 +24,7 @@ final class ObtenerDetalleReservaPortal
         private readonly DetalleReservaPortalQuery $detalleQuery,
         private readonly CuentaPortalPresenter $cuentaPresenter,
         private readonly TesoreriaRepositorio $tesoreria,
+        private readonly GestionarPreordenMesaPortal $preorden,
     ) {}
 
     /**
@@ -38,6 +39,7 @@ final class ObtenerDetalleReservaPortal
         }
 
         $this->autorizar->ejecutar($reserva, $user, $codigo);
+        $this->detalleQuery->cargarDetalle($reserva);
 
         $hab = $reserva->habitacion;
         /** @var Cuenta|null $cuentaPrincipal */
@@ -54,9 +56,27 @@ final class ObtenerDetalleReservaPortal
         }
         $solicitudes = $this->solicitudes->porReserva($reserva->id)->map(fn ($s): array => ['id' => $s->id, 'tipo' => $s->tipo, 'estado' => $s->estado, 'datos' => $s->datos, 'respuesta' => $s->respuesta, 'programada_para' => $s->programada_para?->toIso8601String(), 'historial' => $s->historial])->all();
 
+        $principal = $reserva->detalles->firstWhere('parent_id', null);
+        $agenda = $reserva->promocion_id && $hab !== null && $principal !== null
+            ? $reserva->detalles->filter(fn ($detalle): bool => $detalle->parent_id !== null
+                && $detalle->reservable?->habitacion === null
+                && ($detalle->fecha_inicio != $principal->fecha_inicio || $detalle->fecha_fin != $principal->fecha_fin))
+                ->sortBy('fecha_inicio')->map(fn ($detalle): array => [
+                    'id' => $detalle->id,
+                    'nombre' => $detalle->reservable?->nombre,
+                    'fecha' => $detalle->fecha_inicio->format('d/m/Y'),
+                    'inicio' => $detalle->fecha_inicio->format('H:i'),
+                    'fin' => $detalle->fecha_fin?->format('H:i'),
+                ])->values()->all()
+            : [];
+
         return [
             'id' => $reserva->id,
+            'agenda_promocion' => $agenda,
             'codigo_reserva' => $reserva->codigo_reserva,
+            'url_preorden_mesa' => $this->preorden->disponible($reserva, $user)
+                ? route('portal.reservas.preorden', ['id' => $reserva->id])
+                : null,
             'estado' => $reserva->estado->value,
             'estado_label' => $reserva->estado->getLabel(),
             'tipo_reserva' => $reserva->tipo_reserva->value,
@@ -71,6 +91,7 @@ final class ObtenerDetalleReservaPortal
             'adultos' => $reserva->adultos,
             'ninos' => $reserva->ninos,
             'total' => (float) $reserva->total,
+            'beneficio_anticipo_aplicado' => $reserva->beneficio_anticipo_aplicado,
             'total_pagado' => (float) $reserva->total_pagado,
             'saldo' => (float) $reserva->saldo,
             'moneda' => [
@@ -95,8 +116,10 @@ final class ObtenerDetalleReservaPortal
             'cuenta' => $cuentas[0] ?? null,
             'cuentas' => $cuentas,
             'solicitudes' => $solicitudes,
-            'habitaciones_opciones' => $this->catalogo->habitaciones(),
-            'devolucion_cancelacion' => $this->resumenDevolucion($reserva),
+            'habitaciones_opciones' => ($hab !== null && in_array($reserva->estado, [EstadoReserva::PENDIENTE, EstadoReserva::CONFIRMADA, EstadoReserva::CHECKED_IN], true))
+                ? $this->catalogo->habitaciones()
+                : [],
+            'devolucion_cancelacion' => $reserva->estado === EstadoReserva::CANCELADA ? $this->resumenDevolucion($reserva) : null,
             'puede_reportar_transferencia' => $cuentaPrincipal !== null
                 && $this->tesoreria->reservaAdmitePago($cuentaPrincipal),
             'puede_cancelar' => in_array($reserva->estado, [EstadoReserva::PENDIENTE, EstadoReserva::CONFIRMADA], true),

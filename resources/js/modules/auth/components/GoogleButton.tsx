@@ -55,7 +55,7 @@ export const GoogleButton = ({
             type="button"
             variant="outline"
             onClick={handleGoogleClick}
-            className="flex w-full items-center justify-center gap-3 rounded-full px-4 py-2.5 text-xs font-bold shadow-2xs transition-all select-none hover:border-primary/40 hover:bg-muted active:scale-[0.98]"
+            className="flex min-h-11 w-full items-center justify-center gap-3 rounded-sm px-4 py-2.5 text-sm font-semibold transition-all select-none hover:border-primary/40 hover:bg-muted active:scale-[0.98]"
         >
             <svg
                 className="size-4 shrink-0"

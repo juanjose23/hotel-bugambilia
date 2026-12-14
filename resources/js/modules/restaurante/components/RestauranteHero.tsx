@@ -8,16 +8,16 @@ interface PropsRestauranteHero {
 }
 
 const enlaceSecundario =
-    'inline-flex min-h-10 items-center rounded-full border border-white/40 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white';
+    'inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring';
 
 export const RestauranteHero = ({ restaurante }: PropsRestauranteHero) => (
     <PublicCatalogHero
         titulo={restaurante.nombre}
         descripcion={restaurante.descripcion}
-        imagen={restaurante.imagenes?.[0] || '/images/service-events.webp'}
+        imagen={restaurante.imagenes?.[0] || '/images/restaurant-hero.jpg'}
     >
         {(restaurante.tipo_cocina || restaurante.capacidad > 0) && (
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-emerald-100">
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 {restaurante.tipo_cocina && (
                     <span>{restaurante.tipo_cocina}</span>
                 )}
@@ -30,7 +30,7 @@ export const RestauranteHero = ({ restaurante }: PropsRestauranteHero) => (
             <Link
                 href="/restaurante/reservar"
                 className={buttonVariants({
-                    className: 'min-h-10 rounded-full px-4',
+                    className: 'min-h-11 rounded-sm px-4',
                 })}
             >
                 Reservar mesa

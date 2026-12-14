@@ -45,7 +45,7 @@ export const Dashboard = ({
                 />
             </Head>
 
-            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-5 sm:px-8 sm:py-8 lg:px-10">
+            <div className="portal-page">
                 <DashboardSaludo
                     nombre={cliente.nombre}
                     reservasActivas={reservas_activas.length}

@@ -187,6 +187,20 @@ class PromocionForm
                         Repeater::make('items')
                             ->hiddenLabel()
                             ->relationship('items')
+                            ->afterStateHydrated(function (Repeater $component, ?Promocion $record): void {
+                                if ($record === null) {
+                                    return;
+                                }
+
+                                $component->state(
+                                    $record->items->map(function ($item): array {
+                                        return [
+                                            'item_type' => $item->item_type,
+                                            'item_id' => $item->item_id,
+                                        ];
+                                    })->toArray()
+                                );
+                            })
                             ->schema([
                                 Select::make('item_type')
                                     ->label('Tipo')

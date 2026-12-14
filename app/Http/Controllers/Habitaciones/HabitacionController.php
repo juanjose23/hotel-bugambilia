@@ -9,6 +9,7 @@ use App\Http\Requests\Habitaciones\ConsultarDisponibilidadHabitacionRequest;
 use App\Interactors\Habitaciones\ObtenerHabitacionDetalle;
 use App\Interactors\Habitaciones\ObtenerHabitaciones;
 use App\Interactors\Habitaciones\ObtenerHabitacionReserva;
+use App\Repository\Queries\Habitaciones\ObtenerFiltrosHomeQuery;
 use App\Support\Barcode\Support\Utilidades\FormatearPaginacion;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -18,20 +19,26 @@ use Inertia\Response;
 
 final class HabitacionController extends Controller
 {
-    public function index(Request $request, ObtenerHabitaciones $interactor): Response
+    public function index(Request $request, ObtenerHabitaciones $interactor, ObtenerFiltrosHomeQuery $filtros): Response
     {
         $categoria = $request->string('categoria')->toString();
         $busqueda = $request->string('buscar')->toString();
-        $huespedes = $request->integer('huespedes', $request->integer('personas'));
+        $adultos = min(20, max(0, $request->integer('adultos', $request->integer('huespedes', $request->integer('personas')))));
+        $ninos = min(20, max(0, $request->integer('ninos')));
         $checkIn = $this->parseFecha($request->string('check_in')->toString());
         $checkOut = $this->parseFecha($request->string('check_out')->toString());
 
         $paginator = $interactor->ejecutar(
             categoria: $categoria !== '' ? $categoria : null,
             busqueda: $busqueda !== '' ? $busqueda : null,
-            huespedes: $huespedes > 0 ? $huespedes : null,
+            huespedes: $adultos > 0 ? $adultos : null,
+            ninos: $ninos,
             checkIn: $checkIn,
             checkOut: $checkOut,
+            precioMin: $request->query('precio_min') !== null && is_numeric($request->query('precio_min')) ? max(0, (float) $request->query('precio_min')) : null,
+            precioMax: $request->query('precio_max') !== null && is_numeric($request->query('precio_max')) ? max(0, (float) $request->query('precio_max')) : null,
+            servicioId: $request->integer('amenidad') ?: null,
+            orden: $request->string('orden')->toString(),
         );
 
         return Inertia::render('habitaciones/Habitaciones', [
@@ -39,6 +46,7 @@ final class HabitacionController extends Controller
             'categorias' => $interactor->categorias(),
             'selectedCategory' => $categoria !== '' ? $categoria : null,
             'searchQuery' => $busqueda,
+            'filtrosDisponibles' => $filtros->ejecutar(),
             'pagination' => FormatearPaginacion::ejecutar($paginator),
         ]);
     }
@@ -72,7 +80,8 @@ final class HabitacionController extends Controller
             ...$data,
             'initialCheckIn' => $request->query('check_in', ''),
             'initialCheckOut' => $request->query('check_out', ''),
-            'initialHuespedes' => $request->query('huespedes', '2'),
+            'initialAdultos' => min(20, max(1, $request->integer('adultos', $request->integer('huespedes', 2)))),
+            'initialNinos' => min(20, max(0, $request->integer('ninos'))),
         ]);
     }
 

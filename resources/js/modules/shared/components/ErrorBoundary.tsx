@@ -102,11 +102,11 @@ export class ErrorBoundary extends Component<
         return { hasError: true, error };
     }
 
-    componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    override componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
         console.error('ErrorBoundary caught render error:', error, errorInfo);
     }
 
-    render() {
+    override render(): ReactNode {
         if (this.state.hasError) {
             return (
                 this.props.fallback || (

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Interactors\Servicios\ObtenerServicioDetalle;
 use App\Interactors\Servicios\ObtenerServicios;
 use App\Support\Barcode\Support\Utilidades\FormatearPaginacion;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -37,6 +38,11 @@ final class ServicioController extends Controller
             'searchQuery' => is_string($busqueda) ? $busqueda : '',
             'pagination' => FormatearPaginacion::ejecutar($paginator),
         ]);
+    }
+
+    public function mostrarReserva(string $slug, Request $request): RedirectResponse
+    {
+        return redirect()->to(route('servicio-detalle', ['slug' => $slug, ...$request->only(['adultos', 'ninos', 'check_in', 'hora'])], false).'#reservar-servicio');
     }
 
     public function show(string $slug, ObtenerServicioDetalle $interactor): Response

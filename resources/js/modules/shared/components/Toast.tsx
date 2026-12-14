@@ -1,9 +1,9 @@
+import { usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { toast, Toaster } from 'sonner';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
 
 export const Toast = () => {
-    const { flash } = usePropiedadesPagina();
+    const { flash } = usePage().props;
 
     useEffect(() => {
         if (!flash) {

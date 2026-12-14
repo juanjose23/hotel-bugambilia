@@ -1,12 +1,12 @@
 import { Head } from '@inertiajs/react';
 import {
     BedDouble,
-    Calendar,
     UtensilsCrossed,
     CalendarCheck,
     Layers,
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
+import { PortalPageHeading } from '@/modules/clientes/components/layouts/PortalPageHeading';
 import { AccesoCodigoCard } from '@/modules/clientes/components/reservas/AccesoCodigoCard';
 import { PortalReservaItem } from '@/modules/clientes/components/reservas/PortalReservaItem';
 import type {
@@ -114,36 +114,23 @@ export const MisReservas = ({
                 />
             </Head>
 
-            <div className="mx-auto max-w-5xl space-y-8 p-5 sm:p-8 lg:p-10">
-                {/* Encabezado */}
-                <div>
-                    <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-black text-primary">
-                            <Calendar className="size-3.5" />
-                            <span>Portal del Huésped & Cliente</span>
-                        </span>
-                    </div>
-                    <h1 className="mt-2 text-2xl font-black text-foreground sm:text-3xl">
-                        Mis Reservaciones & Estancias
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Consulta y gestiona tus reservas de habitaciones, mesas
-                        de restaurante y servicios especiales de forma
-                        organizada.
-                    </p>
-                </div>
+            <div className="portal-page">
+                <PortalPageHeading
+                    title="Mis reservas"
+                    description="Consulta tus próximas visitas y el historial de reservas."
+                />
 
                 {/* Acceso / Búsqueda Rápida por Código de Reserva */}
                 <AccesoCodigoCard
                     codigoInicial={codigoBusqueda}
-                    titulo="Consultar o Vincular otra Reservación"
+                    titulo="Buscar por código"
                     descripcion="Ingresa cualquier código de confirmación (ej. RES-2026-XXXX) para ver el estado de tu habitación o mesa."
                 />
 
                 {/* Filtros Principales: Estado (Activas / Historial) */}
                 <div className="flex flex-col gap-4 border-b border-border/60 pb-3 sm:flex-row sm:items-center sm:justify-between">
                     {/* Tabs de Estado */}
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                         <Button
                             type="button"
                             variant={
@@ -151,13 +138,13 @@ export const MisReservas = ({
                             }
                             size="sm"
                             onClick={() => setTabEstado('activas')}
-                            className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+                            className={`min-h-11 cursor-pointer rounded-xl px-3 text-sm font-bold transition-all ${
                                 tabEstado === 'activas'
                                     ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
                                     : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                             }`}
                         >
-                            Reservas Activas ({reservas_activas.length})
+                            Activas ({reservas_activas.length})
                         </Button>
                         <Button
                             type="button"
@@ -166,13 +153,13 @@ export const MisReservas = ({
                             }
                             size="sm"
                             onClick={() => setTabEstado('historial')}
-                            className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+                            className={`min-h-11 cursor-pointer rounded-xl px-3 text-sm font-bold transition-all ${
                                 tabEstado === 'historial'
                                     ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
                                     : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                             }`}
                         >
-                            Historial Pasado ({historial_reservas.length})
+                            Historial ({historial_reservas.length})
                         </Button>
                     </div>
 

@@ -13,14 +13,13 @@ final readonly class ObtenerPromocionesPublicasQuery
     /**
      * @return Collection<int, Promocion>
      */
-    public function ejecutar(?string $categoria = null, ?string $busqueda = null): Collection
+    public function ejecutar(?string $categoria = null, ?string $busqueda = null, int $limite = 0): Collection
     {
         $query = Promocion::with([
-            'tipo',
             'imagenes',
             'beneficios',
             'items.item',
-            'precios.moneda',
+            'precios',
         ])
             ->vigentes()->where('web', true);
 
@@ -38,6 +37,10 @@ final readonly class ObtenerPromocionesPublicasQuery
             });
         }
 
+        if ($limite > 0) {
+            $query->limit($limite);
+        }
+
         return $query->orderBy('id', 'desc')->get();
     }
 
@@ -46,15 +49,19 @@ final readonly class ObtenerPromocionesPublicasQuery
      */
     public function obtenerCategorias(): array
     {
-        $tipoIds = Promocion::vigentes()->where('web', true)->whereNotNull('tipo_promocion_id')->pluck('tipo_promocion_id')->unique();
+        $tipos = Promocion::query()
+            ->vigentes()
+            ->where('web', true)
+            ->whereNotNull('tipo_promocion_id')
+            ->select('tipo_promocion_id');
 
         return Catalogo::query()
-            ->whereIn('id', $tipoIds)
+            ->whereIn('id', $tipos)
+            ->orderBy('nombre')
             ->pluck('nombre')
             ->filter()
             ->map(fn (mixed $nombre): string => is_string($nombre) ? $nombre : '')
             ->unique()
-            ->sort()
             ->values()
             ->all();
     }

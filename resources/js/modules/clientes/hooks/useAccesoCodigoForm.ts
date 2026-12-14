@@ -30,10 +30,10 @@ export const useAccesoCodigoForm = ({
                     onSuccessCallback?.();
                 },
                 onError: (errors) => {
-                    if (errors.codigo) {
+                    if (errors['codigo']) {
                         form.setError('codigo', {
                             type: 'manual',
-                            message: errors.codigo,
+                            message: errors['codigo'],
                         });
                     }
                 },

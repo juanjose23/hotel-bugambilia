@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
  *     monedas: array<int, string>,
  *     imagenes: array<int, string|null>,
  *     capacidades: array<int, int>,
+ *     servicios: array<int, array{id: int, nombre: string}>,
  * }
  */
 final class HabitacionCategoriaPresenter
@@ -99,6 +100,10 @@ final class HabitacionCategoriaPresenter
             'monedas' => [],
             'imagenes' => [],
             'capacidades' => [],
+            'servicios' => $h->relationLoaded('servicioAsignaciones') ? $h->servicioAsignaciones
+                ->filter(static fn ($asignacion): bool => $asignacion->incluido && $asignacion->servicio !== null)
+                ->map(static fn ($asignacion): array => ['id' => (int) $asignacion->servicio_id, 'nombre' => (string) $asignacion->servicio?->nombre])
+                ->unique('id')->values()->all() : [],
         ];
     }
 
@@ -157,6 +162,7 @@ final class HabitacionCategoriaPresenter
             'disponible_fechas' => $disponibleFechas,
             'capacidad' => $this->capacidadTexto($grupo['capacidades']),
             'ids' => $grupo['ids'],
+            'servicios' => $grupo['servicios'],
         ];
     }
 

@@ -55,8 +55,11 @@ export const ConsultarReservaDialog = () => {
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <FieldGroup>
                             <Field>
-                                <FieldLabel>Código de Reserva</FieldLabel>
+                                <FieldLabel htmlFor="codigo-consulta-reserva">
+                                    Código de reserva
+                                </FieldLabel>
                                 <Input
+                                    id="codigo-consulta-reserva"
                                     {...form.register('codigo')}
                                     placeholder="Ej: RES-2024-001"
                                     className="font-mono uppercase"

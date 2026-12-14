@@ -1,11 +1,10 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { LogOut, Sun, Moon } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Sun, Moon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageLoadingBoundary } from '@/modules/shared/components/loading/NavigationLoadingProvider';
 import { Toast } from '@/modules/shared/components/Toast';
 import { Button } from '@/modules/shared/components/ui/button';
-import { usePropiedadesPagina } from '@/modules/shared/hooks/usePropiedadesPagina';
-import { useTema } from '@/modules/shared/hooks/useTema';
+import { useTheme } from '@/modules/shared/hooks/useTheme';
 import type { ClienteProfile } from '../../types';
 import { PortalBottomNav } from './PortalBottomNav';
 import { PortalSidebar } from './PortalSidebar';
@@ -15,12 +14,12 @@ export interface PortalLayoutProps {
 }
 
 export const PortalLayout = ({ children }: PortalLayoutProps) => {
-    const { auth, cliente } = usePropiedadesPagina<{
+    const { auth, cliente } = usePage<{
         cliente?: ClienteProfile | null;
-    }>();
+    }>().props;
     const usuario = auth?.user;
     const nombre = cliente?.nombre || usuario?.name;
-    const { tema, alternarTema } = useTema();
+    const { isDark, toggleTheme } = useTheme();
 
     const iniciales = nombre
         ? nombre
@@ -33,7 +32,7 @@ export const PortalLayout = ({ children }: PortalLayoutProps) => {
         : 'HB';
 
     return (
-        <div className="flex min-h-dvh bg-background font-sans text-foreground selection:bg-primary selection:text-primary-foreground">
+        <div className="portal-shell public-site flex min-h-dvh bg-background font-sans text-foreground selection:bg-primary selection:text-primary-foreground">
             <Head>
                 <meta
                     head-key="robots"
@@ -62,7 +61,7 @@ export const PortalLayout = ({ children }: PortalLayoutProps) => {
                 }
             >
                 {/* Header Superior Móvil */}
-                <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/80 bg-background/95 px-4 backdrop-blur-lg lg:hidden">
+                <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border/80 bg-background/95 px-4 backdrop-blur-lg lg:hidden">
                     <Link
                         href={usuario ? '/portal' : '/'}
                         className="flex items-center gap-2"
@@ -84,11 +83,11 @@ export const PortalLayout = ({ children }: PortalLayoutProps) => {
                             type="button"
                             variant="ghost"
                             size="icon"
-                            onClick={alternarTema}
+                            onClick={toggleTheme}
                             aria-label="Alternar tema"
                             className="size-11 rounded-full"
                         >
-                            {tema === 'dark' ? (
+                            {isDark ? (
                                 <Sun className="size-4 text-amber-400" />
                             ) : (
                                 <Moon className="size-4 text-muted-foreground" />
@@ -99,22 +98,11 @@ export const PortalLayout = ({ children }: PortalLayoutProps) => {
                             <>
                                 <Link
                                     href="/portal/perfil"
-                                    className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80 text-xs font-bold text-primary-foreground shadow-xs"
+                                    className="flex size-11 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground"
                                     aria-label="Ver perfil"
                                 >
                                     {iniciales}
                                 </Link>
-
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => router.post('/auth/logout')}
-                                    className="size-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                    aria-label="Cerrar sesión"
-                                >
-                                    <LogOut className="size-4" />
-                                </Button>
                             </>
                         ) : (
                             <Link

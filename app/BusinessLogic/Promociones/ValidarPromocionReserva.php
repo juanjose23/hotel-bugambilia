@@ -19,9 +19,9 @@ final class ValidarPromocionReserva
     public function __construct(private readonly ValidarPeriodoPromocion $periodo, private readonly ObtenerPromocionReservaQuery $promociones) {}
 
     /** @param array<string, mixed> $datos */
-    public function vigente(int $id, ?DateTimeInterface $fecha = null, array $datos = [], bool $publica = false): Promocion
+    public function vigente(int|string $identificador, ?DateTimeInterface $fecha = null, array $datos = [], bool $publica = false): Promocion
     {
-        $promocion = $this->promociones->vigente($id, $publica || ($datos['origen_pago_reserva'] ?? null) === 'publico');
+        $promocion = $this->promociones->vigente($identificador, $publica || ($datos['origen_pago_reserva'] ?? null) === 'publico');
         if ($fecha !== null && (($promocion->fecha_inicio !== null && $fecha->format('Y-m-d') < $promocion->fecha_inicio->format('Y-m-d'))
             || ($promocion->fecha_fin !== null && $fecha->format('Y-m-d') > $promocion->fecha_fin->format('Y-m-d')))) {
             throw new InvalidArgumentException('La fecha de la reserva no está dentro de la vigencia de la promoción.');

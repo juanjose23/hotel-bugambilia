@@ -1,3 +1,4 @@
+import { obtenerCsrfToken } from '@/modules/shared/utils/csrf';
 import type { CrearReservaFormValues } from '../schemas/crearReservaSchema';
 import type { ReservaCreadaResponse, StripePaymentData } from '../types';
 
@@ -21,13 +22,6 @@ export interface FinalizarReservaApiResponse {
     reserva: ReservaCreadaResponse;
 }
 
-const obtenerCsrfToken = (): string => {
-    return (
-        (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)
-            ?.content || ''
-    );
-};
-
 export async function enviarReserva(
     url: string,
     payload: object,
@@ -48,6 +42,7 @@ export async function enviarReserva(
         const primerError = Object.values<string[]>(
             result.errors ?? {},
         )[0]?.[0];
+
         throw new Error(
             primerError || result.message || 'Error al procesar la reserva.',
         );
@@ -65,11 +60,14 @@ interface DatosReservaEspacio {
     hora_reserva: string;
     hora_fin: string;
     adultos: number;
+    ninos?: number;
     notas: string;
 }
 
 export const reservasService = {
-    crearReserva(payload: CrearReservaFormValues) {
+    crearReserva(
+        payload: CrearReservaFormValues & { beneficio_anticipo_id?: number },
+    ) {
         return enviarReserva('/reservas', payload);
     },
 

@@ -1,9 +1,9 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ChevronLeft, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageLoadingBoundary } from '@/modules/shared/components/loading/NavigationLoadingProvider';
 import { Button } from '@/modules/shared/components/ui/button';
-import { useTema } from '@/modules/shared/hooks/useTema';
+import { useTheme } from '@/modules/shared/hooks/useTheme';
 
 interface AuthLayoutProps {
     children: ReactNode;
@@ -12,200 +12,91 @@ interface AuthLayoutProps {
     imagenFondo?: string;
 }
 
-export const AuthLayout = ({
+export function AuthLayout({
     children,
     titulo,
     subtitulo,
     imagenFondo = '/images/pool-front-view.webp',
-}: AuthLayoutProps) => {
-    const { tema, alternarTema } = useTema();
-    const ruta = usePage().url;
-    const esLogin = ruta.includes('login');
-    const esRegistro = ruta.includes('registro');
+}: AuthLayoutProps) {
+    const { isDark, toggleTheme } = useTheme();
 
     return (
-        <div className="flex min-h-dvh w-full flex-col bg-background font-sans text-foreground antialiased selection:bg-primary selection:text-primary-foreground lg:flex-row">
-            {/* PANEL IZQUIERDO: Fotografía Inmersiva Boutique (Solo Desktop 50%) */}
-            <div className="relative hidden flex-col justify-between overflow-hidden bg-zinc-950 p-10 text-white lg:flex lg:w-1/2 xl:p-12">
-                <img
-                    src={imagenFondo}
-                    alt="Hotel Bugambilias Estelí"
-                    className="absolute inset-0 h-full w-full object-cover brightness-[0.4] transition-transform duration-1000 ease-out hover:scale-105 dark:brightness-[0.25]"
-                />
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/60"
-                />
-
-                <Link href="/" className="relative inline-flex self-start">
-                    <img
-                        src="/images/logo-claro.webp"
-                        alt="Hotel Bugambilias"
-                        className="h-10 w-auto object-contain"
-                    />
-                </Link>
-                <div className="relative mt-auto">
-                    <p className="text-sm text-white/80">Estelí, Nicaragua</p>
-                    <p className="mt-2 font-serif text-4xl font-semibold text-white">
-                        Hotel Bugambilias
-                    </p>
-                </div>
-            </div>
-
-            {/* PANEL DERECHO / VISTA COMPLETA (Móvil con Imagen de Hotel y Tarjeta Curva) */}
-            <div className="relative flex min-w-0 flex-1 flex-col justify-between bg-background">
-                {/* CABECERA MÓVIL: Imagen Real del Hotel con Overlay Cinematográfico */}
-                <div className="relative flex h-44 w-full shrink-0 flex-col justify-between overflow-hidden p-4 pb-6 text-white sm:h-48 lg:hidden">
-                    <img
-                        src={imagenFondo}
-                        alt="Hotel Bugambilias"
-                        className="absolute inset-0 h-full w-full object-cover brightness-[0.5]"
-                    />
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-black/70"
-                    />
-
-                    {/* Botones Flotantes Superiores en Móvil */}
-                    <div className="relative z-10 flex w-full items-center justify-between">
-                        <Link
-                            href="/"
-                            aria-label="Volver al Hotel"
-                            className="flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-transform active:scale-90"
-                        >
-                            <ChevronLeft className="size-5" />
-                        </Link>
-
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={alternarTema}
-                            aria-label="Alternar tema"
-                            className="size-11 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/50 active:scale-90"
-                        >
-                            {tema === 'dark' ? (
-                                <Sun className="size-4 text-amber-300" />
-                            ) : (
-                                <Moon className="size-4 text-white" />
-                            )}
-                        </Button>
-                    </div>
-
-                    {/* Logo Centrado sobre la Foto */}
-                    <div className="relative z-10 mb-2 flex flex-col items-center justify-center">
+        <div className="public-site min-h-dvh bg-background text-foreground">
+            <header className="border-b border-border">
+                <div className="site-container flex min-h-18 items-center justify-between gap-4 py-3">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-2"
+                        aria-label="Volver a Hotel Bugambilias"
+                    >
+                        <ChevronLeft
+                            className="size-4 text-primary"
+                            aria-hidden="true"
+                        />
+                        <img
+                            src="/images/logo-dark.webp"
+                            alt="Hotel Bugambilias"
+                            className="h-9 w-auto dark:hidden"
+                        />
                         <img
                             src="/images/logo-claro.webp"
                             alt="Hotel Bugambilias"
-                            className="h-10 w-auto object-contain drop-shadow-lg"
+                            className="hidden h-9 w-auto dark:block"
                         />
-                    </div>
-                </div>
-
-                {/* Barra de Navegación solo en Desktop */}
-                <div className="hidden w-full shrink-0 items-center justify-between p-6 pb-0 lg:flex">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-bold text-foreground shadow-2xs transition-all hover:bg-muted active:scale-95"
-                    >
-                        <ChevronLeft className="size-3.5 text-primary" />
-                        <span>Volver al Hotel</span>
                     </Link>
-
                     <Button
                         type="button"
                         variant="outline"
                         size="icon"
-                        onClick={alternarTema}
-                        aria-label="Alternar tema"
-                        className="size-11 cursor-pointer rounded-full transition-transform active:scale-95"
+                        onClick={toggleTheme}
+                        aria-label={
+                            isDark
+                                ? 'Cambiar a tema claro'
+                                : 'Cambiar a tema oscuro'
+                        }
                     >
-                        {tema === 'dark' ? (
-                            <Sun className="size-4 text-amber-400" />
+                        {isDark ? (
+                            <Sun aria-hidden="true" />
                         ) : (
-                            <Moon className="size-4 text-foreground" />
+                            <Moon aria-hidden="true" />
                         )}
                     </Button>
                 </div>
+            </header>
 
-                {/* TARJETA DEL FORMULARIO (En móvil solapa con -mt-6 y rounded-t-3xl ultra curvado) */}
-                <div className="relative z-20 -mt-6 flex flex-1 flex-col justify-center rounded-t-3xl border-t border-border/40 bg-background p-5 pt-4 shadow-2xl sm:p-7 lg:mt-0 lg:rounded-none lg:border-t-0 lg:shadow-none">
-                    <div className="mx-auto my-auto w-full max-w-sm">
-                        {/* Switcher de Pestañas Tipo Píldora */}
-                        {(esLogin || esRegistro) && (
-                            <div className="mb-3 flex rounded-full border border-border/70 bg-muted/60 p-1">
-                                <Link
-                                    href="/auth/login"
-                                    aria-current={esLogin ? 'page' : undefined}
-                                    className={`flex-1 rounded-full py-1 text-center text-xs font-black transition-all ${
-                                        esLogin
-                                            ? 'bg-card text-foreground shadow-xs'
-                                            : 'text-muted-foreground hover:text-foreground'
-                                    }`}
-                                >
-                                    Iniciar Sesión
-                                </Link>
-                                <Link
-                                    href="/auth/registro"
-                                    aria-current={
-                                        esRegistro ? 'page' : undefined
-                                    }
-                                    className={`flex-1 rounded-full py-1 text-center text-xs font-black transition-all ${
-                                        esRegistro
-                                            ? 'bg-card text-foreground shadow-xs'
-                                            : 'text-muted-foreground hover:text-foreground'
-                                    }`}
-                                >
-                                    Crear Cuenta
-                                </Link>
-                            </div>
-                        )}
-
-                        {/* Título */}
-                        <div className="mb-2.5">
-                            <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
-                                {titulo}
-                            </h1>
-                            <p className="mt-1 text-sm leading-snug text-muted-foreground">
-                                {subtitulo}
-                            </p>
-                        </div>
-
-                        {/* Formulario */}
-                        <PageLoadingBoundary layout="auth">
-                            {children}
-                        </PageLoadingBoundary>
-                    </div>
-                </div>
-
-                {/* Footer solo Desktop */}
-                <div className="hidden w-full shrink-0 border-t border-border/40 py-2.5 text-center text-xs text-muted-foreground lg:block">
-                    <div className="flex flex-wrap items-center justify-center gap-3 text-[11px]">
+            <main className="site-container grid items-stretch gap-10 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+                <div className="mx-auto w-full max-w-lg self-center lg:my-8">
+                    <h1 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+                        {titulo}
+                    </h1>
+                    <p className="mt-3 mb-7 text-sm leading-relaxed text-muted-foreground">
+                        {subtitulo}
+                    </p>
+                    <PageLoadingBoundary layout="auth">
+                        {children}
+                    </PageLoadingBoundary>
+                    <div className="mt-7 border-t border-border pt-4 text-sm">
                         <Link
                             href="/contacto"
-                            className="hover:text-foreground hover:underline"
+                            className="text-primary underline underline-offset-4"
                         >
-                            Soporte
-                        </Link>
-                        <span>•</span>
-                        <Link
-                            href="/acerca-de"
-                            className="hover:text-foreground hover:underline"
-                        >
-                            Sobre Bugambilias
-                        </Link>
-                        <span>•</span>
-                        <Link
-                            href="/habitaciones"
-                            className="hover:text-foreground hover:underline"
-                        >
-                            Habitaciones
+                            Contactar con recepción
                         </Link>
                     </div>
                 </div>
-            </div>
+                <figure className="relative hidden min-h-120 overflow-hidden bg-muted lg:block">
+                    <img
+                        src={imagenFondo}
+                        alt=""
+                        className="absolute inset-0 size-full object-cover"
+                    />
+                    <figcaption className="absolute inset-x-0 bottom-0 bg-[#241a21]/90 px-7 py-5 text-sm font-medium text-white">
+                        Hotel Bugambilias, Estelí
+                    </figcaption>
+                </figure>
+            </main>
         </div>
     );
-};
+}
 
 export default AuthLayout;

@@ -9,7 +9,6 @@ use App\Enums\Promociones\TipoReglaBeneficioCliente;
 use App\Repository\Models\Clientes\Cliente;
 use App\Repository\Models\Promociones\PromocionBeneficio;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Schema;
 
 final readonly class ObtenerBeneficiosClienteElegiblesQuery
 {
@@ -21,18 +20,11 @@ final readonly class ObtenerBeneficiosClienteElegiblesQuery
      * @param  array<string, mixed>  $contexto
      * @return Collection<int, PromocionBeneficio>
      */
-    public function paraCliente(Cliente $cliente, array $contexto = []): Collection
+    public function paraCliente(Cliente $cliente, array $contexto = [], bool $evaluarContexto = true): Collection
     {
-        if (
-            ! Schema::hasTable('promocion_beneficios')
-            || ! Schema::hasTable('promocion_beneficio_reglas')
-            || ! Schema::hasTable('promocion_beneficio_usos')
-        ) {
-            return new Collection;
-        }
-
         $beneficios = PromocionBeneficio::query()
             ->with(['promocion', 'reglas', 'segmentoCliente'])
+            ->withCount(['usos as usos_cliente_count' => fn ($query) => $query->where('cliente_id', $cliente->id)])
             ->vigentes()
             ->where(fn ($query) => $query
                 ->whereNull('segmento_cliente_id')
@@ -42,24 +34,22 @@ final readonly class ObtenerBeneficiosClienteElegiblesQuery
             ->get();
 
         return $beneficios
-            ->filter(fn (PromocionBeneficio $beneficio): bool => $this->cumpleLimiteUso($beneficio, $cliente))
-            ->filter(fn (PromocionBeneficio $beneficio): bool => $this->evaluarReglas->cumple($beneficio, $contexto))
+            ->filter(fn (PromocionBeneficio $beneficio): bool => $this->cumpleLimiteUso($beneficio))
+            ->filter(fn (PromocionBeneficio $beneficio): bool => ! $evaluarContexto || $this->evaluarReglas->cumple($beneficio, $contexto))
             ->values();
     }
 
-    private function cumpleLimiteUso(PromocionBeneficio $beneficio, Cliente $cliente): bool
+    private function cumpleLimiteUso(PromocionBeneficio $beneficio): bool
     {
-        if ($beneficio->limite_usos_por_cliente === null) {
-            return true;
-        }
-
         $limitaUnaVez = $beneficio->reglas
             ->contains(fn ($regla): bool => $regla->tipo_regla === TipoReglaBeneficioCliente::UnaVezPorCliente);
 
         $limite = $limitaUnaVez ? 1 : $beneficio->limite_usos_por_cliente;
 
-        return $beneficio->usos()
-            ->where('cliente_id', $cliente->id)
-            ->count() < $limite;
+        if ($limite === null) {
+            return true;
+        }
+
+        return (int) $beneficio->usos_cliente_count < $limite;
     }
 }
