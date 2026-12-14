@@ -30,6 +30,10 @@ abstract class DuskTestCase extends BaseTestCase
 
     public function createApplication(): Application
     {
+        $_ENV['DEBUGBAR_ENABLED'] = 'false';
+        $_SERVER['DEBUGBAR_ENABLED'] = 'false';
+        putenv('DEBUGBAR_ENABLED=false');
+
         $app = parent::createApplication();
         EnsureIsolatedDatabase::check($app, true);
 
