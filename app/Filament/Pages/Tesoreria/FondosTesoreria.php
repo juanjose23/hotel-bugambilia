@@ -47,7 +47,7 @@ final class FondosTesoreria extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return (bool) config('tesoreria.habilitado') && (auth()->user()?->can('ViewAny:Fondos') ?? false);
+        return (bool) (auth()->user()?->can('ViewAny:Fondos') ?? false);
     }
 
     public function table(Table $table): Table

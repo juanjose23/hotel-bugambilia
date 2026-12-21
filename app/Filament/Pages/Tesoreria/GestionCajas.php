@@ -46,7 +46,7 @@ final class GestionCajas extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return config('tesoreria.habilitado') && (auth()->user()?->can('ViewAny:Caja') ?? false);
+        return config('tesoreria.habilitado') === true && (auth()->user()?->can('ViewAny:Caja') ?? false);
     }
 
     public function table(Table $table): Table

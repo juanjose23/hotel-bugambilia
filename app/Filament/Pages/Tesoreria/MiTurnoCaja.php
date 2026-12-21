@@ -48,7 +48,7 @@ final class MiTurnoCaja extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return config('tesoreria.habilitado') && (auth()->user()?->can('Operar:Caja') ?? false);
+        return config('tesoreria.habilitado') === true && (auth()->user()?->can('Operar:Caja') ?? false);
     }
 
     private function turnoAbierto(): bool

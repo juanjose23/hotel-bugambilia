@@ -44,7 +44,7 @@ final class ComprobantesTransferencia extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return (bool) config('tesoreria.habilitado') && ((auth()->user()?->can('Revisar:Comprobante') ?? false) || (auth()->user()?->can('Auditar:Fondos') ?? false));
+        return (auth()->user()?->can('Revisar:Comprobante') ?? false) || (auth()->user()?->can('Auditar:Fondos') ?? false);
     }
 
     public function table(Table $table): Table
