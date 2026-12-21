@@ -17,6 +17,6 @@ return [
     |
     */
 
-    'habilitado' => true,
+    'habilitado' => env('TESORERIA_HABILITADO', false),
 
 ];
