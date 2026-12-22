@@ -37,9 +37,9 @@ test('el menu principal organiza los componentes financieros en 4 clusters espec
         'Tesorería y Bancos',
         'Configuración de Cobros',
     ]);
-    expect(CajasCluster::getClusteredComponents())->toHaveCount(5);
+    expect(CajasCluster::getClusteredComponents())->toHaveCount(7);
     expect(FacturacionCluster::getClusteredComponents())->toHaveCount(4);
-    expect(TesoreriaCluster::getClusteredComponents())->toHaveCount(6);
+    expect(TesoreriaCluster::getClusteredComponents())->toHaveCount(7);
     expect(FacturacionConfigCluster::getClusteredComponents())->toHaveCount(2);
 });
 

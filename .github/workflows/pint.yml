@@ -12,5 +12,5 @@ jobs:
           verboseMode: true
           testMode: true
           configPath: 'pint.json'
-          pintVersion: 1.8.0
+          pintVersion: 1.27.0
           onlyDirty: true

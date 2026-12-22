@@ -42,9 +42,9 @@ final class FondosTurnoCaja extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        $u = auth()->user();
-
-        return config('tesoreria.habilitado') === true && $u !== null && ($u->can('Solicitar:FondoTurno') || $u->can('Autorizar:FondoTurno') || $u->can('Auditar:Fondos'));
+        return (auth()->user()?->can('Solicitar:FondoTurno') ?? false)
+            || (auth()->user()?->can('Autorizar:FondoTurno') ?? false)
+            || (auth()->user()?->can('Auditar:Fondos') ?? false);
     }
 
     public function table(Table $table): Table

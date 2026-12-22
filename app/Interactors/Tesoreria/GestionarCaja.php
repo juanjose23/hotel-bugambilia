@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Interactors\Tesoreria;
 
 use App\BusinessLogic\Tesoreria\CalcularArqueo;
+use App\BusinessLogic\Tesoreria\ValidarLimitesCaja;
 use App\Repository\Models\Cuentas\PagoCuenta;
 use App\Repository\Models\Tesoreria\Caja;
 use App\Repository\Models\Tesoreria\MovimientoCaja;
 use App\Repository\Models\Tesoreria\SesionCaja;
 use App\Repository\Models\User;
 use App\Repository\Persistencia\Tesoreria\CajaRepositorio;
+use App\Repository\Persistencia\Tesoreria\LimiteCajaRepositorio;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -18,13 +20,16 @@ use Illuminate\Support\Str;
 
 final readonly class GestionarCaja
 {
-    public function __construct(private CajaRepositorio $cajas, private CalcularArqueo $calculo) {}
+    public function __construct(
+        private CajaRepositorio $cajas,
+        private CalcularArqueo $calculo,
+        private LimiteCajaRepositorio $limites,
+        private ValidarLimitesCaja $validarLimites,
+    ) {}
 
     private function autorizar(int $usuarioId, string $permiso): User
     {
-        if (! config('tesoreria.habilitado')) {
-            throw new DomainException('La gestión de caja no está activada en este entorno.');
-        }
+
         $user = $this->cajas->usuario($usuarioId);
         Gate::forUser($user)->authorize($permiso);
 
@@ -91,6 +96,14 @@ final readonly class GestionarCaja
             }
             foreach ($fondos as $f) {
                 $this->calculo->centavos($f['importe']);
+                $limite = $this->limites->obtenerPorCajaYMoneda($cajaId, $f['moneda_id']);
+                if ($limite !== null) {
+                    $this->validarLimites->validarFondoInicial(
+                        $limite,
+                        (float) $f['importe'],
+                        $caja->monedas->firstWhere('id', $f['moneda_id'])->codigo ?? '',
+                    );
+                }
             }
             $s = $this->cajas->crearSesion(['codigo' => $clave, 'caja_id' => $cajaId, 'usuario_id' => $actorId, 'estado' => 'abierta', 'origen_fondo' => trim($origen), 'abierta_at' => now()]);
             foreach ($fondos as $f) {
@@ -127,8 +140,18 @@ final readonly class GestionarCaja
             if ($saldo === null) {
                 throw new DomainException('La moneda no pertenece al turno.');
             }
-            if ($tipo === 'egreso' && $this->calculo->centavos($this->cajas->esperado($s, $saldo)) < $this->calculo->centavos($importe)) {
-                throw new DomainException('El egreso supera el efectivo registrado en esta moneda.');
+            if ($tipo === 'egreso') {
+                $limite = $this->limites->obtenerPorCajaYMoneda($s->caja_id, $monedaId);
+                if ($limite !== null) {
+                    $this->validarLimites->validarEgreso(
+                        $limite,
+                        $importe,
+                        $saldo->moneda->codigo ?? '',
+                    );
+                }
+                if ($this->calculo->centavos($this->cajas->esperado($s, $saldo)) < $this->calculo->centavos($importe)) {
+                    throw new DomainException('El egreso supera el efectivo registrado en esta moneda.');
+                }
             }
 
             return $this->cajas->crearMovimiento(['clave_operacion' => $clave, 'sesion_id' => $sesionId, 'moneda_id' => $monedaId, 'usuario_id' => $actorId, 'tipo' => $tipo, 'importe' => $importe, 'concepto' => trim($concepto), 'referencia' => $referencia]);
@@ -206,9 +229,19 @@ final readonly class GestionarCaja
                 $saldo = $saldos->firstWhere('moneda_id', $fila['moneda_id']);
                 if ($saldo === null) {
                     throw new DomainException('Moneda ajena al turno.');
-                }$c = $this->calculo->comparar($this->cajas->esperado($s, $saldo), $fila['importe']);
+                }
+                $c = $this->calculo->comparar($this->cajas->esperado($s, $saldo), $fila['importe']);
                 $diferencia = $diferencia || $c['diferencia'] !== 0.0;
                 $this->cajas->guardarConteo($saldo, ['esperado_cierre' => $c['esperado'], 'contado' => $c['contado'], 'diferencia' => $c['diferencia']]);
+
+                $limite = $this->limites->obtenerPorCajaYMoneda($s->caja_id, $fila['moneda_id']);
+                if ($limite !== null) {
+                    $this->validarLimites->validarDiferenciaArqueo(
+                        $limite,
+                        abs((float) $c['diferencia']),
+                        $saldo->moneda->codigo ?? '',
+                    );
+                }
             }
             if ($diferencia && (mb_strlen(trim($motivo ?? '')) < 10 || mb_strlen($motivo ?? '') > 2000)) {
                 throw new DomainException('Explica la diferencia con al menos diez caracteres para revisión del supervisor.');

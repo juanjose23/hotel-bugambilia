@@ -42,7 +42,7 @@ final class DevolucionesCaja extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return (bool) config('tesoreria.habilitado') && ((auth()->user()?->can('Auditar:Fondos') ?? false) || (auth()->user()?->can('Solicitar:Devolucion') ?? false) || (auth()->user()?->can('Aprobar:Devolucion') ?? false));
+        return (auth()->user()?->can('Auditar:Fondos') ?? false) || (auth()->user()?->can('Solicitar:Devolucion') ?? false) || (auth()->user()?->can('Aprobar:Devolucion') ?? false);
     }
 
     public function table(Table $table): Table

@@ -40,7 +40,7 @@ final class HistorialCajas extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return config('tesoreria.habilitado') && ((auth()->user()?->can('Auditar:Caja') ?? false) || (auth()->user()?->can('Operar:Caja') ?? false));
+        return config('tesoreria.habilitado') === true && ((auth()->user()?->can('Auditar:Caja') ?? false) || (auth()->user()?->can('Operar:Caja') ?? false));
     }
 
     public function table(Table $table): Table

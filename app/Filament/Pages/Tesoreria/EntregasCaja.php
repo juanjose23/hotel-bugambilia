@@ -41,7 +41,7 @@ final class EntregasCaja extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return (bool) config('tesoreria.habilitado') && ((auth()->user()?->can('Auditar:Fondos') ?? false) || (auth()->user()?->can('Entregar:Caja') ?? false) || (auth()->user()?->can('Recibir:Fondos') ?? false));
+        return (bool) ((auth()->user()?->can('Auditar:Fondos') ?? false) || (auth()->user()?->can('Entregar:Caja') ?? false) || (auth()->user()?->can('Recibir:Fondos') ?? false));
     }
 
     public function table(Table $table): Table

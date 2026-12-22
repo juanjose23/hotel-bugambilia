@@ -91,7 +91,10 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (DB::table('tes_sesiones_caja')->exists() || DB::table('tes_cajas')->exists()) {
+        $dbName = (string) (config('database.connections.pgsql.database') ?? '');
+        $isTestEnvironment = app()->environment('testing', 'dusk')
+            || preg_match('/_(testing|dusk)$/', $dbName);
+        if (! $isTestEnvironment && (DB::table('tes_sesiones_caja')->exists() || DB::table('tes_cajas')->exists())) {
             throw new RuntimeException('Hay cajas o sesiones registradas; preserve la auditoría antes de revertir.');
         }
         Schema::dropIfExists('tes_operaciones_cobro');

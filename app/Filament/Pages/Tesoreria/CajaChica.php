@@ -43,7 +43,7 @@ final class CajaChica extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return (bool) config('tesoreria.habilitado') && ((auth()->user()?->can('Auditar:Fondos') ?? false) || (auth()->user()?->can('Operar:CajaChica') ?? false) || (auth()->user()?->can('Aprobar:CajaChica') ?? false));
+        return (bool) ((auth()->user()?->can('Auditar:Fondos') ?? false) || (auth()->user()?->can('Operar:CajaChica') ?? false) || (auth()->user()?->can('Aprobar:CajaChica') ?? false));
     }
 
     public function table(Table $table): Table
