@@ -91,7 +91,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        $dbName = (string) (config('database.connections.pgsql.database') ?? '');
+        $configDbName = config('database.connections.pgsql.database');
+        $dbName = is_string($configDbName) ? $configDbName : '';
         $isTestEnvironment = app()->environment('testing', 'dusk')
             || preg_match('/_(testing|dusk)$/', $dbName);
         if (! $isTestEnvironment && (DB::table('tes_sesiones_caja')->exists() || DB::table('tes_cajas')->exists())) {
